@@ -39,18 +39,6 @@ async function releaseWalkKeys(page: Page): Promise<void> {
   }
 }
 
-async function dragOrbit(page: Page, dir: number): Promise<void> {
-  const box = await page.locator('.world-canvas').boundingBox();
-  if (!box) return;
-  const cx = box.x + box.width / 2;
-  const cy = box.y + box.height / 2;
-  await page.mouse.move(cx, cy);
-  await page.mouse.down();
-  await page.mouse.move(cx + dir * (box.width * 0.4), cy, { steps: 9 });
-  await page.mouse.up();
-  await page.waitForTimeout(250); /* let the engine eat the drag at 10fps */
-}
-
 /**
  * World-basis steering: the fox walks CAMERA-RELATIVE, so the spec
  * calibrates the camera's forward/right vectors IN WORLD SPACE once,

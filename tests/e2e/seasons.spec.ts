@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { phaseForHour } from '../../src/content/dayCycle';
-import { SEASON_GARDEN, SEASON_NAMES, seasonLine, type Season } from '../../src/content/seasons';
+import { SEASON_GARDEN, seasonLine, type Season } from '../../src/content/seasons';
 import { festivalForDate, festivalGreeting, festivalPlaceForWeek } from '../../src/content/seasonJourney';
 import { paletteForPhaseAndSeason } from '../../src/world/WorldSky';
 
