@@ -121,8 +121,8 @@ test('the festival place is deterministic for a fixed date', async ({ page }) =>
   test.setTimeout(120_000);
   /* a fixed Wednesday in ISO week 2026-W05 — the pure pick names ONE
      landmark; the world must dress exactly that place */
-  await page.clock.setFixedTime(new Date(2026, 7, 5, 10, 0, 0));
-  const expected = festivalForDate(new Date(2026, 7, 5, 10, 0, 0));
+  await page.clock.setFixedTime(new Date(2026, 0, 28, 10, 0, 0));
+  const expected = festivalForDate(new Date(2026, 0, 28, 10, 0, 0));
   expect(expected.week).toBe('2026-W05');
   expect(expected.place).toBe(festivalPlaceForWeek('2026-W05'));
 

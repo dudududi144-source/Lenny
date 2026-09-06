@@ -59,7 +59,7 @@ test('no WebGL2 falls back silently to the classic garden with one grown-up note
 
   // the classic garden greets instead — no crash, no broken screen
   await expect(page.locator('#garden-screen')).toBeVisible({ timeout: 15000 });
-  await expect(page.locator('.zone-card')).toHaveCount(10);
+  await expect(page.locator('.zone-card')).toHaveCount(11); /* stage 2: +the numbers square */
   // the one gentle note for the grown-ups
   await expect(page.locator('#toast')).toContainText('גַן קְלָאסִי', { timeout: 5000 });
   // the fallback sticks
@@ -109,7 +109,7 @@ test('the world shelf loop: arrive → pick → arena → back to the garden', a
   await page.locator('#game-back').click();
   await expect(page.locator('.world-canvas')).toBeVisible({ timeout: 20000 });
   await page.waitForFunction(() => window.__lennyWorld?.phase() === 'exploring', null, { timeout: 25000 });
-  expect(await page.evaluate(() => window.__lennyWorld?.zones()?.length ?? 0)).toBe(10);
+  expect(await page.evaluate(() => window.__lennyWorld?.zones()?.length ?? 0)).toBe(11); /* stage 2 */
 });
 
 test('the classic garden keeps its bridge chip to the world (round trip)', async ({ page }) => {
@@ -125,7 +125,7 @@ test('the classic garden keeps its bridge chip to the world (round trip)', async
   // world → classic via the parent corner
   await page.locator('#world-classic-link').click();
   await expect(page.locator('#garden-screen')).toBeVisible({ timeout: 15000 });
-  await expect(page.locator('.zone-card')).toHaveCount(10);
+  await expect(page.locator('.zone-card')).toHaveCount(11); /* stage 2: +the numbers square */
 
   // classic → world via the floating chip
   await expect(page.locator('#world-chip')).toBeVisible();

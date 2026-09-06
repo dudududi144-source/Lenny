@@ -88,7 +88,7 @@ test('three world round trips stay clean (dispose discipline)', async ({ page })
       throw e;
     }
     await page.waitForFunction(() => window.__lennyWorld?.phase() === 'exploring', null, { timeout: 25000 });
-    expect(await page.evaluate(() => window.__lennyWorld?.zones()?.length ?? 0)).toBe(10);
+    expect(await page.evaluate(() => window.__lennyWorld?.zones()?.length ?? 0)).toBe(11); /* stage 2 */
 
     await tapWorldBack(page);
     await expect(page.locator('#hero-screen')).toBeVisible();

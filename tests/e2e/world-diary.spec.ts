@@ -86,7 +86,7 @@ test('the parent lens sees the world visit — a new card with the 10 islands', 
   await expect(card).toContainText('הַגַּן הַתְּלַת-מֶמְדִּי');
 
   /* the spiral map always shows — all 10 islands, even the quiet ones */
-  await expect(page.locator('.parent-world-zone-row')).toHaveCount(10);
+  await expect(page.locator(".parent-world-zone-row")).toHaveCount(11); /* stage 2 */
   const first = page.locator('.parent-world-zone-row').first();
   await expect(first).toContainText('שְׁבִיל הָאוֹר');
   await expect(first.locator('.parent-world-count')).toHaveText('1');

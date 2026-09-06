@@ -80,7 +80,7 @@ test('the world keeps rendering without errors while islands live', async ({ pag
     fps: window.__lennyWorld?.fps() ?? 0,
     zones: window.__lennyWorld?.zones().length ?? 0,
   }));
-  expect(state.zones).toBe(10);
+  expect(state.zones).toBe(11); /* stage 2: the numbers square joins the world */
   expect(state.fps).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
