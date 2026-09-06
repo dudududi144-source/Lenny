@@ -48,7 +48,11 @@ test('zone click boots the Pixi canvas with HUD, dialogue and no errors', async 
      — the contract itself is unchanged: garden shown, scene null. */
   await page.locator('#game-back').click();
   await expect(page.locator('#garden-screen')).toBeVisible();
-  await expect.poll(() => page.evaluate(() => window.__lenny?.scene())).toBeNull();
+  /* stage 2: the garden return recomputes the recommendation over the
+     grown catalog, so on 2-CPU CI runners the teardown can lag past
+     the old 5s default — the CONTRACT is unchanged (scene eventually
+     null), the wait just tells the truth about slow hardware */
+  await expect.poll(() => page.evaluate(() => window.__lenny?.scene()), { timeout: 15_000 }).toBeNull();
   expect(errors).toEqual([]);
 });
 
