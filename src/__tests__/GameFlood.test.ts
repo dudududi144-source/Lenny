@@ -4,8 +4,10 @@
  * The flood contract:
  *   - 4 NEW kinds (count-tap / trace-path / sound-hunt / rhyme-pick),
  *     each with 3 instances spread one per StationBand (0/1/2)
- *   - the registry grew 43 → 58 by APPENDING: every existing
- *     default-progression index still points at the same spec
+ *   - the registry grew 43 → 58 by APPENDING (round E appends again:
+ *     +10 syllable-build specs — the literacy ladder's second rung —
+ *     so the count is 68; every existing index still points at the
+ *     same spec, which is exactly what the first-43 pin below proves)
  *   - every spec (hand-written, derived, legacy) validates and routes
  *     to a registered scene
  *   - the derived 144 stay byte-identical in shape (16 per zone,
@@ -43,8 +45,8 @@ describe('game flood — the registry grew the honest way', () => {
     localStorage.clear();
   });
 
-  it('58 hand-written instances (43 + 15), 144 derived, all valid at boot', () => {
-    expect(GAME_REGISTRY).toHaveLength(58);
+  it('68 hand-written instances (43 + 15 + 10 round-E syllables), 144 derived, all valid at boot', () => {
+    expect(GAME_REGISTRY).toHaveLength(68);
     expect(SPEC_CATALOG).toHaveLength(144);
     expect(() => installCatalog()).not.toThrow();
     expect(validateCatalog([...GAME_REGISTRY, ...SPEC_CATALOG])).toEqual({});

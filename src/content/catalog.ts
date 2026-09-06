@@ -125,6 +125,17 @@ const SEED_DISPLAY: Record<string, string> = {
   'rhyme-pick-1': 'מִי חוֹרֵפֶת?',
   'rhyme-pick-2': 'חֲרִיזוֹת נוֹסְפוֹת',
   'rhyme-pick-3': 'אַלּוּף הַחֲרִיזָה',
+  /* round E (WO-05) — the syllables speak */
+  'syllable-build-1': 'הַהֲבָרָה הָרִאשׁוֹנָה',
+  'syllable-build-2': 'עוֹד הֲבָרוֹת',
+  'syllable-build-3': 'הֲבָרוֹת אֲרֻכּוֹת',
+  'syllable-build-4': 'הַתְּנוּעָה מִתְחַלֶּפֶת',
+  'syllable-build-5': 'אָזֶן קְסוּמָה',
+  'syllable-build-6': 'שְׁלֹשׁ אֲבָנִים',
+  'syllable-build-7': 'הָאָזֶן מְסַנֶּנֶת',
+  'syllable-build-8': 'הַמִּלָּה אַבָּא',
+  'syllable-build-9': 'הַמִּלָּה אִמָּא',
+  'syllable-build-10': 'אַלּוּף הַהֲבָרוֹת',
 };
 
 /** The name a child (or parent) reads on a shelf card — Hebrew for

@@ -32,6 +32,8 @@ const KINDS = new Set([
   'trace-path',
   'sound-hunt',
   'rhyme-pick',
+  /* round E (WO-05) — the literacy ladder's second rung */
+  'syllable-build',
 ] as const);
 
 const ZONE_IDS = new Set(ZONES.map((z) => z.id as string));
@@ -53,6 +55,7 @@ const VARIANTS_BY_KIND: Partial<Record<string, ReadonlySet<string>>> = {
   'paint-fill': new Set(['wishes']),
   'open-create': new Set(['mirror']),
   'sequence-echo': new Set(['backward']),
+  'syllable-build': new Set(['sound-swap', 'word-merge']),
 };
 
 /* the tier a variant may first appear at (mirrors SpecGenerator) */
@@ -62,6 +65,14 @@ const VARIANT_TIER_FLOOR: Partial<Record<string, number>> = {
   'rhythm-tap': 2,
   'open-create': 2,
   'sequence-echo': 2,
+};
+
+/* round E (WO-05): kinds whose variants have PER-VARIANT floors (the
+   kind unlocks its mechanics stepwise: sound-swap at 1, word-merge at
+   3). Consulted first; the kind-level floor above stays the fallback. */
+const VARIANT_FLOOR_BY_VARIANT: Partial<Record<string, number>> = {
+  'sound-swap': 1,
+  'word-merge': 3,
 };
 
 /**
@@ -130,7 +141,7 @@ export function validateSpec(spec: GameSpec): string | null {
     if (spec.params.itemCount !== undefined && spec.params.itemCount > 12) {
       problems.push(`itemCount too large for a 4-7 attention span: ${spec.params.itemCount}`);
     }
-    /* variant coherence (round C) */
+    /* variant coherence (round C + round E per-variant floors) */
     const variant = spec.params.extra?.variant;
     if (variant !== undefined) {
       const allowed = VARIANTS_BY_KIND[spec.kind];
@@ -138,10 +149,13 @@ export function validateSpec(spec: GameSpec): string | null {
         problems.push(`unknown variant "${String(variant)}" for kind ${spec.kind}`);
       } else if (spec.baseTier === 0) {
         problems.push('tier-0 spec must stay variant-free (e2e ground never moves)');
-      } else if (spec.baseTier < (VARIANT_TIER_FLOOR[spec.kind] ?? 1)) {
-        problems.push(
-          `variant "${String(variant)}" waits for tier ${VARIANT_TIER_FLOOR[spec.kind]} (got ${spec.baseTier})`,
-        );
+      } else {
+        const floor = VARIANT_FLOOR_BY_VARIANT[variant] ?? VARIANT_TIER_FLOOR[spec.kind] ?? 1;
+        if (spec.baseTier < floor) {
+          problems.push(
+            `variant "${String(variant)}" waits for tier ${floor} (got ${spec.baseTier})`,
+          );
+        }
       }
     }
   }

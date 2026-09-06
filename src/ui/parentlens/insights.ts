@@ -126,6 +126,10 @@ export const SKILL_FALLBACK_LABEL: Record<string, string> = {
   'attention.auditory': 'קֶשֶׁב שָׁמִיעַתִּי',
   'language.rhyme': 'חֲרִיזָה',
   'language.phonemes': 'צְלִילֵי מִלִּים',
+  /* round E (WO-05) — the literacy rungs */
+  'language.syllables': 'חִבּוּר הֲבָרוֹת',
+  'memory.working': 'זִכָּרוֹן עוֹבֵד',
+  'language.words': 'קְרִיאַת מִלָּה רִאשׁוֹנָה',
 };
 
 /* skills that crossed the mastery threshold inside the last 7 days
