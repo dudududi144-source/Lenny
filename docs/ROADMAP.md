@@ -60,6 +60,19 @@ Round E remainder (honest): the numbers category (stage 2.4, +16
 specs toward 219), a new far region with mission chains (stage 2.1),
 and seasons (stage 2.2) — the master plan's next wave.
 
+## Stage 2 progress (2026-09)
+
+- **2.2 DELIVERED — the seasons live.** `seasons.ts` (pure, the
+  dayCycle pattern + an e2e override) dresses world AND garden in
+  four full palettes through the existing dayBlend (no new tick);
+  `seasonJourney.ts` lands one deterministic weekly festival with
+  the always-returns promise said out loud (no FOMO — a missed
+  week is never named). The festival owns its moment: offers wait,
+  the greeting outranks the errand lane. e2e: per-season override
+  in world + garden, festival determinism, greeting + promise +
+  diary line. The numbers square (2.4) and the sunrise isle with
+  the mission chains (2.1+2.3) run on their own branches.
+
 ## Delivered since (round D — the meaning wave, 2026-09)
 
 The owner's brief: "something serious, like who you are." The wave

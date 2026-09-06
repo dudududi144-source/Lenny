@@ -16,6 +16,28 @@ A calm, beautiful play-space for children aged 4-7. It invites a gentle, focused
 
 <!-- metrics: specs=213 registry=68 derived=144 legacy=1 kinds=16 scenes=22 variants=97 -->
 
+
+## Stage 2 — העונות חיות (2026-09)
+
+**עונות (§12.5 2.2).** העולם והגן נושמים עם השנה: `seasons.ts`
+(טהור, כמו dayCycle — תאריך → עונה, override `lenny-season-override`
+ל-e2e) מגדיר ארבע פלטות מלאות (שמיים יום/לילה, עצים, אחו, יצורים,
+ערפל, ומשתני-CSS למפת הגן). העונה משנה אור בלבד — לעולם לא אתגר
+(ETHICS). המעבר נפרש על ה-dayBlend הקיים (הרמוניה איטית ומונוטונית,
+באותו טיק של 160ms — רשום בהיתר ה-allowlist של שער הנצנוץ).
+
+**פסטיבל השבוע.** `seasonJourney.ts` (טהור): שבוע-מפתח דטרמיניסטי,
+מקום-פסטיבל אחד בשבוע מתוך ציוני-הדרך האמיתיים, ביקור נרשם ביומן
+(שורה אחת, שבוע אחד — בלי ספירות, בלי רצף). ההבטחה נאמרת בקול:
+הפסטיבל תמיד חוזר — פספוס אינו נזכר, אין ספירה לאחור, אין לחץ.
+כשהילד עומד במקום הפסטיבל, הצעות-המשימה ממתינות בחוץ וברכת
+הפסטיבל היא הקול היחיד (הקול שיכול לקטוע שורת משלוח).
+
+e2e: override לכל עונה מאמת את צבע-השמיים המדויק בעולם ואת משתני
+ה-CSS בגן; תאריך קבוע מאמת את מקום הפסטיבל; ההגעה מאמתת את
+הברכה, את ההבטחה, ואת שורת היומן.
+
+
 One line, machine-parsed by `src/__tests__/Ledger.test.ts`: every
 number above is RECOMPUTED from the code on every unit run
 (GAME_REGISTRY, SPEC_CATALOG, LEGACY_SPECS, the kind union in

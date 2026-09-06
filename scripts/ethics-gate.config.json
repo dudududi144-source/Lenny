@@ -40,6 +40,8 @@
       { "key": "lenny-world-hold", "justification": "QA/e2e-only distress-hold flag (never set by the app for a child) so CI's software-GL walks are not mistaken for a distressed device." },
       { "key": "lenny-game-finishes-v1", "justification": "per-spec finish counts driving the x3 tier unlocks — honest local progress." },
       { "key": "lenny-hour-override", "justification": "dev/QA hour override for the day/night sky; children get the real clock." },
+      { "key": "lenny-season-override", "justification": "dev/QA season override (stage 2.2) for the seasonal palettes; children get the real calendar." },
+      { "key": "lenny-world-festival-v1", "justification": "festival-of-the-week visit note (stage 2.2): one week-keyed place + whether it was greeted. A missed week leaves NO trace — no streak, no count, the festival always returns (no-FOMO per the charter)." },
       { "key": "lenny-last-greet-day", "justification": "greeting dedup: one welcome per local day. It suppresses repeats — it never rewards returning (no streak)." },
       { "key": "lenny-world-daily-v1", "justification": "journey-of-the-day ledger: three named places per local day, deterministic and ignorable for free — no punishment for missing days." },
       { "key": "lenny-world-quests-v1", "justification": "discovery quest progress, 30-day rolling window, no lights inflation." },
@@ -103,7 +105,7 @@
       {
         "file": "src/world/WorldApp.ts",
         "rule": "fast-interval",
-        "justification": "the 160ms dayBlend tick lerps the sky palette across a 9-second monotonic transition between two calm day-phase palettes (a child never sees the world snap dark). It runs only while a phase change is live, changes brightness continuously and slowly, and never toggles — the exact opposite of a strobe."
+        "justification": "the 160ms dayBlend tick lerps the sky palette across a 9-second monotonic transition between two calm day-phase (and season, stage 2.2) palettes (a child never sees the world snap dark). It runs only while a phase/season change is live, changes brightness continuously and slowly, and never toggles — the exact opposite of a strobe."
       }
     ]
   },

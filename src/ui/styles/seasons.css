@@ -1,0 +1,34 @@
+/* ============================================================
+ * Seasons — the garden map wears the year (stage 2.2).
+ * Visual only: a soft veil behind the cards, one season line, and
+ * the season's CSS custom properties set by GardenMap on the map
+ * wrapper (like the daylight phases — slow 5s crossfades, no
+ * flashing). Veil alphas stay ≤ 0.12 and accents are light-on-dark:
+ * the map stays fully readable and accessible.
+ * ============================================================ */
+
+.season-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--season-veil, transparent);
+  transition: background 5000ms ease;
+  z-index: 0;
+  border-radius: var(--radius-lg);
+}
+
+.garden-season {
+  position: relative;
+  z-index: 1;
+  margin-block-start: 2px;
+  font-size: var(--font-size-xs);
+  line-height: 1.6;
+  color: var(--season-accent, rgba(255, 233, 166, 0.85));
+  transition: color 5000ms ease;
+}
+
+/* the garden-life soil bed picks up the season's faint tint */
+[data-season] .garden-life .life-soil {
+  background: linear-gradient(180deg, var(--season-soil, rgba(122, 86, 60, 0.4)), rgba(88, 60, 42, 0.12));
+  transition: background 5000ms ease;
+}

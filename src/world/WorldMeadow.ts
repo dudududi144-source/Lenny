@@ -26,6 +26,7 @@ import { mulberry32 } from '../audio/MusicEngine';
 import { WANDER_RADIUS, pathPoints } from './WorldLayout';
 import { regionAt, terrainHeight, REGION_ROADS } from './WorldRegions';
 import type { RegionId } from './WorldRegions';
+import type { SeasonDressing } from '../content/seasons';
 
 const hex = (s: string): Color3 => Color3.FromHexString(s);
 
@@ -174,6 +175,9 @@ export interface MeadowHandle {
   setTaken(ids: ReadonlySet<string>): void;
   /** how many sparkles are currently visible & waiting */
   waitingCount(): number;
+  /** seasons (stage 2.2): apply one pre-lerped season dressing — the
+   *  shared chunk materials (crowns, stems, petals) shift with the year. */
+  setSeasonTint(d: SeasonDressing): void;
   dispose(): void;
 }
 
@@ -497,6 +501,15 @@ export function buildMeadow(scene: Scene, taken: ReadonlySet<string> = new Set()
       let n = 0;
       for (const [, c] of chunks) for (const s of c.sparkles) if (!s.taken) n++;
       return n;
+    },
+    setSeasonTint(d: SeasonDressing) {
+      /* the chunk materials are shared — one write dresses every living
+         thing the meadow is currently streaming, already-lerped */
+      leafMat.diffuseColor = hex(d.leaf);
+      stemMat.diffuseColor = hex(d.stem);
+      petalA.diffuseColor = hex(d.petal[0]);
+      petalB.diffuseColor = hex(d.petal[1]);
+      petalC.diffuseColor = hex(d.petal[2]);
     },
     dispose() {
       for (const [, c] of chunks) disposeChunk(c);
