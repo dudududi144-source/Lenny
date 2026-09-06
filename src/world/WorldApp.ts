@@ -43,6 +43,7 @@ import {
   paletteForPhase,
   paintSkyCanvas,
   skyStarRng,
+  warmLightFor,
   type SkyQuality,
   type WorldPalette,
 } from './WorldSky';
@@ -582,6 +583,17 @@ export async function createWorldApp(
     sun.direction = new Vector3(...p.sunDir);
     sun.position = new Vector3(...p.sunDir).scale(-40);
     sun.intensity = p.sunIntensity;
+    /* round D warmth pass: the sun light finally carries the hour's own
+       color, and the hemisphere leans golden. weak keeps today's lights
+       byte for byte; standard+ warms them (zero per-frame cost). */
+    const warm = warmLightFor(p, tier);
+    if (warm) {
+      sun.diffuse = Color3.FromHexString(warm.sun);
+      hemi.diffuse = Color3.FromHexString(warm.hemiSky);
+      hemi.groundColor = Color3.FromHexString(warm.hemiGround);
+    } else {
+      sun.diffuse = Color3.FromHexString('#ffffff');
+    }
     scene.fogColor = Color3.FromHexString(p.fogColor);
     scene.clearColor = Color4.FromHexString(`${p.skyHorizon}FF`);
     /* the hour's air: weak keeps the historical constant 0.0034 (the
@@ -729,6 +741,7 @@ export async function createWorldApp(
     fx.setTier(next);
     creatures.setAtmosphere(next !== 'weak');
     lanterns.setAtmosphere(next !== 'weak');
+    road.setAtmosphere(next !== 'weak'); /* round D: the road glows warm */
     balloon.setSway(next !== 'weak');
     flora.setAtmosphere(next !== 'weak'); /* 16-c: the high parallax deck */
     /* the hour's air + cloud tint follow the palette on standard+ */

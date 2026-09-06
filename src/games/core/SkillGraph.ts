@@ -77,6 +77,11 @@ export class SkillGraph {
     return out;
   }
 
+  /** The acquired skill ids (read-only view; round D consumers). */
+  acquiredList(): string[] {
+    return [...this.acquired];
+  }
+
   /** Fraction of the whole graph acquired (0..1). */
   progress(): number {
     if (this.nodes.size === 0) return 0;

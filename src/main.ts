@@ -122,7 +122,7 @@ function baseGreeting(): string {
   try {
     return new MemoryGarden().greeting().join(' ');
   } catch {
-    return 'בְּרוּכָה הַבָּאָה לַגַּן שֶׁל אוֹרוֹת.';
+    return 'בְּרוּכִים הַבָּאִים לַגַּן שֶׁל אוֹרוֹת.';
   }
 }
 
@@ -143,7 +143,7 @@ function gardenGreeting(): string {
 
 function personalGreeting(): string {
   const name = localStorage.getItem('lenny-name')?.trim() ?? '';
-  return name ? `שָׁלוֹם ${name}! בָּא לְךָ לְשַׂחֵק?` : baseGreeting();
+  return name ? `שָׁלוֹם ${name}! מַה נִשְׂחַק הַיּוֹם?` : baseGreeting();
 }
 
 /* ---------- screens ---------- */

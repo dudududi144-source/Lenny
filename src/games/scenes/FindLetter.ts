@@ -263,6 +263,7 @@ export class FindLetterScene extends GameScene {
 
     if (spot.glyph === this.targetLetter) {
       this.found++;
+      this.noteHit();
       this.ctx.hud.ringCounts(this.found, this.totalRounds);
       this.dda.outcome(true, Math.max(0.3, 1 - this.wrongSinceLastFind * 0.2));
       this.signals.attempt(this.skillIdFor(this.targetLetter), true);
@@ -290,7 +291,7 @@ export class FindLetterScene extends GameScene {
         this.win();
       } else {
         this.lock = true;
-        this.say(['וָאו! מָצָאתָ אוֹתָהּ!']);
+        this.say(['וָאו! הָאוֹת נִמְצְאָה!']);
         this.anim.after(500, () => {
           this.lock = false;
           this.newRound();
@@ -298,6 +299,7 @@ export class FindLetterScene extends GameScene {
       }
     } else {
       this.wrongSinceLastFind++;
+      this.noteMiss();
       this.score.miss({ x: spot.x, y: spot.y });
       this.signals.attempt(this.skillIdFor(this.targetLetter), false);
       this.signals.errorKind('language.letter-recognition', this.getLetterErrorKind(spot.glyph));
@@ -309,7 +311,7 @@ export class FindLetterScene extends GameScene {
           ? 'הַשְׁוֵה כָּל אוֹת לְמַטָּה עִם הָאוֹת שֶׁלְּמַעְלָה'
           : hint === 'clear'
             ? 'הִסְתַּכֵּל לְאָט עַל כָּל הָאוֹתִיּוֹת'
-            : 'כִּמְעַט! נַסֶּה שׁוּב',
+            : 'כִּמְעַט! נִסּוּ שׁוּב',
       ]);
     }
     return true;

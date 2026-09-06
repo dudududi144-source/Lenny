@@ -2,6 +2,7 @@ import type { GameSpec } from '../builder/GameSpec';
 import { AdaptiveDifficulty, type HintStrength } from '../core/AdaptiveDifficulty';
 import { LearningSignals } from '../core/LearningSignals';
 import { recordZoneFinish } from '../core/ProgressStore';
+import { acquireSpecSkills } from '../core/GardenSkills';
 import { recordGameFinish } from '../../content/gameFinishes';
 import { music, MOOD_FOR_ZONE } from '../../audio/MusicEngine';
 import type { HudBridge } from '../../ui/components/GameHUD';
@@ -103,6 +104,8 @@ export abstract class GameScene {
   private ambientAcc = 0;
   private entrancePlayed = false;
   private intensityAcc = 0;
+  /* round D — the mid-session struggle streak (consecutive misses) */
+  private struggleStreak = 0;
 
   protected constructor(ctx: SceneCtx) {
     this.ctx = ctx;
@@ -284,6 +287,23 @@ export abstract class GameScene {
     this.lenny?.empathize();
   }
 
+  /* ---------- round D — the struggle guard hooks ----------
+   * Scenes call onMiss() on every miss and onHit() on every success.
+   * Three consecutive misses arm the frustration cooldown WITHOUT
+   * inventing a DDA round (rounds stay round-granular — the e2e
+   * ledger pins them) — the cooldown then eases the next round,
+   * exactly like a round-level loss would. This is the honest form
+   * of "every template feeds the DDA both ways" (9-d #3).
+   */
+  protected noteMiss(): void {
+    this.struggleStreak++;
+    if (this.struggleStreak === 3) this.dda.struggle();
+  }
+
+  protected noteHit(): void {
+    this.struggleStreak = 0;
+  }
+
   /** Real glow filter on a glowing element (pooled + reported). */
   protected glowOn(target: Container, color?: number, strength = 1.6, pulse = true): void {
     if (!this.gfx) return;
@@ -373,6 +393,9 @@ export abstract class GameScene {
     recordZoneFinish(this.ctx.zone, stats.secs, stats.stars >= 2);
     /* Stage 6: per-game completion (feeds the shelf's tier locks) */
     if (this.ctx.spec) recordGameFinish(this.ctx.spec.id);
+    /* Round D: a starred session marks the game's skills as acquired —
+       the SkillGraph frontier is now driven by REAL outcomes */
+    if (this.ctx.spec && stats.stars >= 2) acquireSpecSkills(this.ctx.spec, true);
     /* the ceremony gets its own mood (crossfades in ~2s) */
     music.setMood('celebrating');
 
@@ -433,6 +456,8 @@ export abstract class GameScene {
     recordZoneFinish(this.ctx.zone, secs);
     /* Stage 6: per-game completion (feeds the shelf's tier locks) */
     if (this.ctx.spec) recordGameFinish(this.ctx.spec.id);
+    /* Round D: the legacy finish is a clean win by definition */
+    if (this.ctx.spec) acquireSpecSkills(this.ctx.spec, true);
     themed.celebrate(this.particles, this.w / 2, this.h * 0.4, this.particleTheme);
     bursts.confetti(this.particles, this.w / 2, this.h * 0.32);
     bursts.sparkle(this.particles, this.w / 2, this.h * 0.26);

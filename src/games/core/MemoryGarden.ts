@@ -42,7 +42,7 @@ export class MemoryGarden {
     if (days >= 1) {
       lines.push('הֵיי! חָזַרְתָּ! הַגַּן הִתְגַּעְגֵּעַ.');
     } else {
-      lines.push('בְּרוּכָה הַבָּאָה לַגַּן שֶׁל אוֹרוֹת!');
+      lines.push('בְּרוּכִים הַבָּאִים לַגַּן שֶׁל אוֹרוֹת!');
     }
 
     /* reference the zone they played most */
@@ -54,13 +54,13 @@ export class MemoryGarden {
     /* celebrate lights lit */
     const strengths = this.pm.strengths();
     if (strengths.length > 0 && ZONE_NAMES[strengths[0]]) {
-      lines.push('אַתְּ מַצְלִיחָה מְאוֹד בְּ' + ZONE_NAMES[strengths[0]] + '!');
+      lines.push('אֵיזֶה הַצְלָחָה בְּ' + ZONE_NAMES[strengths[0]] + '!');
     }
 
     /* gentle invitation to explore */
     const unexplored = this.pm.unexplored(Object.keys(ZONE_NAMES));
     if (unexplored.length > 0) {
-      lines.push('בּוֹאִי נְגַלֶּה יַחַד אֶת ' + ZONE_NAMES[unexplored[0]] + '.');
+      lines.push('בּוֹאוּ נְגַלֶּה יַחַד אֶת ' + ZONE_NAMES[unexplored[0]] + '.');
     } else {
       lines.push('גִּלִּית אֶת כָּל הָאֲזוֹרִים! מַה נַּעֲשֶׂה הַיּוֹם?');
     }
@@ -71,6 +71,6 @@ export class MemoryGarden {
 
   /** A farewell line when the child leaves. */
   farewell(): string {
-    return 'לְהִתְרָאוֹת! הַגַּן יְחַכֶּה לָךְ.';
+    return 'לְהִתְרָאוֹת! הַגַּן יְחַכֶּה לָנוּ.';
   }
 }

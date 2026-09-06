@@ -6,6 +6,7 @@ import {
   bloomLevel,
   isUnlocked,
   LocalProgressStore,
+  qualityCount,
   unlockRequirement,
   zoneName,
   consumeNewZones,
@@ -212,9 +213,10 @@ function zoneCard(
   }
 
   const req = unlocked ? null : unlockRequirement(zone.id);
+  /* round D: the gate counts STARRED finishes — the hint says so honestly */
   const lockHint =
     req && req.from
-      ? `${done}/${req.needed} ב${zoneName(req.from)} — שַׂחֲקוּ שָׁם כְּדֵי לִפְתֹּחַ`
+      ? `${qualityCount(data, req.from)}/${req.needed} בכוכבים ב${zoneName(req.from)} — שַׂחֲקוּ שָׁם כְּדֵי לִפְתֹּחַ`
       : GARDEN_TEXT.lockedSoon;
 
   const card = h(
@@ -292,7 +294,7 @@ export function createGardenMap(callbacks: GardenMapCallbacks): GardenMapHandle 
         'div',
         {},
         h('h2', { class: 'garden-title' }, 'הַגַּן שֶׁל לֶנִי'),
-        h('p', { class: 'garden-sub' }, 'בַּחֲרִי אָן רוֹצִים לְשַׂחֵק'),
+        h('p', { class: 'garden-sub' }, 'לְאָן רוֹצִים לָלֶכֶת הַפַּעַם?'),
       ),
       h('div', { class: 'garden-head-side' }, lightChip, back),
     ),

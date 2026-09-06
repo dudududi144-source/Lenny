@@ -86,4 +86,50 @@ describe('AdaptiveDifficulty', () => {
     const b = new AdaptiveDifficulty('persist-zone');
     expect(b.roundsPlayed()).toBe(1);
   });
+
+  /* ---------- round D: the struggle guard ---------- */
+
+  it('struggle() arms the cooldown WITHOUT inventing a round', () => {
+    const dda = new AdaptiveDifficulty('struggle-zone');
+    const before = dda.roundsPlayed();
+    dda.struggle();
+    dda.struggle();
+    dda.struggle();
+    expect(dda.inCooldown()).toBe(true);
+    expect(dda.roundsPlayed()).toBe(before); /* rounds stay round-granular */
+  });
+
+  it('struggle() does not move skill or streak — only the cooldown', () => {
+    const dda = new AdaptiveDifficulty('struggle-zone2');
+    const skillBefore = (dda as unknown as { rec: { skill: number; streak: number } }).rec.skill;
+    dda.struggle();
+    dda.struggle();
+    dda.struggle(); /* the limit: cooldown armed */
+    const rec = (dda as unknown as { rec: { skill: number; streak: number } }).rec;
+    expect(rec.skill).toBe(skillBefore);
+    expect(rec.streak).toBe(0);
+    /* the eased level is what the child feels next round */
+    expect(dda.level()).toBeLessThan(skillBefore);
+  });
+
+  it('a win releases the struggle cooldown like a round-level win would', () => {
+    const dda = new AdaptiveDifficulty('struggle-zone3');
+    dda.struggle();
+    dda.struggle();
+    dda.struggle();
+    expect(dda.inCooldown()).toBe(true);
+    dda.outcome(true, 1);
+    expect(dda.inCooldown()).toBe(false);
+  });
+
+  it('struggle() is idempotent once the cooldown is armed', () => {
+    const dda = new AdaptiveDifficulty('struggle-zone4');
+    dda.struggle();
+    dda.struggle();
+    dda.struggle();
+    dda.struggle();
+    dda.struggle();
+    expect(dda.inCooldown()).toBe(true);
+    expect(dda.roundsPlayed()).toBe(0);
+  });
 });

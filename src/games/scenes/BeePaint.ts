@@ -29,6 +29,10 @@ const PETAL_R = 55;
 const PETAL_HIT = 40;
 const MIXED_ORDER: MixedColor[] = ['orange', 'green', 'purple'];
 
+/* 'wishes' variant: the bee's per-petal wishes cycle through this order —
+   primaries first (always reachable), then the mixable colors */
+const WISH_ROTATION: MixedColor[] = ['red', 'yellow', 'blue', 'orange', 'green'];
+
 /* verbatim Hebrew color names from the old scene */
 const COLOR_NAME_HE: Record<MixedColor, string> = {
   red: 'אָדֹם', yellow: 'צָהֹב', blue: 'כָּחֹל',
@@ -55,6 +59,11 @@ export class BeePaintScene extends GameScene {
   private primarySpots: ColorSpot<Primary>[] = [];
   private mixedSpots: ColorSpot<MixedColor>[] = [];
   private sheens: Sprite[] = [];
+  /* round D 'wishes' variant: each petal WISHES a color — free painting
+     becomes color-to-name comprehension (still no fail: a wrong color
+     gently bounces and names the wish) */
+  private wishesMode = false;
+  private wishes: MixedColor[] = [];
 
   private flowerG!: Graphics;
   private paletteG!: Graphics;
@@ -69,6 +78,7 @@ export class BeePaintScene extends GameScene {
 
   constructor(ctx: SceneCtx) {
     super(ctx);
+    this.wishesMode = ctx.spec?.params.extra?.variant === 'wishes';
     this.build();
   }
 
@@ -89,6 +99,11 @@ export class BeePaintScene extends GameScene {
     /* init petals empty */
     for (let i = 0; i < PETALS; i++) {
       this.petals.push({ angle: (i / PETALS) * Math.PI * 2, color: 0, filled: false });
+    }
+    /* the bee's wishes: deterministic rotation over primaries+mixables */
+    this.wishes = [];
+    for (let i = 0; i < PETALS; i++) {
+      this.wishes.push(WISH_ROTATION[i % WISH_ROTATION.length]);
     }
 
     /* primary palette (row 1), evenly spaced for the adaptive count */
@@ -123,6 +138,10 @@ export class BeePaintScene extends GameScene {
 
     this.root.addChild(this.flowerG, ...this.sheens, this.bee, this.paletteG, this.msgText);
 
+    if (this.wishesMode) {
+      this.setMsg('הַדְּבוֹרָה מְבַקֶּשֶׁת צְבָעִים מְסֻיָּמִים');
+      this.ctx.hud.mission?.('צַיְּרוּ לַפִּי הַמִּשְׁאָלוֹת');
+    }
     const intro = this.ctx.spec?.narrative.intro ?? ['הַדְּבוֹרָה רוֹצָה לְצַיֵּר פֶּרַח'];
     this.say(intro);
   }
@@ -243,8 +262,9 @@ export class BeePaintScene extends GameScene {
           this.bloom(spot.x, spot.y - 30, colorHex(result));
           this.setMsg('וָאו! יָצַרְנוּ ' + this.colorNameHe(result) + '!');
           this.lastMixed = result;
-          /* the fresh mixed color immediately fills the next empty petal */
-          this.fillNextPetal();
+          /* the fresh mixed color immediately fills the next empty petal
+             (classic). Wishes mode: the child places it where it is asked */
+          if (!this.wishesMode) this.fillNextPetal();
         }
         return true;
       }
@@ -262,6 +282,18 @@ export class BeePaintScene extends GameScene {
 
   private fillPetal(petal: Petal, announce: boolean): void {
     if (petal.filled) return;
+    /* wishes mode: the petal only accepts its wished color — a different
+       color is gently bounced, and the wish is named (no fail, no scold) */
+    if (this.wishesMode) {
+      const idx = this.petals.indexOf(petal);
+      const wish = this.wishes[idx];
+      if (wish && this.selectedColor !== colorHex(wish)) {
+        const pos = this.petalPos(petal);
+        this.sparkle(pos.x, pos.y, [0xfff6ec]);
+        this.setMsg('הַדְּבוֹרָה רוֹצָה כָּאן ' + this.colorNameHe(wish));
+        return;
+      }
+    }
     petal.filled = true;
     petal.color = this.selectedColor;
     const pos = this.petalPos(petal);
@@ -269,7 +301,7 @@ export class BeePaintScene extends GameScene {
     this.beeFlyTo(pos.x, pos.y);
     this.score.hit(12, { x: pos.x, y: pos.y });
     audio.play('pop', this.petals.indexOf(petal) % 4);
-    this.ctx.hud.mission?.(`מִלֵּאת ${this.petals.filter((p) => p.filled).length} מִתּוֹךְ ${PETALS} עָלִים`);
+    this.ctx.hud.mission?.(`מֻלְּאוּ ${this.petals.filter((p) => p.filled).length} מִתּוֹךְ ${PETALS} עָלִים`);
     if (announce) this.setMsg('וָאו! הֶעָלֶה פּוֹרֵחַ!');
     this.ctx.hud.ringCounts(this.petals.filter((p) => p.filled).length, PETALS);
     this.checkComplete();
@@ -327,6 +359,11 @@ export class BeePaintScene extends GameScene {
         g.ellipse(pos.x, pos.y, 35, 22).stroke({ color: 0xfff6ec, width: 2, alpha: 0.4 });
       } else {
         g.ellipse(pos.x, pos.y, 35, 22).stroke({ color: 0xfff6ec, width: 2, alpha: 0.4 });
+        /* wishes mode: the wished color waits at the petal's heart */
+        if (this.wishesMode) {
+          g.circle(pos.x, pos.y, 9).fill({ color: colorHex(this.wishes[i]), alpha: 0.9 });
+          g.circle(pos.x, pos.y, 12).stroke({ color: 0xffffff, width: 1.5, alpha: 0.55 });
+        }
       }
       const sheen = this.sheens[i];
       sheen.visible = pt.filled;
@@ -376,6 +413,8 @@ export class BeePaintScene extends GameScene {
   debugState(): Record<string, unknown> {
     return {
       kind: 'bee-paint',
+      variant: this.wishesMode ? 'wishes' : 'classic',
+      wishes: this.wishesMode ? this.wishes : undefined,
       primariesOffered: this.primaries.length,
       petalsFilled: this.petals.filter((p) => p.filled).length,
       petalsTotal: PETALS,

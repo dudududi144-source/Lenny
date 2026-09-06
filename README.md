@@ -26,14 +26,22 @@ docs/GARDEN.md + docs/GDD.md.
 | Rhythm Square | Drum Beat | timing + rhythm |
 | Breath Pool | Breathing exercise | regulation |
 
-**What the numbers honestly are** (claims-vs-reality, round C): the
+Since round D the journey itself grew a conscience: zones open on
+**competence** (starred finishes, not bare participation), the default
+game of every zone is the one whose skills sit on the child's personal
+**frontier** (ZPD as UI), and an **ethics-contract test suite** turns
+docs/ETHICS.md §10 from a promise into a CI gate.
+
+**What the numbers honestly are** (claims-vs-reality, round D): the
 garden holds 173 playable specs — 28 hand-written seed games + the
 144-name derived matrix + 1 legacy path scene — all riding on **12
-hand-built game engines**. Within an engine the specs differ by
-difficulty knobs, narrative and skills; and since round C, 50 of the
-144 change the mechanic itself at tier 1+ (wind-shuffled memory,
-first-sound letter hunting, rotated neutral shadows, descending
-sorts, situation-inferred emotions). The docs (docs/GDD.md) keep the
+hand-built game engines**. Since round D, **92 of the 144 change the
+MECHANIC itself at tier 1+** — every engine now owns one tier mechanic
+(wind-shuffled memory, first-sound letter hunting, rotated neutral
+shadows, descending sorts, situation-inferred emotions, diving fish
+under transient occlusion, a silent-tail drum the child must keep
+alone, press-and-hold breathing cycles, wished-for color fills, mirror
+completions, and backwards melodies). The docs (docs/GDD.md) keep the
 exact ledger — no inflated claims, no hidden shrinkage.
 
 ## Architecture (what actually runs)
@@ -93,6 +101,9 @@ exact ledger — no inflated claims, no hidden shrinkage.
 - `src/games/core/LearningSignals.ts` — errors, hints, mastery events
 - `src/games/core/SkillGraph.ts` — dependency-aware skill map
 - `src/games/core/PlayerModel.ts` — per-zone cognitive profile
+- `src/games/core/GardenSkills.ts` — the SkillGraph wired into choice
+  (real skill-taxonomy ladders, outcome-driven acquisition, the
+  frontier that orders the default pick and the shelf's recommendation)
 - `src/games/fx/RhythmEngine.ts` — beat timing + judgment windows
 - `src/games/fx/ColorMixSystem.ts` — color-mixing helpers
 - `src/games/engine/ParticleSystem.ts` — pooled particles + presets

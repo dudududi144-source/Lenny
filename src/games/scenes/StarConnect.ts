@@ -178,7 +178,7 @@ export class StarConnectScene extends GameScene {
     if (this.round >= this.totalRounds) {
       this.done = true;
       this.anim.after(1100, () => {
-        if (!this.tornDown) this.finishWithCeremony({ title: 'הַשָּׁמַיִם שֶׁלְּךָ!' });
+        if (!this.tornDown) this.finishWithCeremony({ title: 'הַשָּׁמַיִם שֶׁלָּכֶם!' });
       });
     } else {
       this.round++;

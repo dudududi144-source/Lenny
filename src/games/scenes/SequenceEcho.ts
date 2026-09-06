@@ -58,6 +58,11 @@ interface EchoCell {
  *   builds combo chains; clean full echoes celebrate
  * - the concert finale: after the last round, the choir replays the
  *   longest melody as a song with fireworks, then the ceremony
+ *
+ * Round D 'backward' variant (tier>=2 specs): the echo is the melody
+ * REVERSED — working memory switches from maintenance to manipulation
+ * (the classic backward-span step, one rung harder than plain echo).
+ * Playback still plays forward; only the EXPECTED echo flips.
  */
 export class SequenceEchoScene extends GameScene {
   private cells: EchoCell[] = [];
@@ -78,10 +83,14 @@ export class SequenceEchoScene extends GameScene {
   private melodyPath: Graphics;
   private bestSequence: IndicatorType[] = [];
   private longestEcho = 0;
+  /* round D 'backward' variant: the echo runs from the END of the
+     sequence back to its start — maintenance becomes manipulation */
+  private backward = false;
 
   constructor(ctx: SceneCtx) {
     super(ctx);
     this.particleTheme = 'music'; /* the crystal choir sings in its own language */
+    this.backward = ctx.spec?.params.extra?.variant === 'backward';
     this.root.addChild(this.board);
 
     this.melodyPath = new Graphics();
@@ -167,7 +176,7 @@ export class SequenceEchoScene extends GameScene {
   protected build(): void {
     this.totalRounds = this.ctx.spec?.params.rounds ?? 3;
     this.ctx.hud.ringCounts(0, this.totalRounds);
-    this.ctx.hud.mission?.('חַזְרִי עַל הַסֵּדֶר');
+    this.ctx.hud.mission?.(this.backward ? 'חִזְרוּ עַל הַסֵּדֶר — הָפוּךְ!' : 'חִזְרוּ עַל הַסֵּדֶר');
     this.say(
       this.ctx.spec?.narrative.intro.length
         ? this.ctx.spec.narrative.intro
@@ -189,6 +198,14 @@ export class SequenceEchoScene extends GameScene {
     this.playSequence();
   }
 
+  /** What step i of the ECHO expects. Forward: sequence[i].
+      Backward variant: the melody mirrored — sequence[len-1-i]. */
+  private echoExpected(i: number): IndicatorType | undefined {
+    const n = this.sequence.length;
+    if (i < 0 || i >= n) return undefined;
+    return this.backward ? this.sequence[n - 1 - i] : this.sequence[i];
+  }
+
   private cellOfKind(kind: IndicatorType): number {
     return this.cells.findIndex((c) => isSameIndicator(c.kind, kind));
   }
@@ -200,7 +217,9 @@ export class SequenceEchoScene extends GameScene {
     this.phase = 'showing';
     this.hintRing.visible = false;
     this.melodyPath.clear();
-    this.say(['הִסְתַּכְּלוּ בְּסֵדֶר...']);
+    this.say(this.backward
+      ? ['הִסְתַּכְּלוּ בְּסֵדֶר...', 'וְאָז — הַפּוּךְ! מֵהַסּוֹף אֶל הַהַתְחָלָה.']
+      : ['הִסְתַּכְּלוּ בְּסֵדֶר...']);
     /* the gentle hint's whole job: replay the sequence SLOWER */
     const gap = this.hintStrength === 'gentle' ? Math.round(this.plan.gapMs * 1.5) : this.plan.gapMs;
     const flashS = Math.round(gap * 0.55) / 1000;
@@ -221,7 +240,9 @@ export class SequenceEchoScene extends GameScene {
       this.phase = 'input';
       this.inputIndex = 0;
       this.echoTaps = [];
-      this.say(['עַכְשָׁיו תּוֹרְכֶם! חַזְרוּ עַל הַסֵּדֶר.']);
+      this.say(this.backward
+        ? ['עַכְשָׁיו תּוֹרְכֶם! הַהֶפֶךְ — מֵהַסּוֹף אֶל הַהַתְחָלָה.']
+        : ['עַכְשָׁיו תּוֹרְכֶם! חִזְרוּ עַל הַסֵּדֶר.']);
     });
   }
 
@@ -247,15 +268,17 @@ export class SequenceEchoScene extends GameScene {
     music.playEchoNote(idx);
 
     const userType = this.cells[idx].kind;
-    const expected = this.sequence[this.inputIndex];
-    if (isSameIndicator(userType, expected)) {
+    const expected = this.echoExpected(this.inputIndex);
+    if (expected && isSameIndicator(userType, expected)) {
       this.echoTaps.push(expected);
       this.inputIndex++;
+      this.noteHit();
       this.score.hit(12, { x: this.cells[idx].x, y: this.cells[idx].y });
       this.sparkle(this.cells[idx].x, this.cells[idx].y, [colorFor(userType), COLORS.glowSoft]);
-      /* extend the child's melody path */
+      /* extend the child's melody path (echo order — mirrored when backward) */
       if (this.inputIndex >= 2) {
-        const prevIdx = this.cellOfKind(this.sequence[this.inputIndex - 2]);
+        const prevStep = this.echoExpected(this.inputIndex - 2);
+        const prevIdx = prevStep ? this.cellOfKind(prevStep) : -1;
         if (prevIdx >= 0) this.drawPathSegment(prevIdx, idx);
       }
       if (this.inputIndex >= this.sequence.length) {
@@ -271,6 +294,7 @@ export class SequenceEchoScene extends GameScene {
   private onEchoFail(userType: IndicatorType): void {
     const kind = getErrorKind(this.sequence, this.echoTaps.concat([userType]));
     this.dda.outcome(false); /* wrong echo = a failed attempt (Gate B, unchanged) */
+    this.noteMiss();
     this.signals.attempt('memory.working', false);
     this.signals.errorKind('memory.working', kind);
     this.score.miss({ x: this.cells[this.cellOfKind(userType)]?.x ?? this.w / 2, y: this.h * 0.5 });
@@ -291,9 +315,9 @@ export class SequenceEchoScene extends GameScene {
       case 'near-miss-similar':
         return 'כַּמְעַט! זֶה דּוֹמֶה מְאֹד לַסֵּדֶר, אֲבָל לֹא בְּדִיּוּק';
       case 'near-miss-same-shape':
-        return 'אוֹתָהּ צוּרָה — שִׂימִי לֵב לַגַּוָּן';
+        return 'אוֹתָהּ צוּרָה — שִׂימוּ לֵב לַגַּוָּן';
       case 'near-miss-same-tone':
-        return 'אוֹתוֹ גַּוָּן — שִׂימִי לֵב לַצּוּרָה';
+        return 'אוֹתוֹ גַּוָּן — שִׂימוּ לֵב לַצּוּרָה';
       case 'wrong-length':
         return 'מִסְפַּר הַצְּעָדִים שׁוֹנֶה';
       default:
@@ -329,7 +353,7 @@ export class SequenceEchoScene extends GameScene {
   /** The concert: the choir replays the longest melody as a song. */
   private concertFinale(): void {
     this.phase = 'done';
-    this.fx.announce('הַקוֹנְצֶרְט!', { y: this.h * 0.3, w: this.w, sub: 'הַמַּקְהֶלֶת שָׁרָה אֶת הַמֶּלּוֹדְיָה שֶׁלָּךְ', durMs: 2200 });
+    this.fx.announce('הַקוֹנְצֶרְט!', { y: this.h * 0.3, w: this.w, sub: 'הַמַּקְהֶלֶת שָׁרָה אֶת הַמֶּלּוֹדְיָה שֶׁלָּכֶם', durMs: 2200 });
     const song = this.bestSequence.length ? this.bestSequence : this.sequence;
     const cellIdx = song.map((t) => this.cellOfKind(t)).filter((i) => i >= 0);
     this.melodyPath.clear();
@@ -366,11 +390,13 @@ export class SequenceEchoScene extends GameScene {
       const cellIdx = this.cellOfKind(this.sequence[i]);
       if (cellIdx < 0) continue;
       const cell = this.cells[cellIdx];
+      /* the badge numbers follow the ECHO order: forward 1..n, backward n..1 */
+      const step = this.backward ? this.sequence.length - i : i + 1;
       const bg = new Graphics();
       bg.circle(0, 0, 13).fill({ color: 0xfff3dc, alpha: 0.95 });
       bg.circle(0, 0, 13).stroke({ color: HINT_GLOW_HEX, width: 2 });
       const text = new Text({
-        text: String(i + 1),
+        text: String(step),
         style: { fontFamily: 'Heebo, sans-serif', fontSize: 15, fontWeight: '800', fill: 0x1c1430 },
       });
       text.anchor.set(0.5);
@@ -413,9 +439,11 @@ export class SequenceEchoScene extends GameScene {
       c.glow.alpha = i === this.litCell ? 0.5 + 0.5 * Math.sin(this.t / 90) : 0.18 + 0.1 * Math.sin(this.t / 500 + c.phase);
     }
 
-    /* hint ring on 'clear' pulses around the first sequence cell */
+    /* hint ring on 'clear' pulses around the FIRST ECHO cell
+       (backward: that is the last cell of the played melody) */
     if (this.hintStrength === 'clear' && this.phase !== 'done') {
-      const first = this.cellOfKind(this.sequence[0]);
+      const firstStep = this.echoExpected(0);
+      const first = firstStep ? this.cellOfKind(firstStep) : -1;
       if (first >= 0) {
         this.hintRing.visible = true;
         this.hintRing.x = this.cells[first].x;
@@ -433,6 +461,7 @@ export class SequenceEchoScene extends GameScene {
       round: this.round,
       totalRounds: this.totalRounds,
       phase: this.phase,
+      variant: this.backward ? 'backward' : 'classic',
       sequence: this.sequence.map((k) => ({ shape: k.shape, tone: k.tone })),
       echoCount: this.inputIndex,
       hint: this.hintStrength,

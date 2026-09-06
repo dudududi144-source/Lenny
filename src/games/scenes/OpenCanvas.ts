@@ -29,6 +29,13 @@ export class OpenCanvasScene extends GameScene {
   private strokes = 0;
   private praisesGiven = 0;
   private strokesG: Graphics;
+  /* round D 'mirror' variant: a model half-shape glows on the left half
+     and every stroke the child draws grows its mirrored ghost — free
+     creation becomes symmetry completion (visual-spatial analysis) */
+  private mirrorMode = false;
+  private mirrorG: Graphics | null = null;
+  private modelG: Graphics | null = null;
+  private mirroredSegments = 0;
   private current: Graphics | null = null;
   private lastX = 0;
   private lastY = 0;
@@ -39,16 +46,18 @@ export class OpenCanvasScene extends GameScene {
   private readonly sizes = [4, 8, 14];
   private readonly praises = [
     'אֲנִי רוֹאָה קַוִּים!',
-    'מַה זֶּה שֶׁצִּיַּרְתָּ?',
-    'צֶבַע יָפֶה בָּחַרְתָּ!',
+    'מָה זֶּה שֶׁצִּיַּרְתֶּם?',
+    'צֶבַע יָפֶה בָּחַרְתֶּם!',
     'תְּנוּעָה מְעַנְיֶּנֶת!',
-    'סַפֵּר לִי עַל הַצִּיּוּר',
+    'סַפְּרוּ לִי עַל הַצִּיּוּר',
   ];
 
   constructor(ctx: SceneCtx) {
     super(ctx);
+    this.mirrorMode = ctx.spec?.params.extra?.variant === 'mirror';
     this.strokesG = new Graphics();
     this.root.addChild(this.strokesG);
+    if (this.mirrorMode) this.buildMirrorModel();
 
     const glass = new Graphics();
     glass.rect(0, this.h * DRAW_BOTTOM, this.w, this.h * (1 - DRAW_BOTTOM));
@@ -90,8 +99,55 @@ export class OpenCanvasScene extends GameScene {
     halo.alpha = 0.3;
     this.doneBtn.addChildAt(halo, 0);
 
-    this.say(['בְּרוּכִים הַבָּאִים לַאֲחוּ הַיְּצִירָה!', 'בּוֹא נְצַיֵּר חָפְשִׁי, אֵין נָכוֹן וְלֹא נָכוֹן.']);
+    if (this.mirrorMode) {
+      this.say([
+        'חֲצִי פַּרְפַּר מְחַכֶּה...',
+        'צַיְּרוּ אֶת הַחֲצִי הַשֵּׁנִי — הַמַּכֶּתֶף תַּעֲתִּיק אֶת הַקַּו שֶׁלְּכֶם!',
+      ]);
+      this.ctx.hud.mission?.('הַשְׁלִימוּ אֶת הַצִּיּוּר בִּסִּימֶטְרִיָּה');
+    } else {
+      this.say(['בְּרוּכִים הַבָּאִים לַאֲחוּ הַיְּצִירָה!', 'בּוֹא נְצַיֵּר חָפְשִׁי, אֵין נָכוֹן וְלֹא נָכוֹן.']);
+    }
     this.selectColor(this.palette[0]);
+  }
+
+  /* ---------- mirror model (round D variant) ---------- */
+
+  /** Half of a butterfly: five glowing guide dots on the LEFT of the
+      center line. The child completes the RIGHT half; every stroke is
+      echoed as a mirrored ghost. Pure geometry, no scoring — still
+      creation, just with a mirror. */
+  private buildMirrorModel(): void {
+    this.mirrorG = new Graphics();
+    this.modelG = new Graphics();
+    this.root.addChildAt(this.mirrorG, 1);
+    this.root.addChildAt(this.modelG, 1);
+
+    const cx = this.w / 2;
+    const cy = this.h * 0.42;
+    const pts: Array<[number, number]> = [
+      [cx, cy],               /* body head */
+      [cx - 70, cy - 55],     /* upper wing out */
+      [cx - 110, cy - 20],    /* wing tip */
+      [cx - 95, cy + 45],     /* lower wing */
+      [cx - 45, cy + 70],     /* tail */
+    ];
+
+    const g = this.modelG;
+    /* faint connective curve through the guide dots */
+    g.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) {
+      g.lineTo(pts[i][0], pts[i][1]);
+    }
+    g.stroke({ color: 0xffd76a, width: 2.5, alpha: 0.4 });
+    /* the center line: the mirror itself */
+    g.moveTo(cx, this.h * 0.16);
+    g.lineTo(cx, this.h * DRAW_BOTTOM);
+    g.stroke({ color: 0xffffff, width: 1.5, alpha: 0.28 });
+    for (const [x, y] of pts) {
+      g.circle(x, y, 6).fill({ color: 0xffd76a, alpha: 0.95 });
+    }
+    this.glowOn(this.modelG, 0xffd76a, 1.2, false);
   }
 
   protected build(): void {
@@ -143,7 +199,7 @@ export class OpenCanvasScene extends GameScene {
       this.say(['יָפֶה מְאֹד!']);
       audio.play('fanfare');
       this.score.hit(20, { x: this.w / 2, y: this.h * 0.3 }, 'הַצִּיּוּר גָּמוּר');
-      this.finishWithCeremony({ title: 'הַגַּלְרֵיהּ שֶׁלָּךְ' });
+      this.finishWithCeremony({ title: 'הַגַּלְרֵיהּ שֶׁלָּכֶם' });
       return true;
     }
     const disc = this.hitDisc(x, y);
@@ -177,6 +233,13 @@ export class OpenCanvasScene extends GameScene {
     this.current.moveTo(this.lastX, this.lastY);
     this.current.lineTo(x, y);
     this.current.stroke({ color: this.color, width: this.brushSize, cap: 'round', join: 'round' });
+    /* mirror mode: the ghost copies every segment across the center line */
+    if (this.mirrorMode && this.mirrorG && !this.mirrorG.destroyed) {
+      this.mirrorG.moveTo(this.w - this.lastX, this.lastY);
+      this.mirrorG.lineTo(this.w - x, y);
+      this.mirrorG.stroke({ color: this.color, width: this.brushSize, cap: 'round', join: 'round', alpha: 0.35 });
+      this.mirroredSegments++;
+    }
     this.lastX = x;
     this.lastY = y;
   }
@@ -196,10 +259,12 @@ export class OpenCanvasScene extends GameScene {
   debugState(): Record<string, unknown> {
     return {
       kind: 'open-create',
+      variant: this.mirrorMode ? 'mirror' : 'classic',
       strokes: this.strokes,
       color: this.color,
       brushSize: this.brushSize,
       praisesGiven: this.praisesGiven,
+      mirroredSegments: this.mirrorMode ? this.mirroredSegments : 0,
       done: this.isFinished(),
     };
   }

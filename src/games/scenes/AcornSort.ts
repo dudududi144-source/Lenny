@@ -381,6 +381,7 @@ export class AcornSortScene extends GameScene {
       acorn.view.y = slot.y;
       this.settle(acorn, true);
       this.placedCount++;
+      this.noteHit();
       this.score.hit(15, { x: slot.x, y: slot.y });
       this.sparkle(slot.x, slot.y, [COLORS.glow, COLORS.glowSoft, 0xffffff]);
       this.fx.shake(this.root, 0, 0, 2, 140);
@@ -401,6 +402,7 @@ export class AcornSortScene extends GameScene {
   private rejectDrop(acorn: Acorn): void {
     this.rejectsThisRound++;
     this.consecutiveMiss++;
+    this.noteMiss();
     this.score.miss({ x: acorn.view.x, y: acorn.view.y });
     this.fx.flash(COLORS.coral, 160, 0.13);
     /* a rejected drop is NOT a round loss: the round is one whole

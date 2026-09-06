@@ -18,7 +18,12 @@ import { ZONES as GARDEN_ZONES } from '../../data/garden';
 import { PlayerModel } from './PlayerModel';
 import { LearningSignals } from './LearningSignals';
 
-export interface ZoneProg { finished: number; unlocked: boolean; }
+export interface ZoneProg { finished: number; unlocked: boolean; /**
+ * Round D — finishes that EARNED it (stars >= 2). The unlock chain
+ * reads this: a zone opens on competence, not on participation.
+ * Missing on legacy saves — those fall back to `finished` (a save
+ * made before the star gate never punishes an existing child). */
+quality?: number; }
 export interface GardenData {
   firstSeen: number;
   lights: number;
@@ -68,12 +73,21 @@ export function finishedCount(data: GardenData, zone: string): number {
   return Math.max(fromMap, fromZones);
 }
 
+/* How many STARRED finishes the zone holds (round D). Legacy saves
+   (no `quality` field) keep their old meaning — everything counted. */
+export function qualityCount(data: GardenData, zone: string): number {
+  const q = data.zones[zone]?.quality;
+  if (typeof q === 'number') return q;
+  return finishedCount(data, zone);
+}
+
 /* ============================================================
  * isUnlocked — evaluates the real unlock chain from data/garden.ts.
  * A zone is open when:
  *   - its rule kind is 'open', OR
  *   - its prerequisite zone (unlock.from) has been finished
- *     at least unlock.gamesNeeded times.
+ *     with a STAR (stars >= 2) at least unlock.gamesNeeded times —
+ *     competence gates the way, not participation (audit 9-d #8).
  * ============================================================ */
 export function isUnlocked(data: GardenData, zone: string): boolean {
   if (DEFAULT_UNLOCKED.includes(zone)) return true;
@@ -83,7 +97,7 @@ export function isUnlocked(data: GardenData, zone: string): boolean {
   const from = def.unlock.from;
   if (!from) return false;
   const needed = def.unlock.gamesNeeded ?? 1;
-  return finishedCount(data, from) >= needed;
+  return qualityCount(data, from) >= needed;
 }
 
 /* Which zone must be finished (and how many times) to open this one. */
@@ -108,10 +122,14 @@ export function bloomLevel(data: GardenData): number {
   return Math.floor(total / 2) + Math.floor((data.lights || 0) / 4);
 }
 
-/* Record a finished game in a zone; returns updated data. */
-export function recordFinish(data: GardenData, zone: string): GardenData {
-  const z = data.zones[zone] || { finished: 0, unlocked: true };
+/* Record a finished game in a zone; returns updated data.
+   `won` (round D) marks whether the finish EARNED it (stars >= 2):
+   it always counts toward the rings and the flowers — the honest
+   record of play — but only starred finishes open the next gate. */
+export function recordFinish(data: GardenData, zone: string, won: boolean = true): GardenData {
+  const z = data.zones[zone] || { finished: 0, unlocked: true, quality: 0 };
   z.finished += 1;
+  if (won) z.quality = (z.quality ?? 0) + 1;
   z.unlocked = true;
   data.zones[zone] = z;
   data.finished = data.finished || {};
@@ -136,7 +154,7 @@ export function recordZoneFinish(zone: string, seconds: number = 20, won: boolea
     if (isUnlocked(before, def.id)) unlockedBefore.add(def.id);
   }
 
-  const data = recordFinish(before, zone);
+  const data = recordFinish(before, zone, won);
 
   const newlyUnlocked: string[] = [];
   for (const def of GARDEN_ZONES) {

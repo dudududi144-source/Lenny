@@ -228,7 +228,7 @@ export class RainbowOrderScene extends GameScene {
     if (this.round >= this.totalRounds) {
       this.done = true;
       this.anim.after(900, () => {
-        if (!this.tornDown) this.finishWithCeremony({ title: 'הַקֶּשֶׁת שֶׁלְּךָ!' });
+        if (!this.tornDown) this.finishWithCeremony({ title: 'הַקֶּשֶׁת שֶׁלָּכֶם!' });
       });
     } else {
       this.round++;

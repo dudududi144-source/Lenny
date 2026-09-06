@@ -1,5 +1,4 @@
 import {
-  finishedCount,
   LocalProgressStore,
   zoneName,
   type GardenData,
@@ -10,6 +9,7 @@ import type { GameSpec } from '../../games/builder/GameSpec';
 import type { GameScene } from '../../games/engine/GameScene';
 import { SCENE_REGISTRY, sceneKeyForSpec, sceneKeyForZone } from '../../games/scenes/registry';
 import { zoneCatalog, anySpec } from '../../content/catalog';
+import { recommendedSpecIn } from '../../games/core/GardenSkills';
 import { music } from '../../audio/MusicEngine';
 import { createGameHUD, type GameHUDHandle } from './GameHUD';
 import { createGameShelf, type GameShelfHandle } from './GameShelf';
@@ -100,12 +100,15 @@ export function createGameHostImpl(callbacks: GameHostCallbacks, root: HTMLEleme
     const target = zoneId;
     const data = safeLoad(callbacks.loadGarden);
     /* Stage 6: the zone's full catalog (seed spine first, then the
-       derived games). A shelf pick overrides the default progression. */
+       derived games). A shelf pick overrides the default progression.
+       Round D: the default itself is frontier-aware — the earliest OPEN
+       spec whose skills the child can reach RIGHT NOW (the SkillGraph
+       finally orders the journey); when the frontier has no reachable
+       match, the natural progression slot plays, byte for byte. */
     const specs = zoneCatalog(target);
-    const done = finishedCount(data, target);
     const spec =
       pickedSpec ??
-      (specs.length > 0 ? specs[Math.min(done, specs.length - 1)] : null);
+      (specs.length > 0 ? recommendedSpecIn(target, specs, data).spec : null);
     const wanted = spec
       ? sceneKeyForSpec(spec)
       : sceneKeyForZone(target, getZone(target as ZoneId)?.gameScene);
@@ -138,8 +141,8 @@ export function createGameHostImpl(callbacks: GameHostCallbacks, root: HTMLEleme
     closeGen++; /* invalidate any pending close */
     const data = safeLoad(callbacks.loadGarden);
     const specs = zoneCatalog(target);
-    const done = finishedCount(data, target);
-    const defaultSpec = specs.length > 0 ? specs[Math.min(done, specs.length - 1)] : null;
+    /* the same frontier-aware default the spawn path uses */
+    const defaultSpec = specs.length > 0 ? recommendedSpecIn(target, specs, data).spec : null;
     const spec = specId ? (anySpec(specId) ?? defaultSpec) : defaultSpec;
     const wanted = spec
       ? sceneKeyForSpec(spec)

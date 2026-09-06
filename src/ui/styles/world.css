@@ -1352,3 +1352,63 @@
     animation: none;
   }
 }
+
+/* ============================================================
+   ROUND D — the diegetic shelf (9-b #6): the world's picker stops
+   being a glass web overlay and grows into the wooden-sign panel
+   the world's own gold button language promised. Everything is
+   scoped under #world-shelf — ids, roles and the pinned card
+   structure stay exactly as they are.
+   ============================================================ */
+
+#world-shelf .shelf-panel {
+  background:
+    radial-gradient(130% 100% at 50% -20%, rgba(255, 235, 180, 0.2), transparent 55%),
+    repeating-linear-gradient(93deg, rgba(84, 52, 18, 0.09) 0 3px, transparent 3px 11px),
+    linear-gradient(165deg, #b98a55 0%, #a97a47 42%, #96683b 100%);
+  border: 2px solid #7a5426;
+  box-shadow:
+    0 22px 55px rgba(24, 12, 2, 0.5),
+    inset 0 2px 0 rgba(255, 230, 180, 0.45),
+    inset 0 -3px 0 rgba(74, 46, 14, 0.55);
+}
+
+/* the carved inner frame — a wooden sign has a bevel, not a hairline */
+#world-shelf .shelf-panel::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1.5px solid rgba(58, 38, 10, 0.5);
+  border-radius: calc(var(--wz-r-l) - 6px);
+  pointer-events: none;
+}
+
+#world-shelf .shelf-title {
+  text-shadow: 0 1px 0 rgba(255, 240, 205, 0.55);
+  color: #33230c;
+}
+
+#world-shelf .shelf-group-title {
+  color: #4a3517;
+}
+
+/* cards: parchment on wood, gold life on hover */
+#world-shelf .shelf-card {
+  background: linear-gradient(165deg, rgba(255, 248, 226, 0.94), rgba(250, 234, 200, 0.88));
+  border: 1.5px solid rgba(96, 62, 22, 0.4);
+  box-shadow: 0 2px 6px rgba(46, 26, 4, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+#world-shelf .shelf-card.locked {
+  background: linear-gradient(165deg, rgba(240, 230, 206, 0.72), rgba(228, 214, 184, 0.66));
+}
+
+#world-shelf .shelf-card:not(.locked):hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(46, 26, 4, 0.4), 0 0 0 2px color-mix(in srgb, var(--sc) 70%, #ffd76a);
+}
+
+/* the recommendation chip reads carved-and-gilded on wood */
+#world-shelf .shelf-rec {
+  box-shadow: 0 2px 8px rgba(46, 26, 4, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}

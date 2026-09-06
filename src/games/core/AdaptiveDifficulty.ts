@@ -57,6 +57,21 @@ export class AdaptiveDifficulty {
     this.save();
   }
 
+  /**
+   * Round D — the struggle guard (ROADMAP 9-d #3): a mid-session run of
+   * consecutive misses arms the frustration cooldown WITHOUT inventing a
+   * round. `rounds` stays round-granular (the e2e ledger pins it); the
+   * child still gets the eased next round — that is what "every template
+   * feeds the DDA both ways" honestly means. A later outcome(true)
+   * releases it, exactly like a round-level loss would.
+   */
+  struggle(): void {
+    const r = this.rec;
+    if (r.frustration >= this.FRUSTRATION_LIMIT) return; /* already resting */
+    r.frustration++;
+    this.save();
+  }
+
   /** Continuous difficulty level 0..1 (scenes map this to knobs). */
   level(): number {
     if (this.inCooldown()) return Math.max(0, this.rec.skill - 0.25);

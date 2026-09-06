@@ -36,21 +36,32 @@ const KINDS = new Set([
 
 const ZONE_IDS = new Set(ZONES.map((z) => z.id as string));
 
-/* Mechanic variants (round C): the only extras a derived spec may
-   carry. Each kind accepts exactly its own variant at its own tier
+/* Mechanic variants (round C + round D): the only extras a derived spec
+   may carry. Each kind accepts exactly its own variant at its own tier
    floor, and tier-0 must stay variant-free — the seed specs + e2e
-   ground never move. */
+   ground never move. Round D completes the ledger: EVERY catalog kind
+   now owns one tier mechanic. */
 const VARIANTS_BY_KIND: Partial<Record<string, ReadonlySet<string>>> = {
   'memory-pairs': new Set(['wind']),
   'letter-find': new Set(['first-sound']),
   'match-shadow': new Set(['rotated-shapes']),
   'sort-order': new Set(['descending']),
   'emotion-name': new Set(['situation']),
+  'find-target': new Set(['dives']),
+  'rhythm-tap': new Set(['inner-pulse']),
+  'breath-guide': new Set(['breath-cycle']),
+  'paint-fill': new Set(['wishes']),
+  'open-create': new Set(['mirror']),
+  'sequence-echo': new Set(['backward']),
 };
 
 /* the tier a variant may first appear at (mirrors SpecGenerator) */
 const VARIANT_TIER_FLOOR: Partial<Record<string, number>> = {
   'match-shadow': 2,
+  'find-target': 2,
+  'rhythm-tap': 2,
+  'open-create': 2,
+  'sequence-echo': 2,
 };
 
 /**

@@ -328,6 +328,7 @@ export class KiteMatchScene extends GameScene {
         const kite = this.kites[kiteIndex];
         const shadow = this.shadows[si];
         if (!shadow.matched && (this.shapesMode ? kite.shape === shadow.shape : kite.color === shadow.color)) {
+        this.noteHit();
           kite.matched = true;
           shadow.matched = true;
           this.matchedCount++;
@@ -356,6 +357,7 @@ export class KiteMatchScene extends GameScene {
         } else {
           this.wrongSinceLastMatch++;
           this.wrongTapsTotal++;
+          this.noteMiss();
           this.score.miss({ x, y });
           this.fx.flash(0xffffff, 140, 0.12);
           this.signals.attempt('spatial.matching', false);
@@ -376,7 +378,7 @@ export class KiteMatchScene extends GameScene {
                 ? this.shapesMode
                   ? 'הִסְתַּכְּלוּ עַל הַצּוּרָה שֶׁל הָעִפְּעוֹף שֶׁנִּבְחַר'
                   : 'הִסְתַּכְּלוּ עַל הַצֶּבַע שֶׁל הָעִפְּעוֹף שֶׁנִּבְחַר'
-                : 'נַסֶּה צֵל אַחֵר',
+                : 'נִסּוּ צֵל אַחֵר',
           ]);
         }
         return true;

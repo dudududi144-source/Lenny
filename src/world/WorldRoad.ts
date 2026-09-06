@@ -30,6 +30,10 @@ const hex = (s: string): Color3 => Color3.FromHexString(s);
 
 export interface RoadHandle {
   update(t: number, dt: number, px?: number, pz?: number): void;
+  /** round D warmth pass: standard+ lets the waystones glow a touch
+      warmer and the planks catch a ember of emissive light (zero
+      geometry cost — materials only). weak keeps today's road. */
+  setAtmosphere(warm: boolean): void;
   dispose(): void;
 }
 
@@ -50,6 +54,18 @@ export function buildRoad(scene: Scene): RoadHandle {
   glowMat.emissiveColor = hex('#ffd76a').scale(0.6);
   glowMat.specularColor = new Color3(0.05, 0.05, 0.02);
   const allMats = [woodMat, woodDark, stoneMat, glowMat];
+
+  /* round D warmth pass: the resting emissives + what standard+ earns */
+  const GLOW_REST = hex('#ffd76a').scale(0.6);
+  const GLOW_WARM = hex('#ffd76a').scale(0.85);
+  const WOOD_REST = Color3.FromHexString('#000000');
+  const WOOD_WARM = hex('#8a5a2b').scale(0.16);
+  const setWarm = (warm: boolean): void => {
+    glowMat.emissiveColor = warm ? GLOW_WARM : GLOW_REST;
+    woodMat.emissiveColor = warm ? WOOD_WARM : WOOD_REST;
+    woodDark.emissiveColor = warm ? WOOD_WARM : WOOD_REST;
+  };
+  setWarm(false);
 
   const allMeshes: Mesh[] = [];
 
@@ -319,6 +335,9 @@ export function buildRoad(scene: Scene): RoadHandle {
           if (rr.mesh.isEnabled() !== show) rr.mesh.setEnabled(show);
         }
       }
+    },
+    setAtmosphere(warm: boolean) {
+      setWarm(warm);
     },
     dispose() {
       for (const m of allMeshes) m.dispose();

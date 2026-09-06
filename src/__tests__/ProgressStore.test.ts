@@ -97,4 +97,36 @@ describe('ProgressStore', () => {
     expect(isUnlocked(g, 'not-a-zone')).toBe(false);
     expect(unlockRequirement('not-a-zone')).toBeNull();
   });
+
+  /* ---------- round D: competence-gated unlocks ---------- */
+
+  it('a starless finish records participation but opens NO gate', () => {
+    const g = freshGarden();
+    recordFinish(g, 'light-path', false);
+    /* the honest record of play: rings and flowers count it */
+    expect(finishedCount(g, 'light-path')).toBe(1);
+    /* the gate does not: a zone opens on competence, not attendance */
+    expect(isUnlocked(g, 'memory-hill')).toBe(false);
+    /* and the starred finish right after opens it */
+    recordFinish(g, 'light-path', true);
+    expect(isUnlocked(g, 'memory-hill')).toBe(true);
+  });
+
+  it('recordZoneFinish(won=false) unlocks nothing, won=true does', () => {
+    localStorage.clear();
+    const first = recordZoneFinish('light-path', 20, false);
+    expect(first).not.toContain('memory-hill');
+    const second = recordZoneFinish('light-path', 20, true);
+    expect(second).toContain('memory-hill');
+  });
+
+  it('legacy saves without a quality field keep the old unlock meaning', () => {
+    const g: GardenData = freshGarden();
+    /* a save made before the star gate: finished, no quality recorded */
+    g.zones['light-path'] = { finished: 2, unlocked: true };
+    expect(isUnlocked(g, 'memory-hill')).toBe(true);
+    /* once quality exists, it rules */
+    g.zones['light-path'] = { finished: 2, unlocked: true, quality: 0 };
+    expect(isUnlocked(g, 'memory-hill')).toBe(false);
+  });
 });

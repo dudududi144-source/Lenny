@@ -62,6 +62,8 @@ interface Fish {
   wag: number;
   caught: boolean;
   enterTween?: TweenHandle;
+  /* 'dives' variant: each fish dives on its own staggered rhythm */
+  divePhase: number;
 }
 
 interface Jelly {
@@ -116,9 +118,14 @@ export class GlowFishScene extends GameScene {
   private transitioning = false;
   private finale = false;
   private currentAnnounced = false;
+  /* round D 'dives' variant: no glow crown on targets, and every fish
+     fades out/in on its own rhythm — the child tracks objects through
+     transient occlusion instead of keying on a highlight */
+  private dives = false;
 
   constructor(ctx: SceneCtx) {
     super(ctx);
+    this.dives = ctx.spec?.params.extra?.variant === 'dives';
     this.root.addChild(this.pond);
     this.buildNightVeil();
     this.wishLabel = this.buildWishBubble();
@@ -127,7 +134,7 @@ export class GlowFishScene extends GameScene {
   }
 
   protected build(): void {
-    const intro = this.ctx.spec?.narrative.intro ?? ['הַדָּגִים שָׂחִים בַּנְחָל. בּוֹאִי נְמַצְאִי אֶת הַדָּג הַמְבֻקָּשׁ!'];
+    const intro = this.ctx.spec?.narrative.intro ?? ['הַדָּגִים שָׂחִים בַּנְחָל. בּוֹאוּ נִמְצָא אֶת הַדָּג הַמְבֻקָּשׁ!'];
     this.say(intro);
     this.startRound();
   }
@@ -269,15 +276,16 @@ export class GlowFishScene extends GameScene {
   private spawnFish(kind: FishType, isTarget: boolean, mode: MovementMode, bandTop: number, bandBottom: number): void {
     const view = new Container();
     const body = new Container();
-    const hex = isTarget ? TARGET_GLOW_HEX : FISH_COLOR_HEX[kind.color];
+    /* dives mode: the target wears NO highlight — silhouette attention */
+    const hex = isTarget && !this.dives ? TARGET_GLOW_HEX : FISH_COLOR_HEX[kind.color];
 
     const aura = new Sprite(softGlowTexture());
     aura.anchor.set(0.5);
     aura.tint = hex;
     aura.blendMode = 'add';
-    aura.alpha = isTarget ? 0.85 : 0.3;
-    aura.width = isTarget ? 92 : 64;
-    aura.height = isTarget ? 66 : 46;
+    aura.alpha = isTarget && !this.dives ? 0.85 : 0.3;
+    aura.width = isTarget && !this.dives ? 92 : 64;
+    aura.height = isTarget && !this.dives ? 66 : 46;
     body.addChild(aura);
 
     const g = new Graphics();
@@ -302,7 +310,7 @@ export class GlowFishScene extends GameScene {
     eye.circle(-9, -5, 1.1).fill({ color: 0xffffff });
     body.addChild(eye);
 
-    if (isTarget) {
+    if (isTarget && !this.dives) {
       const crown = new Sprite(sparkTexture());
       crown.anchor.set(0.5);
       crown.tint = 0xffffff;
@@ -332,6 +340,7 @@ export class GlowFishScene extends GameScene {
       facing: Math.random() < 0.5 ? 1 : -1,
       wag: Math.random() * Math.PI * 2,
       caught: false,
+      divePhase: Math.random() * Math.PI * 2,
     };
     this.fishes.push(fish);
 
@@ -464,6 +473,7 @@ export class GlowFishScene extends GameScene {
   private catchFish(fish: Fish): void {
     fish.caught = true;
     this.lennyCelebrate();
+    this.noteHit();
     fish.enterTween?.kill();
     this.found++;
     const px = fish.view.x;
@@ -484,6 +494,7 @@ export class GlowFishScene extends GameScene {
 
   private missFish(fish: Fish): void {
     this.lennyEmpathize();
+    this.noteMiss();
     const px = fish.view.x;
     const py = fish.view.y;
     this.wrongThisRound++;
@@ -608,6 +619,15 @@ export class GlowFishScene extends GameScene {
         f.body.scale.x = wantFacing;
       }
       f.body.y = Math.sin(this.t / 260 + f.phase) * 2;
+
+      /* dives variant: the fish surface and dive on their own rhythm —
+         ~3.6s cycle, underwater about a third of it, gently lerped */
+      if (this.dives) {
+        const surfacing = Math.sin((this.t / 3600) * Math.PI * 2 + f.divePhase);
+        const wantAlpha = surfacing > 0.42 ? 0.14 : 1;
+        const a = f.view.alpha + (wantAlpha - f.view.alpha) * Math.min(1, dt * 5);
+        f.view.alpha = a;
+      }
     }
 
     for (const j of this.jellies) {
@@ -663,6 +683,8 @@ export class GlowFishScene extends GameScene {
       found: this.found,
       toFind: this.toFind,
       hint: this.lastHint,
+      variant: this.dives ? 'dives' : 'classic',
+      diving: this.dives ? this.fishes.filter((f) => !f.caught && !f.view.destroyed && f.view.alpha < 0.5).length : 0,
       done: this.isFinished(),
       finale: this.finale,
       leader: leader ? { x: Math.round(leader.view.x), y: Math.round(leader.view.y) } : null,

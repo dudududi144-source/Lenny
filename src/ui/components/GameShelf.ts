@@ -2,6 +2,7 @@ import { CATEGORIES } from '../../data/games';
 import type { GameSpec } from '../../games/builder/GameSpec';
 import { zoneCatalog, tierUnlocked, tierMissing, displayNameFor } from '../../content/catalog';
 import { zoneName } from '../../games/core/ProgressStore';
+import { frontierOverlap } from '../../games/core/GardenSkills';
 import { specsForBand, BAND_NAMES, BAND_COUNT, type StationBand } from '../../world/WorldStations';
 import { ZONE_ICONS } from './zoneIcons';
 import { h } from './common/el';
@@ -117,7 +118,7 @@ export function createGameShelf(callbacks: GameShelfCallbacks, options: GameShel
     callbacks.onClose?.();
   }
 
-  function cardFor(spec: GameSpec, activeSpecId: string | null, zoneId: string): HTMLElement {
+  function cardFor(spec: GameSpec, activeSpecId: string | null, zoneId: string, recommended = false): HTMLElement {
     /* the game the garden's path brought the child to is ALWAYS open —
        the shelf lock governs free choice, never the guided journey */
     const unlocked = tierUnlocked(spec.category, spec.baseTier) || spec.id === activeSpecId;
@@ -130,7 +131,7 @@ export function createGameShelf(callbacks: GameShelfCallbacks, options: GameShel
     return h(
       'button',
       {
-        class: `shelf-card${unlocked ? '' : ' locked'}${current ? ' current' : ''}`,
+        class: `shelf-card${unlocked ? '' : ' locked'}${current ? ' current' : ''}${recommended ? ' is-recommended' : ''}`,
         type: 'button',
         role: 'listitem',
         'data-spec': spec.id,
@@ -148,6 +149,7 @@ export function createGameShelf(callbacks: GameShelfCallbacks, options: GameShel
           callbacks.onPick(spec);
         },
       },
+      recommended ? h('span', { class: 'shelf-rec' }, 'מֻמְלָץ ✓') : null,
       iconHolder,
       h('span', { class: 'shelf-name' }, displayNameFor(spec)),
       tierDots(spec),
@@ -171,6 +173,17 @@ export function createGameShelf(callbacks: GameShelfCallbacks, options: GameShel
         : `${BAND_NAMES[band]} · ${zoneName(zoneId)}`;
     row.replaceChildren();
 
+    /* round D: the SkillGraph's frontier names ONE recommended card —
+       the next reachable skill the child can practice now (ZPD as UI).
+       Only open cards can carry it; the first match wins. */
+    const recommendedId = (() => {
+      for (const spec of specs) {
+        const open = tierUnlocked(spec.category, spec.baseTier) || spec.id === activeSpecId;
+        if (open && frontierOverlap(spec).length > 0) return spec.id;
+      }
+      return null;
+    })();
+
     if (options.grouped === true && (band === null || band === undefined)) {
       /* stage 14-B: the whole-zone shelf groups its games under the
          journey's band names — three clear sections, no scroll soup */
@@ -178,13 +191,13 @@ export function createGameShelf(callbacks: GameShelfCallbacks, options: GameShel
         const groupSpecs = specsForBand(specs, b);
         if (groupSpecs.length === 0) continue;
         row.append(h('div', { class: 'shelf-group-title' }, BAND_NAMES[b]));
-        for (const spec of groupSpecs) row.append(cardFor(spec, activeSpecId, zoneId));
+        for (const spec of groupSpecs) row.append(cardFor(spec, activeSpecId, zoneId, spec.id === recommendedId));
       }
       return;
     }
 
     for (const spec of specs) {
-      row.append(cardFor(spec, activeSpecId, zoneId));
+      row.append(cardFor(spec, activeSpecId, zoneId, spec.id === recommendedId));
     }
   }
 

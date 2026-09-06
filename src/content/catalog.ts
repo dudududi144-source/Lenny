@@ -44,7 +44,7 @@ export const LEGACY_SPECS: readonly GameSpec[] = [
     skills: ['breath.regulation', 'motor.planning'],
     narrative: {
       intro: ['שְׁבִיל הָאוֹר מְנֻקָּד בִּפְנָסִים יְשֵׁנִים.', 'בּוֹא נְהַלֵּךְ וְנַדְלִיק — אֵין דֶּרֶךְ שֶׁגּוֹיָה יוֹתֵר.'],
-      win: 'הַשְּׁבִיל כּוּלּוֹ זוֹהֵר. זֶה שֶׁלְּךָ!',
+      win: 'הַשְּׁבִיל כּוּלּוֹ זוֹהֵר. זֶה שֶׁלָּכֶם!',
       encourage: 'פָּנָס אֶחָד בְּכָל פַּעַם. הָאוֹר לֹא בּוֹרֵחַ.',
     },
     params: { itemCount: 7, extra: { scene: 'play' } },

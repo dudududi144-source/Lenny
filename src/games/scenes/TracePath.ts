@@ -191,7 +191,7 @@ export class TracePathScene extends GameScene {
     if (this.round >= this.totalRounds) {
       this.done = true;
       this.anim.after(1500, () => {
-        if (!this.tornDown) this.finishWithCeremony({ title: 'שְׁבִיל הַכּוֹכָבִים שֶׁלְּךָ!' });
+        if (!this.tornDown) this.finishWithCeremony({ title: 'שְׁבִיל הַכּוֹכָבִים שֶׁלָּכֶם!' });
       });
     } else {
       this.round++;

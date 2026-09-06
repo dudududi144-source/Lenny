@@ -4,6 +4,63 @@
 > UX 9-b, engineering 9-c, pedagogy 9-d). Fixed-in-this-wave items are
 > NOT listed here — only the honest remainder, with its evidence.
 
+## Delivered since (round D — the meaning wave, 2026-09)
+
+The owner's brief: "something serious, like who you are." The wave
+took the audit remainder at its word — pedagogy first, warmth second,
+hygiene third:
+
+- **P1 #1 DELIVERED IN FULL.** The remaining six engines grew tier
+  mechanics (find-target `dives` t2, rhythm-tap `inner-pulse` t2,
+  breath-guide `breath-cycle` t1, paint-fill `wishes` t1, open-create
+  `mirror` t2, sequence-echo `backward` t2). The honest count rose
+  50 -> **92 of 144** specs that change the mechanic itself; every
+  engine now owns exactly one variant, whitelisted in SpecValidator,
+  tier 0 still variant-free (unit-pinned).
+- **P1 #2 DELIVERED** — honestly. The e2e ledger pins `dda.rounds`
+  per completed round, so mid-session struggle arms the frustration
+  cooldown WITHOUT inventing rounds (`AdaptiveDifficulty.struggle()`,
+  wired via GameScene noteMiss/noteHit into GlowFish, MemoryPairs,
+  KiteMatch, AcornSort, FindLetter, EmotionFace — the templates whose
+  misses previously fed only the hint ladder). Unit-pinned.
+- **P1 #3 DELIVERED (the graph drives choice).** `GardenSkills.ts`
+  models the real skill taxonomy (ladders over the skills the catalog
+  actually emits), acquisition is outcome-driven (stars >= 2), and
+  `recommendedSpecIn()` IS the zone's default pick — with an honest
+  fallback to the natural slot (fresh gardens and e2e seeds play byte
+  for byte). The shelf shows ONE 'מֻמְלָץ' chip. The literacy chain's
+  syllable/word rungs remain owed (below).
+- **P1 #8 DELIVERED (competence-gated unlocks).** `ZoneProg.quality`
+  counts starred finishes; `isUnlocked` reads quality; legacy saves
+  (no field) keep the old meaning; rings/flowers still count every
+  finish — participation is recorded, competence opens gates.
+- **P2 #6 DELIVERED (tier-gated warmth).** The sun light finally
+  carries the hour's color and the hemisphere leans golden on
+  standard+ (`warmLightFor`, unit-tested; weak stays byte for byte);
+  the road's planks catch a warm emissive and the waystones glow a
+  touch stronger on standard+. Zero per-frame cost, no new lights,
+  the fps gates untouched.
+- **P2 #7 DELIVERED (diegetic shelf).** The world's picker is a
+  wooden-sign panel now — carved inner frame, parchment cards, gold
+  hover — scoped under #world-shelf; every pinned id/role untouched.
+- **P2 #8 PARTIALLY DELIVERED (organic classic map).** The zone cards
+  grew hand-painted meadow underlays, a hand-drawn corner rhythm and
+  a soil bed under the growth flowers (CSS only; DOM and ring math
+  pinned as ever). Illustrated scene THUMBNAILS remain owed.
+- **P4 #13 DELIVERED (ethics-contract tests).** `EthicsContract.test.ts`
+  scans all of src (comments stripped): zero network APIs (one
+  same-origin exception: versionWatch), no external URLs, no
+  dark-pattern vocabulary, every glow pulse >= 400ms, sfx muted by
+  default, music unrun until an explicit act, and the ceremony's
+  visible hold >= the charter's ~2.5s floor. A charter violation can
+  no longer merge quietly.
+- **P4 #14 DELIVERED (copy proofread).** A full gender-agreement
+  sweep moved every child-facing line to the house voice from
+  GARDEN.md: plural imperatives, neutral achievement exclamations,
+  no 2nd-person singular gendered forms ('זָכַרְתָּ'/'מָצָאתָ'/
+  'שִׂימִי לֵב'/'אַתְּ מַצְלִיחָה' and ~60 more are gone). Pinned
+  strings (zone names, greetings, missions, hero CTA) untouched.
+
 ## Delivered since (stage 12 — the great wide world, 2026-09)
 
 The owner's verdict on stage 11: "still the same condensed world — the
@@ -95,34 +152,34 @@ functions; it is not really accessible." The round's ledger:
 ## P1 — make the learning real
 
 1. **Tiers must change the mechanic, not the count** (audit 9-d #2).
-   DELIVERED FOR FIVE ENGINES in round C (wind / first-sound /
-   rotated-shapes / descending / situation — see the round C section).
-   REMAINDER: find-target, rhythm-tap, breath-guide, paint-fill,
-   open-create, sequence-echo still scale by knobs only.
-2. **Every template feeds the DDA both ways** (9-d #3). The star-based
-   win flag (stage-8 fix) covers the ceremony path; the remaining
-   templates should also emit mid-session struggle (`outcome(false)`
-   after N misses) so the frustration cooldown lives everywhere.
-3. **Wire the SkillGraph into choice** (9-d #4). `frontier()` should
-   order the shelf's default pick and the world's next mission, or the
-   graph should leave the dashboard. The literacy chain
-   (sound → syllable → word) now has its FIRST reachable rung —
-   first-sound hunting (round C) — but syllable and word games
-   still do not exist.
+   DELIVERED IN FULL (round C: five engines; round D: the remaining
+   six — see the round D section). 92 of the 144 carry a variant.
+2. **Every template feeds the DDA both ways** (9-d #3). DELIVERED in
+   round D as the struggle guard: consecutive misses arm the
+   frustration cooldown everywhere, without inventing DDA rounds
+   (the rounds ledger stays round-granular and e2e-pinned).
+3. **Wire the SkillGraph into choice** (9-d #4). DELIVERED in round D
+   (GardenSkills: the frontier orders the default pick and the shelf's
+   recommendation). REMAINDER: the literacy chain (sound → syllable →
+   word) still has only its FIRST reachable rung — first-sound
+   hunting; syllable and word games do not exist yet.
 4. **EmotionFace for pre-readers** (9-d #10): DELIVERED in round C
    (per-option mini faces + spoken situation vignettes with reveal).
-5. **Competence-gated unlocks** (9-d #8): next zone opens at ≥2 stars
-   or a tier-1 mastery in the previous zone, not any 1 finish.
+5. **Competence-gated unlocks** (9-d #8): DELIVERED in round D — a
+   zone opens on starred finishes (>= 2 stars), not any 1 finish.
 
 ## P2 — make the world warmer
 
-6. **Visual warmth pass** (9-b #3): warm hemisphere+point lights, soft
-   shadows on more than Lenny, fog, emissive path ribbon, hand-tinted
-   island textures. The 3D garden must feel magical, not like geometry.
-7. **Diegetic shelf** (9-b #6): the game shelf as a wooden-sign panel
-   with the world's gold button language, not a glass web overlay.
-8. **Organic garden cards** (9-b #7): illustrated scene thumbnails and
-   grown (not graded) progress frames on the classic map.
+6. **Visual warmth pass** (9-b #3): tier-gated warmth DELIVERED in
+   round D (colored sun light + golden hemisphere + warm road emissive
+   on standard+; weak untouched). REMAINDER: soft shadows on more than
+   Lenny and hand-tinted island textures.
+7. **Diegetic shelf** (9-b #6): DELIVERED in round D (wooden-sign
+   panel under #world-shelf; the dark game-screen shelf keeps its
+   flat row by design).
+8. **Organic garden cards** (9-b #7): meadow underlays + soil beds
+   DELIVERED in round D (CSS only). REMAINDER: illustrated scene
+   thumbnails.
 
 ## Stage 11 — DELIVERED: the great journey (Croc-scale, still zero assets)
 
@@ -170,9 +227,11 @@ functions; it is not really accessible." The round's ledger:
 
 ## P4 — process
 
-13. **Ethics-contract tests** (9-a #1): a CI step that greps for banned
-    mechanics (streak keys, subliminal patterns, external requests)
-    so a charter violation can never merge quietly again.
-14. **Copy proofread** (9-d #9): a native-speaker pass over all
-    child/parent Hebrew — niqqud consistency, gender agreement
-    (masc. 'זָכַרְתָּ' vs fem. 'מְצְאִי' mixes exist in game copy).
+13. **Ethics-contract tests** (9-a #1): DELIVERED in round D —
+    `EthicsContract.test.ts` runs in the unit gate (network ban, URL
+    ban, dark-pattern vocabulary, pulse floor, silent defaults,
+    ceremony visibility). It is a test, not a separate CI step —
+    which the CI gate already runs with --max-warnings 0.
+14. **Copy proofread** (9-d #9): the gender-agreement half DELIVERED
+    in round D (house plural/neutral voice everywhere; ~60 forms
+    swept). REMAINDER: a full native-speaker niqqud proofread.

@@ -58,7 +58,7 @@ export function createHero(callbacks: HeroCallbacks): HeroHandle {
     id: 'name-input',
     type: 'text',
     maxlength: '14',
-    placeholder: 'מָה הַשֵּׁם שֶׁלְּךָ?',
+    placeholder: 'מָה הַשֵּׁם שֶׁלָּכֶם?',
     'aria-label': 'השם שלך',
     autocomplete: 'off',
   });

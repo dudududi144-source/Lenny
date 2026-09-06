@@ -145,14 +145,14 @@ describe('derived param spread — tiers feel different', () => {
   });
 });
 
-describe('tier mechanic variants — a tier changes HOW, not just HOW MUCH (round C)', () => {
+describe('tier mechanic variants — a tier changes HOW, not just HOW MUCH (round C + round D)', () => {
   it('tier-0 never carries a variant (the e2e ground stays byte-still)', () => {
     for (const spec of SPEC_CATALOG.filter((s) => s.baseTier === 0)) {
       expect(spec.params.extra?.variant, spec.id).toBeUndefined();
     }
   });
 
-  it('the five variant families sit exactly where the docs say', () => {
+  it('the eleven variant families sit exactly where the docs say', () => {
     const of = (kind: string, tier: number) =>
       SPEC_CATALOG.filter((s) => s.kind === kind && s.baseTier === tier);
     for (const t of [1, 2, 3]) {
@@ -160,27 +160,41 @@ describe('tier mechanic variants — a tier changes HOW, not just HOW MUCH (roun
       for (const s of of('letter-find', t)) expect(s.params.extra?.variant, s.id).toBe('first-sound');
       for (const s of of('sort-order', t)) expect(s.params.extra?.variant, s.id).toBe('descending');
       for (const s of of('emotion-name', t)) expect(s.params.extra?.variant, s.id).toBe('situation');
+      /* round D — the remaining six engines joined */
+      for (const s of of('breath-guide', t)) expect(s.params.extra?.variant, s.id).toBe('breath-cycle');
+      for (const s of of('paint-fill', t)) expect(s.params.extra?.variant, s.id).toBe('wishes');
     }
     for (const t of [2, 3]) {
       for (const s of of('match-shadow', t)) expect(s.params.extra?.variant, s.id).toBe('rotated-shapes');
+      for (const s of of('find-target', t)) expect(s.params.extra?.variant, s.id).toBe('dives');
+      for (const s of of('rhythm-tap', t)) expect(s.params.extra?.variant, s.id).toBe('inner-pulse');
+      for (const s of of('open-create', t)) expect(s.params.extra?.variant, s.id).toBe('mirror');
+      for (const s of of('sequence-echo', t)) expect(s.params.extra?.variant, s.id).toBe('backward');
     }
-    /* exactly 50 of the 144 play a genuinely different mechanic */
+    /* exactly 92 of the 144 play a genuinely different mechanic
+       (round C: 50 on five engines; round D: +42 on the other six) */
     const carrying = SPEC_CATALOG.filter((s) => s.params.extra?.variant !== undefined);
-    expect(carrying).toHaveLength(50);
+    expect(carrying).toHaveLength(92);
   });
 
-  it('no other kind ever carries a variant (the docs stay honest)', () => {
-    const variantKinds = new Set([
-      'memory-pairs',
-      'letter-find',
-      'match-shadow',
-      'sort-order',
-      'emotion-name',
-    ]);
+  it('each kind carries exactly its own variant — no cross-kind leakage', () => {
+    const OWN: Record<string, string> = {
+      'memory-pairs': 'wind',
+      'letter-find': 'first-sound',
+      'match-shadow': 'rotated-shapes',
+      'sort-order': 'descending',
+      'emotion-name': 'situation',
+      'find-target': 'dives',
+      'rhythm-tap': 'inner-pulse',
+      'breath-guide': 'breath-cycle',
+      'paint-fill': 'wishes',
+      'open-create': 'mirror',
+      'sequence-echo': 'backward',
+    };
     for (const spec of SPEC_CATALOG) {
-      if (!variantKinds.has(spec.kind)) {
-        expect(spec.params.extra?.variant, spec.id).toBeUndefined();
-      }
+      const v = spec.params.extra?.variant;
+      if (v === undefined) continue;
+      expect(OWN[spec.kind], `${spec.id} carries ${v}`).toBe(v);
     }
   });
 
@@ -197,7 +211,17 @@ describe('tier mechanic variants — a tier changes HOW, not just HOW MUCH (roun
     expect(variantFor('memory-pairs', 1)).toBe('wind');
     expect(variantFor('match-shadow', 1)).toBeUndefined();
     expect(variantFor('match-shadow', 2)).toBe('rotated-shapes');
-    expect(variantFor('find-target', 3)).toBeUndefined();
+    /* round D floors */
+    expect(variantFor('find-target', 1)).toBeUndefined();
+    expect(variantFor('find-target', 2)).toBe('dives');
+    expect(variantFor('find-target', 3)).toBe('dives');
+    expect(variantFor('rhythm-tap', 2)).toBe('inner-pulse');
+    expect(variantFor('breath-guide', 0)).toBeUndefined();
+    expect(variantFor('breath-guide', 1)).toBe('breath-cycle');
+    expect(variantFor('paint-fill', 1)).toBe('wishes');
+    expect(variantFor('open-create', 1)).toBeUndefined();
+    expect(variantFor('open-create', 2)).toBe('mirror');
+    expect(variantFor('sequence-echo', 2)).toBe('backward');
   });
 
   it('the validator rejects a variant on the wrong kind and a tier-0 variant', () => {

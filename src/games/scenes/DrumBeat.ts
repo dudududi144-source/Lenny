@@ -42,6 +42,12 @@ export class DrumBeatScene extends GameScene {
   private consecutiveMiss = 0;
   private judgedBeats: boolean[] = [];
   private missedBeats: boolean[] = [];
+  /* round D 'inner-pulse' variant: the tail of the pattern falls SILENT
+     — no falling notes — and the child keeps the pulse alone. The
+     external beat becomes an internalized pulse (the real music step). */
+  private innerPulse = false;
+  private silentFrom = -1;
+  private silenceAnnounced = false;
 
   /* layout */
   private hitY = 0;
@@ -63,6 +69,9 @@ export class DrumBeatScene extends GameScene {
     /* tempo: spec-authored speed (BPM) wins; otherwise DDA adapts it:
        bpm = 70 + floor(level * 40) */
     this.bpm = ctx.spec?.params.speed ? ctx.spec.params.speed : 70 + Math.floor(this.dda.level() * 40);
+    this.innerPulse = ctx.spec?.params.extra?.variant === 'inner-pulse';
+    /* the last three beats go silent — only for long-enough patterns */
+    this.silentFrom = this.innerPulse && this.beatCount >= 6 ? this.beatCount - 3 : -1;
     this.engine = new RhythmEngine({ bpm: this.bpm, beats: this.beatCount, leadIn: LEAD_IN });
     this.engine.start(0);
     this.build();
@@ -178,19 +187,25 @@ export class DrumBeatScene extends GameScene {
     if (j.grade === 'perfect') {
       this.perfects++;
       this.consecutiveMiss = 0;
+      this.noteHit();
       if (j.beatIndex >= 0) this.judgedBeats[j.beatIndex] = true;
-      this.showGrade('מֻשְׁלָם!', 0xffd76a);
+      this.showGrade(
+        this.innerPulse && j.beatIndex >= this.silentFrom ? 'הַלֵּב מְמַשִׁיךְ!' : 'מֻשְׁלָם!',
+        0xffd76a,
+      );
       this.score.hit(15, { x: this.w / 2, y: this.hitY });
       this.sparkle(this.w / 2, this.hitY);
       this.fx.shake(this.root, 0, 0, 2, 120);
     } else if (j.grade === 'good') {
       this.goods++;
       this.consecutiveMiss = 0;
+      this.noteHit();
       if (j.beatIndex >= 0) this.judgedBeats[j.beatIndex] = true;
       this.showGrade('יוֹפִי!', 0x7dffb8);
       this.score.hit(8, { x: this.w / 2, y: this.hitY });
     } else {
       this.consecutiveMiss++;
+      this.noteMiss();
       this.signals.attempt('rhythm.timing', false);
       /* error taxonomy: classify the miss by where it landed relative
          to the beat map (early vs late vs nowhere near) */
@@ -209,7 +224,7 @@ export class DrumBeatScene extends GameScene {
           ? 'הַקֵּשׁ רַק כְּשֶׁהַצִּיּוּץ בְּתוֹךְ הָעִגּוּל הַזָּהוֹב'
           : hint === 'clear'
             ? 'הַקֵּשׁ כְּשֶׁהַצִּיּוּץ מַגִּיעַ לָּעִגּוּל הַזָּהוֹב'
-            : 'נַסֶּה לְהַקְשִׁיב לַקֶּצֶב',
+            : 'נִסּוּ לְהַקְשִׁיב לַקֶּצֶב',
         0xfff6ec,
       );
     }
@@ -255,7 +270,7 @@ export class DrumBeatScene extends GameScene {
     this.ctx.hud.ringCounts(hits, total);
     this.score.hit(25, { x: this.w / 2, y: this.h * 0.4 }, `דיוק ${Math.round(ratio * 100)}%`);
     audio.play('fanfare');
-    this.finishWithCeremony({ title: passed ? 'הַקֶצֶב שֶׁלְּךָ!' : 'כַּמְעַט — נִנְסֶה שׁוּב?' });
+    this.finishWithCeremony({ title: passed ? 'הַקֶצֶב שֶׁלָּכֶם!' : 'כַּמְעַט — נִנְסֶה שׁוּב?' });
   }
 
   update(dtMs: number): void {
@@ -304,6 +319,20 @@ export class DrumBeatScene extends GameScene {
         }
         continue;
       }
+      /* inner-pulse: silent beats carry no falling note — and the first
+         time one would have appeared, the scene says why */
+      if (i >= this.silentFrom) {
+        if (!this.silenceAnnounced && p >= 0) {
+          this.silenceAnnounced = true;
+          this.setMsg('הַתֹּף נָח! עַכְשָׁו הַקֶּצֶב חַי בְּתוֹכְךָ');
+          this.fx.announce('הַתֹּף שֶׁלָּכֶם!', { y: this.h * 0.32, w: this.w, durMs: 1600 });
+        }
+        if (note) {
+          note.view.destroy({ children: true });
+          this.noteViews.delete(i);
+        }
+        continue;
+      }
       if (!note) {
         note = this.buildNote(i);
         this.noteViews.set(i, note);
@@ -327,6 +356,8 @@ export class DrumBeatScene extends GameScene {
       bpm: this.bpm,
       beats: this.beatCount,
       hits,
+      variant: this.innerPulse ? 'inner-pulse' : 'classic',
+      silentFrom: this.silentFrom,
       misses: this.engine.misses(),
       total,
       ratio: hits / Math.max(1, total),

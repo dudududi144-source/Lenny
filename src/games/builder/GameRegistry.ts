@@ -22,7 +22,7 @@ export const GAME_REGISTRY: GameSpec[] = [
     narrative: {
       intro: ['הַפַּרְפַּר שָׁכַח אֵיפֹה הַפְּרָחִים שֶׁלּוֹ.', 'בּוֹא נַעֲזֹר לוֹ לִזְכֹּר!'],
       win: 'וָאו! הַפַּרְפַּר נִזְכַּר בְּכָל הַפְּרָחִים!',
-      encourage: 'נַסֶּה שׁוּב, הַפַּרְפַּר מַאֲמִין בְּךָ.',
+      encourage: 'נִסּוּ שׁוּב — הַפַּרְפַּר מַאֲמִין בָּכֶם.',
     },
     params: { itemCount: 4, rounds: 1 },
     baseTier: 0,
@@ -36,8 +36,8 @@ export const GAME_REGISTRY: GameSpec[] = [
     skills: ['memory.pairs', 'memory.sequence'],
     narrative: {
       intro: ['עַכְשָׁיו קְצָת יוֹתֵר פְּרָחִים!', 'בּוֹא נִזְכֹּר אֶת כֻּלָּם.'],
-      win: 'הַפַּרְפַּר שָׂמֵחַ, זָכַרְתָּ אֶת כֻּלָּם!',
-      encourage: 'הַפְּרָחִים מְחַכִּים, נַסֶּה שׁוּב.',
+      win: 'הַפַּרְפַּר שָׂמֵחַ, כֻּלָּם זָכוּרִים!',
+      encourage: 'הַפְּרָחִים מְחַכִּים — נִסּוּ שׁוּב.',
     },
     params: { itemCount: 6, rounds: 1 },
     baseTier: 1,
@@ -51,7 +51,7 @@ export const GAME_REGISTRY: GameSpec[] = [
     skills: ['memory.working', 'memory.sequence', 'attention.focus'],
     narrative: {
       intro: ['הַגּוּפִים הַזּוֹהֲרִים יָאִירוּ בְּסֵדֶר קָסוּם.', 'הִסְתַּכְּלוּ, אַחַר כָּךְ חַזְרוּ עַל הַסֵּדֶר!'],
-      win: 'זָכַרְתָּ אֶת כָּל הַסְּדָרִים! הַגַּן זוֹרֵחַ בִּזְכוּתְךָ!',
+      win: 'כָּל הַסְּדָרִים זָכוּרִים! הַגַּן זוֹרֵחַ בִּזְכוּתְכֶם!',
       encourage: 'כִּמְעַט! בּוֹאוּ נִרְאֶה אֶת הַסֵּדֶר עוֹד פַּעַם.',
     },
     params: { rounds: 3 },
@@ -66,8 +66,8 @@ export const GAME_REGISTRY: GameSpec[] = [
     skills: ['attention.visual', 'attention.selective'],
     narrative: {
       intro: ['הַדָּגִים שׂוֹחִים בַּנַּחַל.', 'מִי מֵהֶם זוֹהֵר?'],
-      win: 'מָצָאתָ אֶת הַדָּג הַזּוֹהֵר!',
-      encourage: 'תִּסְתַּכֵּל בְּרַכּוּת, הַזֹּהַר שָׁם.',
+      win: 'הַדָּג הַזּוֹהֵר נִמְצָא!',
+      encourage: 'הִסְתַּכְּלוּ בְּרַכּוּת, הַזֹּהַר שָׁם.',
     },
     params: { itemCount: 5, speed: 1 },
     baseTier: 0,
@@ -81,8 +81,8 @@ export const GAME_REGISTRY: GameSpec[] = [
     skills: ['attention.visual', 'attention.sustained'],
     narrative: {
       intro: ['עַכְשָׁיו יֵשׁ יוֹתֵר דָּגִים בַּנַּחַל!', 'מִי מֵהֶם זוֹהֵר?'],
-      win: 'מָצָאתָ אֶת כֻּלָּם! הַדָּגִים שְׂמֵחִים!',
-      encourage: 'תִּסְתַּכֵּל בְּרַכּוּת, הַזֹּהַר שָׁם.',
+      win: 'כֻּלָּם נִמְצְאוּ! הַדָּגִים שְׂמֵחִים!',
+      encourage: 'הִסְתַּכְּלוּ בְּרַכּוּת, הַזֹּהַר שָׁם.',
     },
     params: { itemCount: 7, speed: 1 },
     baseTier: 1,
@@ -96,8 +96,8 @@ export const GAME_REGISTRY: GameSpec[] = [
     skills: ['attention.visual', 'attention.sustained', 'attention.selective'],
     narrative: {
       intro: ['הַנַּחַל מָלֵא דָּגִים הַיּוֹם!', 'מִי זוֹהֵר בַּתּוֹךְ כֻּלָּם?'],
-      win: 'עֵינַיִם חַדּוֹת! מָצָאתָ אֶת כֻּלָּם!',
-      encourage: 'תִּסְתַּכֵּל בְּרַכּוּת, הַזֹּהַר שָׁם.',
+      win: 'עֵינַיִם חַדּוֹת! כֻּלָּם נִמְצְאוּ!',
+      encourage: 'הִסְתַּכְּלוּ בְּרַכּוּת, הַזֹּהַר שָׁם.',
     },
     params: { itemCount: 8, speed: 1 },
     baseTier: 2,
@@ -111,8 +111,8 @@ export const GAME_REGISTRY: GameSpec[] = [
     skills: ['attention.visual', 'attention.sustained', 'attention.focus'],
     narrative: {
       intro: ['כָּל הַדָּגִים בַּנַּחַל!', 'מִי זוֹהֵר בַּתּוֹךְ כֻּלָּם?'],
-      win: 'וָאו! עֵינַיִים חַדּוֹת! מָצָאתָ אֶת כֻּלָּם!',
-      encourage: 'תִּסְתַּכֵּל בְּרַכּוּת, הַזֹּהַר שָׁם.',
+      win: 'וָאו! עֵינַיִים חַדּוֹת! כֻּלָּם נִמְצְאוּ!',
+      encourage: 'הִסְתַּכְּלוּ בְּרַכּוּת, הַזֹּהַר שָׁם.',
     },
     params: { itemCount: 9, speed: 1 },
     baseTier: 3,
@@ -157,7 +157,7 @@ export const GAME_REGISTRY: GameSpec[] = [
     narrative: {
       intro: ['הָעִפְעוֹפִים הִתְבַּלְבְּלוּ בַּשָּׁמַיִם.', 'חַבֵּר כָּל עִפְעוֹף לַצֵּל שֶׁלּוֹ.'],
       win: 'כָּל הָעִפְעוֹפִים מָצְאוּ אֶת הַצֵּל שֶׁלָּהֶם!',
-      encourage: 'תִּסְתַּכֵּל בַּצּוּרָה שֶׁל הַצֵּל.',
+      encourage: 'הִסְתַּכְּלוּ בַּצּוּרָה שֶׁל הַצֵּל.',
     },
     params: { itemCount: 4 },
     baseTier: 0,
@@ -187,7 +187,7 @@ export const GAME_REGISTRY: GameSpec[] = [
     narrative: {
       intro: ['הָאַרְנֶבֶת אִבְּדָה אֶת הָאוֹתִיּוֹת.', 'בּוֹא נִמְצָא אוֹתָן!'],
       win: 'הָאַרְנֶבֶת מָצְאָה אֶת כָּל הָאוֹתִיּוֹת!',
-      encourage: 'תִּסְתַּכֵּל בַּצּוּרָה שֶׁל הָאוֹת.',
+      encourage: 'הִסְתַּכְּלוּ בַּצּוּרָה שֶׁל הָאוֹת.',
     },
     params: { itemCount: 6, rounds: 5 },
     baseTier: 0,
@@ -202,7 +202,7 @@ export const GAME_REGISTRY: GameSpec[] = [
     narrative: {
       intro: ['יֵשׁ עוֹד הַרְבֵּה אוֹתִיּוֹת לִמְצֹא!', 'בּוֹא נַמְשִׁיךְ!'],
       win: 'הָאַרְנֶבֶת מָצְאָה אֶת כֻּלָּן! אַלּוּף!',
-      encourage: 'תִּסְתַּכֵּל בַּצּוּרָה שֶׁל הָאוֹת.',
+      encourage: 'הִסְתַּכְּלוּ בַּצּוּרָה שֶׁל הָאוֹת.',
     },
     params: { itemCount: 6, rounds: 7 },
     baseTier: 1,
@@ -217,7 +217,7 @@ export const GAME_REGISTRY: GameSpec[] = [
     narrative: {
       intro: ['הָאַרְנֶבֶת צְרִיכָה עוֹד עֲזָרָה!', 'בּוֹא נִמְצָא עוֹד אוֹתִיּוֹת!'],
       win: 'וָאו! עוֹד אוֹתִיּוֹת נִמְצְאוּ!',
-      encourage: 'תִּסְתַּכֵּל בַּצּוּרָה שֶׁל הָאוֹת.',
+      encourage: 'הִסְתַּכְּלוּ בַּצּוּרָה שֶׁל הָאוֹת.',
     },
     params: { itemCount: 6, rounds: 9 },
     baseTier: 2,
@@ -230,9 +230,9 @@ export const GAME_REGISTRY: GameSpec[] = [
     category: 'language',
     skills: ['language.letter-recognition', 'language.fluency'],
     narrative: {
-      intro: ['אַתָּה אַלּוּף הָאוֹתִיּוֹת!', 'בּוֹא נְסַיֵּם אֶת כָּל הָאוֹתִיּוֹת!'],
+      intro: ['אַלּוּף הָאוֹתִיּוֹת!', 'בּוֹא נְסַיֵּם אֶת כָּל הָאוֹתִיּוֹת!'],
       win: 'הָאַרְנֶבֶת גָּדְלָה בִּזְכוּתְךָ! אַלּוּף אַלּוּפִים!',
-      encourage: 'תִּסְתַּכֵּל בַּצּוּרָה שֶׁל הָאוֹת.',
+      encourage: 'הִסְתַּכְּלוּ בַּצּוּרָה שֶׁל הָאוֹת.',
     },
     params: { itemCount: 6, rounds: 11 },
     baseTier: 3,
@@ -247,7 +247,7 @@ export const GAME_REGISTRY: GameSpec[] = [
     narrative: {
       intro: ['הַצָּב מַרְגִּישׁ מַשֶּׁהוּ.', 'מַה הוּא מַרְגִּישׁ?'],
       win: 'הַצָּב מַרְגִּישׁ הַרְבֵּה יוֹתֵר טוֹב!',
-      encourage: 'תִּסְתַּכֵּל בַּפָּנִים שֶׁלּוֹ.',
+      encourage: 'הִסְתַּכְּלוּ בַּפָּנִים שֶׁלּוֹ.',
     },
     params: { rounds: 5 },
     baseTier: 0,
@@ -261,8 +261,8 @@ export const GAME_REGISTRY: GameSpec[] = [
     skills: ['emotion.recognition', 'emotion.empathy'],
     narrative: {
       intro: ['הַצָּב מַרְגִּישׁ הַרְבֵּה רְגָשׁוֹת הַיּוֹם.', 'בּוֹא נְזַהֶה אוֹתָם יַחַד!'],
-      win: 'זִהִיתָ אֶת כָּל הָרְגָשׁוֹת! הַצָּב מַרְגִּישׁ שֶׁמְּבִינִים אוֹתוֹ.',
-      encourage: 'תִּסְתַּכֵּל בַּפָּנִים שֶׁלּוֹ.',
+      win: 'כָּל הָרְגָשׁוֹת זֻהוּ! הַצָּב מַרְגִּישׁ שֶׁמְּבִינִים אוֹתוֹ.',
+      encourage: 'הִסְתַּכְּלוּ בַּפָּנִים שֶׁלּוֹ.',
     },
     params: { rounds: 7 },
     baseTier: 1,
@@ -277,7 +277,7 @@ export const GAME_REGISTRY: GameSpec[] = [
     narrative: {
       intro: ['הַצָּב לָמַד הַרְבֵּה רְגָשׁוֹת!', 'בּוֹא נְזַהֶה עוֹד!'],
       win: 'הַצָּב מַרְגִּישׁ שֶׁמְּבִינִים אוֹתוֹ בֶּאֱמֶת!',
-      encourage: 'תִּסְתַּכֵּל בַּפָּנִים שֶׁלּוֹ.',
+      encourage: 'הִסְתַּכְּלוּ בַּפָּנִים שֶׁלּוֹ.',
     },
     params: { rounds: 9 },
     baseTier: 2,
@@ -290,9 +290,9 @@ export const GAME_REGISTRY: GameSpec[] = [
     category: 'emotion',
     skills: ['emotion.recognition', 'emotion.empathy'],
     narrative: {
-      intro: ['אַתָּה אַלּוּף הָרְגָשׁוֹת!', 'בּוֹא נְסַיֵּם אֶת כָּל הָרְגָשׁוֹת!'],
-      win: 'הַצָּב וְאַתָּה חֲבֵרִים טוֹבִים! אַלּוּף!',
-      encourage: 'תִּסְתַּכֵּל בַּפָּנִים שֶׁלּוֹ.',
+      intro: ['אַלּוּף הָרְגָשׁוֹת!', 'בּוֹא נְסַיֵּם אֶת כָּל הָרְגָשׁוֹת!'],
+      win: 'הַצָּב וְאַתֶּם חֲבֵרִים טוֹבִים!',
+      encourage: 'הִסְתַּכְּלוּ בַּפָּנִים שֶׁלּוֹ.',
     },
     params: { rounds: 11 },
     baseTier: 3,
@@ -305,9 +305,9 @@ export const GAME_REGISTRY: GameSpec[] = [
     category: 'creativity',
     skills: ['creativity.color', 'creativity.choice'],
     narrative: {
-      intro: ['הַדְּבוֹרָה רוֹצָה לְצַיֵּר פֶּרַח.', 'בְּחַר צְבָעִים וּמַלֵּא אֶת הֶעָלִים.'],
+      intro: ['הַדְּבוֹרָה רוֹצָה לְצַיֵּר פֶּרַח.', 'בְּחָרוּ צְבָעִים וּמַלְאוּ אֶת הֶעָלִים.'],
       win: 'הַפֶּרַח פָּרַח בִּזְכוּתְךָ!',
-      encourage: 'אֵין צֶבַע נָכוֹן, בְּחַר מַה שֶּׁבָּא לְךָ.',
+      encourage: 'אֵין צֶבַע נָכוֹן, בְּחָרוּ מַה שֶּׁבָּא לָכֶם.',
     },
     params: { itemCount: 5 },
     baseTier: 0,
@@ -322,7 +322,7 @@ export const GAME_REGISTRY: GameSpec[] = [
     narrative: {
       intro: ['הַתֹּף הַגָּדוֹל הִפְסִיק לְתַפְתֵּף.', 'בּוֹא נַחֲזִיר לוֹ אֶת הַקֶּצֶב!'],
       win: 'הַתֹּף חָזַר לְתַפְתֵּף!',
-      encourage: 'תִּשְׁמַע אֶת הַקֶּצֶב.',
+      encourage: 'הַאֲזִינוּ לַקֶּצֶב.',
     },
     params: { rounds: 8, speed: 78 },
     baseTier: 0,
@@ -365,8 +365,8 @@ export const GAME_REGISTRY: GameSpec[] = [
     category: 'rhythm',
     skills: ['rhythm.timing', 'rhythm.mastery'],
     narrative: {
-      intro: ['אַתָּה מְתַפְתֵּף אַלּוּף!', 'בּוֹא נְנַגֵּן אֶת הַקֶּצֶב הָאָרֹךְ!'],
-      win: 'הַתֹּף וְאַתָּה - לְהָקָה אַחַת! אַלּוּף!',
+      intro: ['מְתַפְתֵּף אַלּוּף!', 'בּוֹא נְנַגֵּן אֶת הַקֶּצֶב הָאָרֹךְ!'],
+      win: 'הַתֹּף וְאַתֶּם — לְהָקָה אַחַת!',
       encourage: 'תִּשְׁמְעוּ אֶת הַקֶּצֶב.',
     },
     params: { rounds: 20, speed: 78 },
@@ -380,8 +380,8 @@ export const GAME_REGISTRY: GameSpec[] = [
     category: 'rhythm',
     skills: ['rhythm.timing', 'rhythm.mastery'],
     narrative: {
-      intro: ['אַתָּה מְתַפְתֵּף מַדְהִים!', 'בּוֹא נְנַגֵּן אֶת הַקֶּצֶב הַגָּדוֹל!'],
-      win: 'הַתֹּף וְאַתָּה - לְהָקָה מֻשְׁלֶמֶת!',
+      intro: ['מְתַפְתֵּף מַדְהִים!', 'בּוֹא נְנַגֵּן אֶת הַקֶּצֶב הַגָּדוֹל!'],
+      win: 'הַתֹּף וְאַתֶּם — לְהָקָה מֻשְׁלֶמֶת!',
       encourage: 'תִּשְׁמְעוּ אֶת הַקֶּצֶב.',
     },
     params: { rounds: 24, speed: 78 },
@@ -480,7 +480,7 @@ export const GAME_REGISTRY: GameSpec[] = [
     skills: ['logic.ordering', 'logic.patterns'],
     narrative: {
       intro: ['כָּל שֵׁשֶׁת צְבָעֵי הַקֶּשֶׁת!', 'מֵהָאָדוֹם עַד הַסָּגוֹל — בְּלִי לִפְסְפֵג.'],
-      win: 'הַקֶּשֶׁת הַמְלֵאָה שֶׁלְּךָ! מַדְהִים!',
+      win: 'הַקֶּשֶׁת הַמְלֵאָה שֶׁלָּכֶם! מַדְהִים!',
       encourage: 'אֵיזֶה צֶבַע בָּא אַחֲרֵי הָאָדוֹם?',
     },
     params: { rounds: 5, extra: { scene: 'rainbow-order' } },
@@ -540,7 +540,7 @@ export const GAME_REGISTRY: GameSpec[] = [
     skills: ['spatial.matching', 'spatial.shape'],
     narrative: {
       intro: ['הַפָּנָס מְצַיֵּר צוּרָה עַל הַקִּיר.', 'אֵיזֶה צֵל הוּא הַצֵּל הָאֲמִתִּי שֶׁלָּהּ?'],
-      win: 'מָצָאתָ אֶת כָּל הַצְּלָלִים הָאֲמִתִּיִּים!',
+      win: 'כָּל הַצְּלָלִים הָאֲמִתִּיִּים נִמְצְאוּ!',
       encourage: 'תִּסְתַּכְּלוּ לְאַט — לַקְּצֵווֹת וְלַזִּוִּיִּת.',
     },
     params: { rounds: 5, extra: { scene: 'shape-shadow' } },
@@ -570,7 +570,7 @@ export const GAME_REGISTRY: GameSpec[] = [
     skills: ['spatial.matching', 'spatial.memory'],
     narrative: {
       intro: ['הַצְּלָלִים הַלַּיְלָה עֲרוּמִים.', 'סְפֹר כַּמָּה קְצֵווֹת יֵשׁ לְכָל צוּרָה.'],
-      win: 'אַלּוּף הַצְּלָלִים! הַפָּנָס מְרִיעָה לְךָ!',
+      win: 'אַלּוּף הַצְּלָלִים! הַפָּנָס מְרִיעָה לָכֶם!',
       encourage: 'תִּסְתַּכְּלוּ לְאַט — לַקְּצֵווֹת וְלַזִּוִּיִּת.',
     },
     params: { rounds: 7, extra: { scene: 'shape-shadow' } },
@@ -630,7 +630,7 @@ export const GAME_REGISTRY: GameSpec[] = [
     skills: ['memory.working', 'memory.sequence'],
     narrative: {
       intro: ['הָרוּחַ מְנַגֶּנֶת בַּפַּעֲמוֹנִים.', 'הַקְשִׁיבוּ... וְהַחֲזִירוּ אֶת הַמֶּלוֹדְיָה!'],
-      win: 'הָרוּחַ מְרִיעָה! הַמֶּלוֹדִיָּה שֶׁלְּךָ!',
+      win: 'הָרוּחַ מְרִיעָה! הַמֶּלוֹדִיָּה שֶׁלָּכֶם!',
       encourage: 'כִּמְעַט! הָרוּחַ תְּנַגֵּן לְאַט יוֹתֵר.',
     },
     params: { rounds: 3, extra: { scene: 'wind-chime' } },
@@ -706,8 +706,8 @@ export const GAME_REGISTRY: GameSpec[] = [
     skills: ['memory.pairs', 'memory.sequence', 'attention.selective'],
     narrative: {
       intro: ['הַלַּיְלָה הַפְּרָחִים רַבִּים!', 'אַרְבָּעָה זוּגוֹת מְחַכִּים לְזִכָּרוֹן חָזָק.'],
-      win: 'אַרְבָּעָה זוּגוֹת! הַזִּכָּרוֹן שֶׁלְּךָ מִתְחַזֵּק!',
-      encourage: 'הַפְּרָחִים מְחַכִּים, נַסֶּה שׁוּב.',
+      win: 'אַרְבָּעָה זוּגוֹת! הַזִּכָּרוֹן מִתְחַזֵּק!',
+      encourage: 'הַפְּרָחִים מְחַכִּים — נִסּוּ שׁוּב.',
     },
     params: { itemCount: 8, rounds: 1 },
     baseTier: 2,
@@ -785,7 +785,7 @@ export const GAME_REGISTRY: GameSpec[] = [
     skills: ['motor.tracing', 'motor.planning', 'spatial.shape'],
     narrative: {
       intro: ['הַלַּיְלָה הַשְּׁבִיל אֲרֹךְ יוֹתֵר.', 'אֶצְבַּע יָצִיב, עֵינַיִם עַל הַנְּקוּדָה.'],
-      win: 'שְׁבִיל אָרֹךְ שֶׁלְּךָ! הַשָּׁמַיִם מִתְפַּעֲלִים!',
+      win: 'שְׁבִיל אָרֹךְ שֶׁלָּכֶם! הַשָּׁמַיִם מִתְפַּעֲלִים!',
       encourage: 'הַנְּקוּדָה הַבָּאָה מְחַכָּה — גְּרֹרוּ אֲלֵיהָ.',
     },
     params: { rounds: 3 },
@@ -799,7 +799,7 @@ export const GAME_REGISTRY: GameSpec[] = [
     category: 'spatial',
     skills: ['motor.tracing', 'motor.planning', 'spatial.shape'],
     narrative: {
-      intro: ['הַקְּבוּצָה הַגְּדוֹלָה מְחַכָּה.', 'שֵׁשׁ כּוֹכָבִים, חוּט אֶחָד שֶׁל אוֹר — שֶׁלְּךָ.'],
+      intro: ['הַקְּבוּצָה הַגְּדוֹלָה מְחַכָּה.', 'שֵׁשׁ כּוֹכָבִים, חוּט אֶחָד שֶׁל אוֹר — שֶׁלָּכֶם.'],
       win: 'הַקְּבוּצָה הַגְּדוֹלָה בַּשָּׁמַיִם! אַלּוּף הַשְּׁבִילִים!',
       encourage: 'הַנְּקוּדָה הַבָּאָה מְחַכָּה — גְּרֹרוּ אֲלֵיהָ.',
     },
@@ -884,7 +884,7 @@ export const GAME_REGISTRY: GameSpec[] = [
     skills: ['language.rhyme', 'memory.working'],
     narrative: {
       intro: ['הַיַּנְשׁוּף שָׁר מִלָּה קְטַנָּה.', 'שְׁתֵּי מִלִּים עוֹנוֹת — מִי מִתְחָרֵז אִתָּהּ?'],
-      win: 'הָאָזֶן הָרִאשׁוֹנָה שֶׁלְּךָ! מִלִּים מִתְחָרֵזוֹת!',
+      win: 'הָאָזֶן הָרִאשׁוֹנָה שֶׁלָּכֶם! מִלִּים מִתְחָרֵזוֹת!',
       encourage: 'הַקְשִׁיבוּ שׁוּב — הַמִּלָּה תָּשִׁיר לְבַד.',
     },
     params: { rounds: 4 },
@@ -899,7 +899,7 @@ export const GAME_REGISTRY: GameSpec[] = [
     skills: ['language.rhyme', 'memory.working', 'language.phonemes'],
     narrative: {
       intro: ['עַכְשָׁו שָׁלֹשׁ מִלִּים עוֹנוֹת.', 'רַק אַחַת חוֹרֵפֶת — הָאָזֶן יוֹדַעַת.'],
-      win: 'כָּל הַחֲרִיזוֹת שֶׁלְּךָ! הָעֵמֶק שָׂרִיק!',
+      win: 'כָּל הַחֲרִיזוֹת שֶׁלָּכֶם! הָעֵמֶק שָׂרִיק!',
       encourage: 'הַקְשִׁיבוּ שׁוּב — הַמִּלָּה תָּשִׁיר לְבַד.',
     },
     params: { rounds: 5 },

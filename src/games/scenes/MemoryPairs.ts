@@ -376,6 +376,7 @@ export class MemoryPairsScene extends GameScene {
     this.lockUntil = this.t + MATCH_LOCK_MS;
     this.signals.attempt('memory.pairs', true);
     this.pairsFound++;
+    this.noteHit();
     this.score.hit(20, { x: b.x, y: b.y }, SUIT_NAMES[a.kind.suit]);
     audio.play('chime', SUIT_CHIME[a.kind.suit] ?? 0);
     this.sparkle(b.x, b.y, [COLORS.glow, COLORS.glowSoft, 0xffffff]);
@@ -409,6 +410,7 @@ export class MemoryPairsScene extends GameScene {
 
   private onMiss(a: SlotView, b: SlotView): void {
     this.mistakes++;
+    this.noteMiss();
     this.consecutiveMiss++;
     a.failed = true;
     b.failed = true;
@@ -525,7 +527,7 @@ export class MemoryPairsScene extends GameScene {
   }
 
   private lineFor(errorKind: string): string {
-    if (errorKind === 'near-miss-same-suit-diff-tone') return 'כַּמְעַט! אוֹתָהּ מִשְׁפָּחָה — שִׂימִי לֵב לַגַּוָּן';
+    if (errorKind === 'near-miss-same-suit-diff-tone') return 'כַּמְעַט! אוֹתָהּ מִשְׁפָּחָה — שִׂימוּ לֵב לַגַּוָּן';
     if (errorKind === 'near-miss-same-suit') return 'אוֹתָהּ מִשְׁפָּחָה, גַּם אוֹתוֹ גַּוָּן — אֲבָל לֹא אוֹתוֹ כֶּרְטִיס!';
     if (errorKind === 'near-miss-same-tone') return 'כַּמְעַט! אוֹתוֹ גַּוָּן — אֲבָל מִשְׁפָּחָה אַחֶרֶת';
     return 'אֵלּוּ שְׁנֵי כֶּרְטִיסִים שׁוֹנִים מְאֹד';

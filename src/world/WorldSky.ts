@@ -44,6 +44,12 @@ export interface WorldPalette {
   hemiIntensity: number;
   hemiSky: string;
   hemiGround: string;
+  /* round D warmth pass (standard+ tiers only): the actual LIGHT colors
+     the sun and hemisphere carry this hour. weak keeps today's lights
+     (byte for byte); standard+ lets the garden glow golden. */
+  sunWarm: string;
+  hemiSkyWarm: string;
+  hemiGroundWarm: string;
   grassBase: string;
   grassDark: string;
   grassLight: string;
@@ -71,6 +77,9 @@ export const MORNING_PALETTE: WorldPalette = {
   hemiIntensity: 0.68,
   hemiSky: '#fff6e0',
   hemiGround: '#4a7a3a',
+  sunWarm: '#ffe9b8',
+  hemiSkyWarm: '#fff1cf',
+  hemiGroundWarm: '#547f3e',
   grassBase: '#83c95c',
   grassDark: '#66a94a',
   grassLight: '#abdf83',
@@ -95,6 +104,9 @@ export const MIDDAY_PALETTE: WorldPalette = {
   hemiIntensity: 0.65,
   hemiSky: '#ffffff',
   hemiGround: '#4a7a3a',
+  sunWarm: '#fff2c4',
+  hemiSkyWarm: '#fff6e2',
+  hemiGroundWarm: '#527f3d',
   grassBase: '#79c356',
   grassDark: '#5ea344',
   grassLight: '#a4d97b',
@@ -119,6 +131,9 @@ export const EVENING_PALETTE: WorldPalette = {
   hemiIntensity: 0.55,
   hemiSky: '#ffd9a0',
   hemiGround: '#3d5a34',
+  sunWarm: '#ffb066',
+  hemiSkyWarm: '#ffd2a0',
+  hemiGroundWarm: '#46623a',
   grassBase: '#6ba850',
   grassDark: '#528a3e',
   grassLight: '#93c76e',
@@ -143,6 +158,9 @@ export const NIGHT_PALETTE: WorldPalette = {
   hemiIntensity: 0.34,
   hemiSky: '#8fa8d0',
   hemiGround: '#1c2f24',
+  sunWarm: '#a9bce0',
+  hemiSkyWarm: '#93abd6',
+  hemiGroundWarm: '#22362a',
   grassBase: '#3f6b3c',
   grassDark: '#2f5530',
   grassLight: '#568750',
@@ -163,6 +181,25 @@ export const PHASE_PALETTES: Record<DayPhase, WorldPalette> = {
 /** The palette for a day phase (pure, total). */
 export function paletteForPhase(phase: DayPhase): WorldPalette {
   return PHASE_PALETTES[phase] ?? MIDDAY_PALETTE;
+}
+
+/* ---------- round D: the warmth pass (pure, unit-tested) ---------- */
+
+/** The warm light colors a tier earns: sun + hemisphere sky/ground. */
+export interface WarmLight {
+  sun: string;
+  hemiSky: string;
+  hemiGround: string;
+}
+
+/**
+ * The hour's warm light. weak returns null — today's lights, byte for
+ * byte; standard+ returns the palette's golden trio. Zero per-frame
+ * cost: it is consulted only when the hour turns or the tier changes.
+ */
+export function warmLightFor(p: WorldPalette, tier: 'weak' | 'standard' | 'rich'): WarmLight | null {
+  if (tier === 'weak') return null;
+  return { sun: p.sunWarm, hemiSky: p.hemiSkyWarm, hemiGround: p.hemiGroundWarm };
 }
 
 /** Do two palettes differ enough to justify a repaint? (pure) */
@@ -248,6 +285,9 @@ export function lerpPalette(a: WorldPalette, b: WorldPalette, k: number): WorldP
     hemiIntensity: a.hemiIntensity + (b.hemiIntensity - a.hemiIntensity) * t,
     hemiSky: lerpHex(a.hemiSky, b.hemiSky, t),
     hemiGround: lerpHex(a.hemiGround, b.hemiGround, t),
+    sunWarm: lerpHex(a.sunWarm, b.sunWarm, t),
+    hemiSkyWarm: lerpHex(a.hemiSkyWarm, b.hemiSkyWarm, t),
+    hemiGroundWarm: lerpHex(a.hemiGroundWarm, b.hemiGroundWarm, t),
     grassBase: lerpHex(a.grassBase, b.grassBase, t),
     grassDark: lerpHex(a.grassDark, b.grassDark, t),
     grassLight: lerpHex(a.grassLight, b.grassLight, t),

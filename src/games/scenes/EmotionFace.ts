@@ -376,6 +376,7 @@ export class EmotionFaceScene extends GameScene {
 
     if (idx === this.correctIdx) {
       this.found++;
+      this.noteHit();
       this.updateScore();
       /* one named emotion = one DDA round; score reflects its cleanliness */
       this.dda.outcome(true, Math.max(0.3, 1 - this.wrongSinceLastCorrect * 0.2));
@@ -405,6 +406,7 @@ export class EmotionFaceScene extends GameScene {
       }
     } else {
       this.wrongSinceLastCorrect++;
+      this.noteMiss();
       this.score.miss({ x, y });
       audio.play('softError');
       /* situation mode: a wrong pick never flashes the ANSWER's color —
@@ -448,7 +450,7 @@ export class EmotionFaceScene extends GameScene {
             ? 'עֵינַיִם, אַחַר כָּךְ גְּבוֹת, אַחַר כָּךְ פֶּה — מָה הַצָּב מַרְגִּישׁ?'
             : hint === 'clear'
               ? 'הִסְתַּכֵּל עַל הַפֶּה שֶׁל הַצָּב'
-              : 'נַסֶּה לְהַבִּיט בַּפָּנִים שׁוּב',
+              : 'נִסּוּ לְהַבִּיט בַּפָּנִים שׁוּב',
         );
         if (hint === 'clear' || hint === 'show') {
           /* point at the mouth — the clearest single feature (rendering only) */

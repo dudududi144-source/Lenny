@@ -46,10 +46,31 @@ higher tiers**:
 - emotion, tier 1+: `situation` — hear a vignette, infer the feeling,
   then the true face is revealed (empathy practice, not face reading)
 
-The other engines stay "classic" at every tier — knobs change, the
-mechanic does not, and the docs say so. Tier 0 never carries a
-variant: the seed specs and e2e ground keep their exact gameplay
-params and logic (unit-pinned).
+Round D completed the ledger — the remaining six engines joined, so
+EVERY engine changes the mechanic at higher tiers (92 of the 144
+derived specs carry a variant):
+
+- attention, tier 2+: `dives` — targets lose their glow crown and
+  every fish dives on its own rhythm; the child tracks objects
+  through transient occlusion instead of keying on a highlight
+- rhythm, tier 2+: `inner-pulse` — the last three beats fall silent;
+  the drum stops and the child keeps the pulse alone (external beat
+  -> internalized pulse)
+- breath, tier 1+: `breath-cycle` — a tap no longer lights a lantern;
+  press & hold through a full inhale-then-LONG-exhale cycle, the
+  gesture itself is one calming breath (the lantern waits; releasing
+  early only invites the next try)
+- creativity, tier 1+: `wishes` — the bee wishes a color per petal;
+  free painting becomes color-to-name comprehension (still no fail:
+  a wrong color gently bounces and names the wish)
+- creativity (open canvas), tier 2+: `mirror` — a model half-shape
+  glows on the left; every stroke grows its mirrored ghost; the
+  child completes the symmetry
+- logic (working memory), tier 2+: `backward` — echo the melody
+  BACKWARDS; maintenance becomes manipulation (the backward-span rung)
+
+Tier 0 never carries a variant: the seed specs and e2e ground keep
+their exact gameplay params and logic (unit-pinned).
 
 Levels: seed, sprout, tree, blossom (roughly ages 3-7).
 
@@ -65,6 +86,26 @@ The parent's lens (ParentLens) reads the same device-local data: game
 finishes, learning signals, and — since stage 8 — an honest local diary
 of the world (minutes, visits, island arrivals, shelf picks). No
 identifiers, a 30-day rolling window, and it never leaves the device.
+
+## How choice works (round D)
+
+- **Competence opens gates.** A zone unlocks on STARRED finishes
+  (ceremony stars >= 2) of its prerequisite — participation lights the
+  rings and grows the flowers, but only earned finishes move the
+  journey. Legacy saves (before the gate) keep their old meaning.
+- **The frontier picks the default.** The SkillGraph now models the
+  real skill taxonomy (GardenSkills ladders); a starred session marks
+  skills acquired; the default game of every zone is the earliest open
+  spec whose skills sit on the child's frontier — the next reachable
+  skill, never one the child is not ready for. With nothing to steer
+  (fresh garden, all mastered), the natural progression plays, byte
+  for byte.
+- **The shelf recommends, never gates.** One open card per shelf may
+  carry the gentle 'מֻמְלָץ' chip — the frontier made visible.
+- **The DDA hears struggle both ways.** Three consecutive misses arm
+  the frustration cooldown WITHOUT inventing a DDA round — rounds stay
+  round-granular (the e2e ledger pins them), and the next round comes
+  eased, in every template that can miss.
 
 ## Safety & Privacy
 
