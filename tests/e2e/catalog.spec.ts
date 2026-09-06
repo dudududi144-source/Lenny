@@ -322,6 +322,44 @@ test('legacy unique scenes stay reachable through the catalog', async ({ page })
   expect(errors).toEqual([]);
 });
 
+test('stage 2: the numbers square hosts its 16 hand-written games (no derived tail)', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(String(err)));
+
+  /* the numbers square is unlocked by a starred breath-pool finish
+     (garden.spec pins the gate) — here it is already open */
+  await page.addInitScript((state) => {
+    localStorage.setItem('lenny-garden', JSON.stringify(state));
+  }, {
+    firstSeen: Date.now(),
+    lights: 5,
+    zones: {
+      'light-path': { finished: 1, unlocked: true },
+      'breath-pool': { finished: 2, unlocked: true, quality: 2 },
+    },
+  });
+  await enterZone(page, 'numbers-square');
+  expect(await page.evaluate(() => window.__lenny?.scene())).toBe('number-line');
+
+  await page.locator('#hud-shelf').click();
+  await expect(page.locator('#game-shelf')).toBeVisible();
+
+  /* registry-only category: 16 seed cards, ZERO derived tail */
+  await expect(page.locator('.shelf-card')).toHaveCount(16);
+  await expect(page.locator('.shelf-card').first()).toHaveAttribute('data-spec', 'number-line-1');
+  await expect(page.locator('.shelf-card').last()).toHaveAttribute('data-spec', 'count-lanterns-6');
+
+  /* tier 0 open, tier 3 locked (nothing finished in the category yet) */
+  await expect(page.locator('.shelf-card[data-spec="number-line-1"]')).toBeEnabled();
+  await expect(page.locator('.shelf-card[data-spec="number-line-8"]')).toBeDisabled();
+
+  /* every card shows a child-facing Hebrew name — never a raw id */
+  const names = await page.locator('.shelf-card .shelf-name').allTextContents();
+  expect(names).toHaveLength(16);
+  for (const n of names) expect(n).toMatch(/\p{Script=Hebrew}/u);
+  expect(errors).toEqual([]);
+});
+
 test('picking an open card swaps the game without leaving the zone', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(String(err)));
