@@ -6,7 +6,7 @@ import { dayKeyFor, type WorldDiaryData } from '../world/worldDiary';
 const NOW = new Date(2026, 8, 2, 12, 0, 0).getTime(); /* 2026-09-02 local noon */
 
 function stat(over: Partial<WorldDiaryData['days'][string]> = {}): WorldDiaryData['days'][string] {
-  return { ms: 0, opens: 0, arrivals: 0, shelfOpens: 0, picks: 0, zones: {}, gathers: 0, well: 0, ...over };
+  return { ms: 0, opens: 0, arrivals: 0, shelfOpens: 0, picks: 0, zones: {}, gathers: 0, well: 0, missions: 0, ...over };
 }
 
 function diaryWith(days: Record<string, WorldDiaryData['days'][string]>): WorldDiaryData {

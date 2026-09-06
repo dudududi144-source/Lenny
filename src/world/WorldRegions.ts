@@ -1,5 +1,5 @@
 /* ============================================================
- * WorldRegions — the continent beyond the garden (stage 12 → 16-a).
+ * WorldRegions — the continent beyond the garden (stage 12 → stage 2).
  *
  * STAGE 11 built a journey-scale garden ring. STAGE 12 opened the
  * world. STAGE 14-C made it vast. STAGE 15-B made it the honest
@@ -15,6 +15,13 @@
  *     dreamy, never dark). Each is a DESTINATION with an interior
  *     worth exploring — its own gate on a real road, its own
  *     scenery palette, landmarks.
+ *   - STAGE 2 (master plan §12.5) adds the THIRTEENTH land on the
+ *     far ring due east: אִי הַזְּרִיחָה (Sunrise Isle) — where the
+ *     sun rises out of the sea. Warm sunrise golds / rose / coral
+ *     ONLY (never indigo, never dark): a lighthouse hero, golden
+ *     grass, coral stones, rose bushes. A real road with a real
+ *     gate reaches it, three game glades wait inside, and its
+ *     mission chain (zoneMissions.ts) ends at one of them.
  *   - The zone ISLANDS (the game stages) live inside the regions —
  *     reaching the next stage is a JOURNEY now, with a road,
  *     signposts and a compass (Croc-style stage geography).
@@ -58,7 +65,9 @@ export type RegionId =
   | 'shore'
   /* stage 16-a — the far ring */
   | 'cloud'
-  | 'star';
+  | 'star'
+  /* stage 2 — sunrise isle, due east on the far ring */
+  | 'sunrise';
 
 export interface RegionDef {
   id: RegionId;
@@ -71,11 +80,13 @@ export interface RegionDef {
   tint: string;
 }
 
-/** The TWELVE regions of the continent — the ten 15-B lands around
+/** The THIRTEEN regions of the continent — the ten 15-B lands around
  *  the whole compass (~36° apart, hearts 644–935, radii 185–200)
- *  plus the two stage 16-a FAR lands that fill the two widest
- *  compass gaps on the new outer ring (hearts ~1215/1245, radius
- *  170, so every patch keeps an interior to roam). */
+ *  plus the two stage 16-a FAR lands (hearts ~1215/1245, radius
+ *  170, so every patch keeps an interior to roam) and stage 2's
+ *  Sunrise Isle due east on that same far ring (heart ~1120 out —
+ *  the east sector's widest gap, ≥17° of bearing from its nearest
+ *  neighbours rainbow and dunes, patches never touching). */
 export const REGIONS: RegionDef[] = [
   {
     id: 'forest',
@@ -188,6 +199,18 @@ export const REGIONS: RegionDef[] = [
     radius: 170,
     tint: '#8d84c4',
   },
+  /* ---- stage 2: אִי הַזְּרִיחָה — the far ring's east coast. The sun
+     rises here: warm golds, rose and coral ONLY (the palette pin is
+     unit-tested: red > green > blue, never indigo, never dark). */
+  {
+    id: 'sunrise',
+    name: 'אִי הַזְּרִיחָה',
+    line: 'אִי הַזְּרִיחָה! כָּאן זוֹרֵחַת הַשֶּׁמֶשׁ — הַדֶּשֶׁא זָהָב וְהַדֶּרֶךְ וְרֻדָּה כְּמוֹ חֲלוֹם.',
+    x: 1119,
+    z: 39,
+    radius: 170,
+    tint: '#f0b070',
+  },
 ];
 
 export function regionById(id: RegionId): RegionDef {
@@ -292,7 +315,10 @@ function roadControl(region: RegionDef): Array<{ x: number; z: number }> {
   const theta = Math.atan2(region.z, region.x);
   const toHubX = -region.x / dist;
   const toHubZ = -region.z / dist;
-  const startR = region.id === 'cloud' ? 210 : region.id === 'star' ? 240 : 56;
+  /* stage 2: sunrise joins the far-ring starts (240) — its bearing
+     sits ~18° from BOTH dunes and rainbow, and four roads sharing
+     the r56 start ring would braid there exactly like cloud/star. */
+  const startR = region.id === 'cloud' ? 210 : region.id === 'star' || region.id === 'sunrise' ? 240 : 56;
   /* per-region wiggle so the ten roads never read as bare spokes
      (alternating bends: neighbours lean AWAY from each other) */
   const wig: Record<RegionId, [number, number]> = {
@@ -310,6 +336,10 @@ function roadControl(region: RegionDef): Array<{ x: number; z: number }> {
        (night leans +, so cloud leans −; river leans −, so star leans +) */
     cloud: [-0.07, 0.06],
     star: [0.07, -0.06],
+    /* stage 2: sunrise leans + toward the north gap (away from dunes)
+       then − toward the south gap (away from rainbow) — the road bows
+       through the widest water of open meadow between them */
+    sunrise: [0.05, -0.05],
   };
   const [w1, w2] = wig[region.id];
   const start = { x: Math.cos(theta) * startR, z: Math.sin(theta) * startR };
@@ -491,12 +521,23 @@ export function buildRegions(scene: Scene): RegionsHandle {
   const sandMatStar = new StandardMaterial('rg-sand-star', scene);
   sandMatStar.diffuseColor = hex('#a89fd6');
   sandMatStar.specularColor = new Color3(0.06, 0.05, 0.09);
+  /* stage 2: sunrise isle — warm coral + rose, never indigo/blue */
+  const coralMat = new StandardMaterial('rg-coral', scene);
+  coralMat.diffuseColor = hex('#f0976a');
+  coralMat.emissiveColor = hex('#ffab72').scale(0.28);
+  coralMat.specularColor = new Color3(0.07, 0.05, 0.04);
+  const roseBushMat = new StandardMaterial('rg-rose-bush', scene);
+  roseBushMat.diffuseColor = hex('#e58bb5');
+  roseBushMat.specularColor = new Color3(0.04, 0.02, 0.03);
+  const dawnGrassMat = new StandardMaterial('rg-dawn-grass', scene);
+  dawnGrassMat.diffuseColor = hex('#e8c46a');
+  dawnGrassMat.specularColor = new Color3(0.05, 0.05, 0.02);
 
   const allMats = [
     woodMat, trunkMat, pineMat, pineSnowMat, whiteMat, rockMat, cactusMat, sandMat,
     waterMat, bushMat, flowerA, flowerB, flowerC, mountainMat, capMat, cloudMat,
     nightGlowMat, crystalMat, rainbowRedMat, rainbowVioletMat,
-    goldMatCloud, starGlowMat, sandMatStar,
+    goldMatCloud, starGlowMat, sandMatStar, coralMat, roseBushMat, dawnGrassMat,
   ];
   const regionColorMats = new Map<RegionId, StandardMaterial>();
   for (const r of REGIONS) {
@@ -789,6 +830,35 @@ export function buildRegions(scene: Scene): RegionsHandle {
         if (!p) continue;
         const rock = MeshBuilder.CreateIcoSphere(`rg-st-r${i}`, { radius: 0.35 + rng() * 0.55, subdivisions: 1 }, scene);
         put(rock, rockMat, p.x, p.z, 0.16);
+      }
+    } else if (region.id === 'sunrise') {
+      /* the sunrise isle (stage 2): golden grass, rose bushes and
+         warm coral stones where the sun rises out of the sea —
+         dreamy and bright, never dark, never indigo */
+      for (let i = 0; i < 64; i++) {
+        const p = propAt();
+        if (!p) continue;
+        const tuft = MeshBuilder.CreateCylinder(`rg-su-g${i}`, { diameterTop: 0.1, diameterBottom: 0.2, height: 0.4 + rng() * 0.5, tessellation: 5 }, scene);
+        put(tuft, dawnGrassMat, p.x, p.z, 0.2);
+      }
+      for (let i = 0; i < 30; i++) {
+        const p = propAt();
+        if (!p) continue;
+        const bush = MeshBuilder.CreateSphere(`rg-su-r${i}`, { diameter: 0.6 + rng() * 0.7, segments: 6 }, scene);
+        put(bush, roseBushMat, p.x, p.z, 0.18);
+      }
+      for (let i = 0; i < 18; i++) {
+        const p = propAt();
+        if (!p) continue;
+        const stone = MeshBuilder.CreateIcoSphere(`rg-su-c${i}`, { radius: 0.3 + rng() * 0.5, subdivisions: 1 }, scene);
+        stone.scaling.y = 0.65 + rng() * 0.3;
+        put(stone, coralMat, p.x, p.z, 0.16);
+      }
+      for (let i = 0; i < 10; i++) {
+        const p = propAt();
+        if (!p) continue;
+        const mote = MeshBuilder.CreateSphere(`rg-su-m${i}`, { diameter: 0.24 + rng() * 0.2, segments: 5 }, scene);
+        put(mote, goldMatCloud, p.x, p.z, 0.5 + rng() * 1.3);
       }
     } else {
       /* night — the firefly woods: dark pines and soft ground-lights */

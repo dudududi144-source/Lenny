@@ -60,7 +60,7 @@ Round E remainder (honest): the numbers category (stage 2.4, +16
 specs toward 219), a new far region with mission chains (stage 2.1),
 and seasons (stage 2.2) — the master plan's next wave.
 
-## Stage 2 progress (2026-09)
+## Delivered since (stage 2 — the worlds wave, 2026-09)
 
 - **2.2 DELIVERED — the seasons live.** `seasons.ts` (pure, the
   dayCycle pattern + an e2e override) dresses world AND garden in
@@ -70,8 +70,19 @@ and seasons (stage 2.2) — the master plan's next wave.
   week is never named). The festival owns its moment: offers wait,
   the greeting outranks the errand lane. e2e: per-season override
   in world + garden, festival determinism, greeting + promise +
-  diary line. The numbers square (2.4) and the sunrise isle with
-  the mission chains (2.1+2.3) run on their own branches.
+  diary line.
+## Delivered since (stage 2 — the worlds wave, 2026-09)
+
+- **2.1+2.3 DELIVERED — the sunrise isle and the thirteen chains.**
+  Region 13 joins the far ring (east coast, lighthouse, seven new
+  places, three glades); EVERY region now carries a three-step
+  mission chain ending at a game glade (`zoneMissions.ts`, pure +
+  pinned), offered never forced, driven from the day journey,
+  reported by the diary and the parent lens. The e2e scout walks
+  the isle's chain and returns home. The e2e also surfaced and
+  fixed a real product bug: far pads sat slightly buried in rolling
+  terrain, eating tap rays — pads now clear their own disc. The
+  numbers square (2.4) and seasons (2.2) run on their own branches.
 
 ## Delivered since (round D — the meaning wave, 2026-09)
 

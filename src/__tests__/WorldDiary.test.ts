@@ -155,10 +155,10 @@ describe('WorldDiary', () => {
     const raw = JSON.parse(storage.getItem(WORLD_DIARY_KEY)!) as Record<string, unknown>;
     expect(Object.keys(raw).sort()).toEqual(['days', 'v']);
     for (const stat of Object.values(raw.days as Record<string, Record<string, unknown>>)) {
-      /* stage 15-C: the whitelisted set grows by gathers + well — still
-         counters only, no identifiers, ever */
+      /* stage 15-C: the whitelisted set grows by gathers + well; stage 2
+         adds the missions counter — still counters only, no identifiers */
       expect(Object.keys(stat).sort()).toEqual([
-        'arrivals', 'gathers', 'ms', 'opens', 'picks', 'shelfOpens', 'well', 'zones',
+        'arrivals', 'gathers', 'missions', 'ms', 'opens', 'picks', 'shelfOpens', 'well', 'zones',
       ]);
       for (const zoneKey of Object.keys(stat.zones as Record<string, unknown>)) {
         expect(zoneKey.length).toBeLessThanOrEqual(40);

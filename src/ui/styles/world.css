@@ -581,6 +581,52 @@
   pointer-events: none; /* taps fall through to the world */
 }
 
+/* stage 2 — the region-mission signpost: the compass's quiet sibling.
+   One line under the top bar naming today's hinted chain's next step
+   (never a counter, never a nudge — the chains are offered, never
+   forced). Phones hide the zone compass and hand the slot to this
+   line; desktops stack the two (compass 84px, missions 122px). */
+.screen--world .world-mission {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: calc(122px + var(--wz-safe-top));
+  inset-block-end: auto;
+  margin-inline: auto;
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: var(--wz-r-full);
+  background: rgba(24, 34, 28, 0.6);
+  border: 1px solid rgba(255, 215, 106, 0.45);
+  color: #fff8e8;
+  font-size: var(--wz-fs-sm);
+  font-weight: 700;
+  max-width: min(86vw, 360px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: var(--wz-z-compass); /* the compass's own rung — under the bubble */
+  pointer-events: none;
+}
+
+.screen--world .world-mission .world-mission-star {
+  color: #ffd76a;
+  flex: none;
+}
+
+.screen--world .world-mission.hidden {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .screen--world .world-mission {
+    /* the compass is hidden on phones — the mission line takes its slot */
+    inset-block-start: calc(84px + var(--wz-safe-top));
+  }
+}
+
 /* ---------- Lenny's arrival bubble ---------- */
 
 .lenny-bubble {
@@ -1144,7 +1190,13 @@
 .screen--world[data-world-phase='shelf-open'] .zone-compass,
 .screen--world[data-world-phase='onboarding'] .zone-compass,
 .screen--world[data-world-phase='loading'] .zone-compass,
-.screen--world[data-world-phase='closed'] .zone-compass {
+.screen--world[data-world-phase='closed'] .zone-compass,
+.screen--world.well-open .world-mission,
+.screen--world.quest-open .world-mission,
+.screen--world[data-world-phase='shelf-open'] .world-mission,
+.screen--world[data-world-phase='onboarding'] .world-mission,
+.screen--world[data-world-phase='loading'] .world-mission,
+.screen--world[data-world-phase='closed'] .world-mission {
   opacity: 0;
   visibility: hidden;
 }

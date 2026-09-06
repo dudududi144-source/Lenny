@@ -80,6 +80,8 @@ export interface WorldLens {
   gathers7d: number;
   /** stage 15-C: well purchases over the last 7 days (diary) */
   well7d: number;
+  /** stage 2: region mission steps completed over the last 7 days (diary) */
+  missions7d: number;
   hasData: boolean;
 }
 
@@ -119,6 +121,7 @@ export function worldLensFromDiary(
   let picks = 0;
   let gathers = 0;
   let well = 0;
+  let missions = 0;
   const zones: Record<string, number> = {};
   for (const [key, stat] of Object.entries(diary.days)) {
     if (key < cutoff) continue;
@@ -128,6 +131,7 @@ export function worldLensFromDiary(
     picks += stat.picks;
     gathers += stat.gathers ?? 0;
     well += stat.well ?? 0;
+    missions += stat.missions ?? 0;
     for (const [zone, count] of Object.entries(stat.zones)) {
       zones[zone] = (zones[zone] ?? 0) + count;
     }
@@ -161,6 +165,7 @@ export function worldLensFromDiary(
     acornsGathered,
     scarvesOwned,
     gathers7d: gathers,
+    missions7d: missions,
     well7d: well,
     hasData:
       minutes7d > 0 ||
@@ -171,6 +176,7 @@ export function worldLensFromDiary(
       foundCount > 0 ||
       gathers > 0 ||
       well > 0 ||
+      missions > 0 ||
       crystalsFound > 0 ||
       acornsGathered > 0 ||
       scarvesOwned > 0,

@@ -347,7 +347,17 @@ export type LandmarkKind =
   | 'bee-post'
   | 'willow-spring'
   | 'field-bell'
-  | 'star-sand';
+  | 'star-sand'
+  /* stage 2 — אִי הַזְּרִיחָה (Sunrise Isle): the far ring's east coast.
+     A lighthouse hero + six interior places, all warm golds / rose /
+     coral — dreamy and bright, never dark, never indigo. */
+  | 'dawn-lighthouse'
+  | 'rose-shore'
+  | 'sun-gate'
+  | 'morning-pool'
+  | 'gold-meadow'
+  | 'shell-chimes'
+  | 'coral-stones';
 
 export interface LandmarkDef {
   id: LandmarkKind;
@@ -1401,6 +1411,63 @@ export const LANDMARKS: LandmarkDef[] = [
     line: 'חוֹל שֶׁמְנַצְנֵץ! כְּבָר פֹּה מִתְחִילִים הַכּוֹכָבִים לִישׁוֹן בַּחוֹל.',
     x: 250,
     z: 958,
+    keep: 2.8,
+  },
+  /* ---------- stage 2: אִי הַזְּרִיחָה — the far ring's east coast ---------- */
+  {
+    id: 'dawn-lighthouse',
+    name: 'מָגְדָּל הַזְּרִיחָה',
+    line: 'מָגְדָּל הַזְּרִיחָה! הָאוֹר שֶׁלּוֹ מְלַטֵּף אֶת הַיָּם כְּשֶׁהַשֶּׁמֶשׁ עוֹלָה.',
+    x: 1236,
+    z: -44,
+    keep: 4.6,
+  },
+  {
+    id: 'rose-shore',
+    name: 'חוֹף הַוְּרוֹד',
+    line: 'חוֹף וָרוֹד! הַצְּרוֹרוֹת כָּאן וְרֻדִּים כְּמוֹ שֶׁמֶשׁ עוֹלָה, רַכִּים בַּרַגְלַיִם.',
+    x: 1030,
+    z: -20,
+    keep: 3.6,
+  },
+  {
+    id: 'sun-gate',
+    name: 'שַׁעַר הַשֶּׁמֶשׁ',
+    line: 'שַׁעַר שֶׁל אֲלַמּוּג! עוֹבְרִים דָּרוֹ — וּפֹה מִתְחִילָה הַשֶּׁמֶשׁ אֶת הַיּוֹם.',
+    x: 1160,
+    z: 128,
+    keep: 3.2,
+  },
+  {
+    id: 'morning-pool',
+    name: 'בְּרֵכַת הַבֹּקֶר',
+    line: 'בְּרֵכָה שֶׁמְּצַיֶּרֶת אֶת הַשָּׁחַר! הַמַּיִם שָׁקְטִים — וְהָאוֹר רוֹקֵד בָּהֶם.',
+    x: 1064,
+    z: -68,
+    keep: 3.0,
+  },
+  {
+    id: 'gold-meadow',
+    name: 'קְרֵחַת הַזָּהָב',
+    line: 'קְרֵחָה שֶׁל דֶּשֶׁא זָהוּב! הָעֲשָׂבִית מְנַדְנֵדֶת פֹּה כְּמוֹ נְצָנִים קְטַנְטַנִּים.',
+    x: 1180,
+    z: 60,
+    keep: 3.4,
+  },
+  {
+    id: 'shell-chimes',
+    name: 'פַּעֲמוֹנֵי הַקּוֹנְכִיּוֹת',
+    line: 'קוֹנְכִיּוֹת עַל חוּט! הָרוּחַ נוֹשֵׁבַת בָּעִדִּינוּת — וְהֵן מְצַלְצְלוֹת שִׁיר שֶׁל בֹּקֶר.',
+    x: 1088,
+    z: 150,
+    keep: 2.6,
+  },
+  {
+    id: 'coral-stones',
+    name: 'אֲבָנֵי הָאַלְמוּג',
+    line: 'אֲבָנִים חֲמִימוֹת בְּמַעְגָּל! מִי סִדֵּר אוֹתָן כָּךְ? הַיָּם מְסַפֵּר וְלֹא מְגַלֶּה.',
+    x: 1264,
+    z: 116,
     keep: 2.8,
   },
 ];

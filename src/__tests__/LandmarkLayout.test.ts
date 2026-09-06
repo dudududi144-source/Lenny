@@ -17,8 +17,8 @@ describe('LANDMARKS — the places beyond the path (critic round B, W1)', () => 
     return m;
   };
 
-  it('has 129 named places, each with a Hebrew name and a narration line', () => {
-    expect(LANDMARKS.length).toBe(129);
+  it('has 136 named places, each with a Hebrew name and a narration line', () => {
+    expect(LANDMARKS.length).toBe(136); // stage 2: sunrise isle adds its 7 landmarks
     for (const l of LANDMARKS) {
       expect(l.name.length).toBeGreaterThan(2);
       expect(l.line.length).toBeGreaterThan(8);
@@ -26,7 +26,7 @@ describe('LANDMARKS — the places beyond the path (critic round B, W1)', () => 
       expect(l.keep).toBeLessThanOrEqual(5.2);
     }
     const ids = new Set(LANDMARKS.map((l) => l.id));
-    expect(ids.size).toBe(129);
+    expect(ids.size).toBe(136);
   });
 
   it('every landmark sits inside the walkable world with a margin', () => {

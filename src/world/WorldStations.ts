@@ -172,6 +172,26 @@ export const FAR_STATIONS: StationSpot[] = [
   farSpot('far:reed-hut', 'creativity-meadow', 0, 982, 572),
   farSpot('far:sun-clock', 'rhythm-square', 2, 838, -728),
   farSpot('far:star-stone', 'attention-stream', 1, 312, -938),
+  /* stage 2: the sunrise isle — a full 3-band family (like cloud/star),
+     borrowing the thematically-nearest zone's catalog: אִי הַזְּרִיחָה is
+     where the light is born, so the light-path shelf plays there. The
+     unlock fog follows that same zone, and the region's mission chain
+     (zoneMissions.ts) ends at the first of these glades. */
+  farSpot('far:sunrise:0', 'light-path', 0, 1214, 12, 'sunrise'),
+  farSpot('far:sunrise:1', 'light-path', 1, 1128, 176, 'sunrise'),
+  farSpot('far:sunrise:2', 'light-path', 2, 1010, -80, 'sunrise'),
+  /* stage 2 (WO 2.3): one glade inside EACH region that had none yet —
+     shore, rainbow, rocky, night — so every region mission chain ends at
+     a REAL clearing (zoneMissions.gladeForStep pins the ≤90u link). Each
+     pad sits a short stroll beside the region place its chain names,
+     keyed on its REGION (no zone collision), borrowing the thematically
+     nearest zone's shelf exactly like every far pad: the waves' rhythm
+     by the shell bed, color games by the spring, shapes among the old
+     stones, and calm breathing by the night bell. */
+  farSpot('far:shell-bed', 'rhythm-square', 1, -550, 591, 'shore'),
+  farSpot('far:color-spring', 'creativity-meadow', 2, 950, -166, 'rainbow'),
+  farSpot('far:ruined-gate', 'space-sky', 0, 499, -765, 'rocky'),
+  farSpot('far:night-bell', 'breath-pool', 1, 44, -932, 'night'),
 ];
 
 /* ---------- stage 17: the MID-RING outposts ----------
