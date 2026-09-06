@@ -146,6 +146,8 @@ declare global {
       errand(): { x: number; z: number } | null;
       /** true while the balloon vista ride is airborne. */
       riding(): boolean;
+      /** The camera's ground basis (the legs' own vectors — e2e). */
+      camBasis(): { fx: number; fz: number; rx: number; rz: number };
       nearZone(): string | null;
       zones(): Array<{ id: string; unlocked: boolean; bloom: number }>;
       fps(): number;
@@ -1375,6 +1377,7 @@ export function createWorldScreen(callbacks: WorldScreenCallbacks): WorldScreenH
     presencePos: () => app?.presencePos() ?? null,
     errand: () => app?.errand() ?? null,
     riding: () => app?.riding() ?? false,
+    camBasis: () => app?.camBasis() ?? { fx: 0, fz: 1, rx: 1, rz: 0 },
     nearZone: () => app?.nearZone() ?? null,
     zones: () => app?.zones() ?? [],
     fps: () => app?.fps() ?? 0,

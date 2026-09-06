@@ -107,7 +107,7 @@ import { buildRegions, regionAt, terrainHeight, type RegionDef, type RegionsHand
 import { buildClearings, type ClearingsHandle } from './WorldClearings';
 import { buildFlora, type FloraHandle } from './WorldFlora';
 import { buildFestivalDressing, type FestivalDressingHandle } from './WorldFestivalDressing';
-import { ALL_STATIONS, nearestStation, STATION_NEAR_RADIUS, stationId, type StationBand } from './WorldStations';
+import { ALL_STATIONS, nearestStation, stationPadTopY, STATION_NEAR_RADIUS, STATION_PAD_RADIUS, stationId, type StationBand } from './WorldStations';
 import { attachWorldInput } from './WorldInput';
 import { createWorldOnboard } from './WorldOnboard';
 import type { ZoneId } from '../data/garden';
@@ -394,6 +394,12 @@ export interface WorldApp {
   errand(): { x: number; z: number } | null;
   /** true while the balloon vista ride is airborne. */
   riding(): boolean;
+  /** The camera's ground basis — the SAME vectors the legs obey
+    * (WorldInput contract: ArrowUp ⇒ +f, ArrowRight ⇒ (fz,−fx)).
+    * e2e/diagnostics: the scout specs steer with this instead of
+    * inferring the heading by walking (a follow-cam swing made that
+    * inference lie, stranding the walk). */
+  camBasis(): { fx: number; fz: number; rx: number; rz: number };
   nearZone(): string | null;
   zones(): Array<{ id: string; unlocked: boolean; bloom: number }>;
   /** The hour's phase the sky is painted with (visual only). */
@@ -755,14 +761,21 @@ export async function createWorldApp(
      The ride is a VIEW: no visits, no arrivals, no ledger writes —
      and every place stays walkable as before. */
   const balloonPadSpot = (() => {
-    const len = Math.hypot(home.x, home.z);
+    /* the deck is a home-meadow feature: it anchors beside the CANONICAL
+       home island — the same spot every child's world paints it — never
+       beside a boot-seeded stroll spawn. (The e2e scout seed moves the
+       WALK SPAWN only; without this anchor it dragged the balloon into
+       a far isle's walk path, where a first step could lift the fox
+       into the 30s vista mid-journey.) */
+    const anchor = scoutSeed ? islandCenter('light-path') : home;
+    const len = Math.hypot(anchor.x, anchor.z);
     if (len < 0.5) return { x: -9, z: 0 };
     /* a side-step, not a radial step: the deck sits BESIDE the home
        island, off the first camera's sight line — the child spawns
        looking at the garden, never at a wall of balloon canopy */
-    const px = -home.z / len;
-    const pz = home.x / len;
-    return { x: home.x + px * 9, z: home.z + pz * 9 };
+    const px = -anchor.z / len;
+    const pz = anchor.x / len;
+    return { x: anchor.x + px * 9, z: anchor.z + pz * 9 };
   })();
   const balloon: WorldBalloonHandle = createWorldBalloon(scene, balloonPadSpot.x, balloonPadSpot.z);
   let rideStart: number | null = null;
@@ -1597,6 +1610,14 @@ export async function createWorldApp(
     presencePos: () => ({ x: presencePos.x, z: presencePos.z }),
     errand: () => (walkTarget ? { ...walkTarget } : null),
     riding: () => rideStart !== null,
+    camBasis: () => {
+      let fx = camera.target.x - camera.globalPosition.x;
+      let fz = camera.target.z - camera.globalPosition.z;
+      const fl = Math.hypot(fx, fz) || 1;
+      fx /= fl;
+      fz /= fl;
+      return { fx, fz, rx: fz, rz: -fx };
+    },
     nearZone: () => near,
     /* zones carry their layout coords now (stage 11): the compass,
        the parent lens and the e2e bridge all read one honest map */
@@ -1646,7 +1667,21 @@ export async function createWorldApp(
     fillQuestGap: (color) => questProps.fillGap(color),
     landmarkScreens: () => landmarks.spots(projectToCanvas),
     propScreens: () => questProps.spots(projectToCanvas),
-    screenOf: (x, z) => projectToCanvas(new Vector3(x, 0.15, z)),
+    screenOf: (x, z) => {
+      /* project from the ground's TRUE top — the meadow base on the
+         flat heart, the rolling terrain beyond it, and a raised pad's
+         own surface where one sits. A pixel projected from UNDER the
+         ground reads a different world than the eye sees (the scout's
+         pad taps hit grass while aiming at the disc). */
+      let y = 0.15;
+      if (Math.hypot(x, z) >= 148) y = terrainHeight(x, z) + 0.15;
+      for (const s of ALL_STATIONS) {
+        if (Math.hypot(x - s.x, z - s.z) <= STATION_PAD_RADIUS + 0.1) {
+          y = Math.max(y, stationPadTopY(s) + 0.02);
+        }
+      }
+      return projectToCanvas(new Vector3(x, y, z));
+    },
     worldPhase: () => (onboard.active() ? 'onboarding' : 'exploring'),
     lennyScreen: () => projectToCanvas(lenny.worldPos()),
     refresh: (fresh: GardenData, grewZones?: ReadonlySet<string>) => {

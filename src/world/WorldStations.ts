@@ -24,7 +24,7 @@
 
 import { type ZoneId } from '../data/garden';
 import { HUB_JOURNEY, LANDMARKS, WORLD_ISLANDS, pathPoints } from './WorldLayout';
-import { REGION_ROADS, type RegionId } from './WorldRegions';
+import { REGION_ROADS, terrainHeight, type RegionId } from './WorldRegions';
 
 export type StationBand = 0 | 1 | 2;
 
@@ -255,6 +255,24 @@ export const STATION_NEAR_RADIUS = 1.5;
 /** A plain-grass tap within this distance of an open pad pulls to the
  *  pad's rim (stage 14: small hands + grazing rays deserve fat targets). */
 export const STATION_TAP_SNAP = 3.4;
+
+/** The world-Y of a clearing pad's TOP surface (pure): the rolling-
+ *  terrain lift the clearings' mesh mirrors exactly — the single
+ *  source of truth so pick rays and screen projections agree with the
+ *  drawn disc (when they disagreed, the scout's pad taps read grass). */
+export function stationPadTopY(spot: { x: number; z: number }): number {
+  const base = terrainHeight(spot.x, spot.z);
+  const rimR = STATION_PAD_RADIUS;
+  const lift =
+    Math.max(
+      base,
+      terrainHeight(spot.x + rimR, spot.z),
+      terrainHeight(spot.x - rimR, spot.z),
+      terrainHeight(spot.x, spot.z + rimR),
+      terrainHeight(spot.x, spot.z - rimR),
+    ) - base;
+  return base + Math.max(0.045, lift + 0.06);
+}
 
 /* ---------- clearance invariants (unit-pinned) ---------- */
 

@@ -26,7 +26,7 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { Scene } from '@babylonjs/core/scene';
 import { ZONES, type ZoneId } from '../data/garden';
-import { ALL_STATIONS, stationId, stationPadKey, type StationBand, type StationSpot, STATION_PAD_RADIUS } from './WorldStations';
+import { ALL_STATIONS, stationId, stationPadKey, stationPadTopY, type StationBand, type StationSpot, STATION_PAD_RADIUS } from './WorldStations';
 import { ACORN_SPOTS } from './worldAcorns';
 import { REGIONS, terrainHeight } from './WorldRegions';
 
@@ -189,18 +189,9 @@ export function buildClearings(scene: Scene): ClearingsHandle {
        on ROLLING terrain — a disc lifted a fixed 0.045 above the CENTER
        height buries its far rim on any slope, and a buried rim both
        clips visually and eats the pick ray (the tap reads as grass).
-       The pad now clears the highest terrain point across its own
-       disc, so every pad stays fully above its ground everywhere. */
-    const rimR = STATION_PAD_RADIUS;
-    const lift =
-      Math.max(
-        terrainHeight(spot.x, spot.z),
-        terrainHeight(spot.x + rimR, spot.z),
-        terrainHeight(spot.x - rimR, spot.z),
-        terrainHeight(spot.x, spot.z + rimR),
-        terrainHeight(spot.x, spot.z - rimR),
-      ) - terrainHeight(spot.x, spot.z);
-    pad.position.y = Math.max(0.045, lift + 0.06);
+       The pad clears the highest terrain point across its own disc —
+       the same pure height the screen projection reads (one truth). */
+    pad.position.y = stationPadTopY(spot) - terrainHeight(spot.x, spot.z);
     pad.material = padMat;
     pad.parent = sRoot;
     pad.isPickable = true;
