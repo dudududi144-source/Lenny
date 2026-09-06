@@ -222,8 +222,56 @@ const MID_STATIONS: StationSpot[] = [
   farSpot('far:mid:feelings-se', 'feelings-garden', 1, -360, 15),
 ];
 
-/** All clearings (zone pads first, then the far ring), for every consumer. */
-export const ALL_STATIONS: StationSpot[] = [...STATIONS, ...MID_STATIONS, ...FAR_STATIONS];
+/* ---------- stage 21 (the owner, "לפזר את המשחקים במרחב מרוחק"):
+   the CROSSRING + the DEEP OUTPOSTS ----------
+ *
+ * The distribution audit's remaining verdict: even after the mid-ring
+ * ladder (75–360) and the far ring (≥ ~730), the 400–700 band was a
+ * silent desert in EVERY direction, and the 90°–270° deep sectors had
+ * no pad anywhere near the world's edge. Sixteen new clearings now
+ * close both gaps:
+ *
+ *   - twelve crossring pads, one per 30° bearing, evenly at ~430–480:
+ *     wherever the child walks, a clearing waits inside a minute's
+ *     stroll — every zone's shelf appears somewhere on this ring;
+ *   - four deep outposts at ~1290–1330 in the empty sectors, so even
+ *     the world's rim answers with a game.
+ *
+ * Positions were generated against the SAME clearance gates (roads,
+ * landmarks, islands, each other) and are pinned by the unit gate.
+ * Shelves borrow the thematically-nearest zone's catalog exactly like
+ * every far pad; bands cycle so all three tiers wait on the ring.
+ */
+const CROSSRING_STATIONS: StationSpot[] = [
+  farSpot('far:cross:15', 'rhythm-square', 1, 430, 8),
+  farSpot('far:cross:45', 'creativity-meadow', 0, 412, 248),
+  farSpot('far:cross:75', 'feelings-garden', 2, 208, 376),
+  farSpot('far:cross:105', 'words-valley', 1, -8, 481),
+  farSpot('far:cross:135', 'space-sky', 0, -221, 369),
+  farSpot('far:cross:165', 'thinking-forest', 2, -421, 233),
+  farSpot('far:cross:195', 'attention-stream', 1, -430, -8),
+  farSpot('far:cross:225', 'memory-hill', 0, -412, -248),
+  farSpot('far:cross:255', 'breath-pool', 2, -208, -376),
+  farSpot('far:cross:285', 'light-path', 1, 8, -481),
+  farSpot('far:cross:315', 'numbers-square', 0, 221, -369),
+  farSpot('far:cross:345', 'rhythm-square', 2, 421, -233),
+];
+
+const DEEP_STATIONS: StationSpot[] = [
+  farSpot('far:deep:105', 'words-valley', 2, -23, 1330),
+  farSpot('far:deep:135', 'space-sky', 1, -670, 1114),
+  farSpot('far:deep:195', 'attention-stream', 0, -1290, -23),
+  farSpot('far:deep:255', 'thinking-forest', 2, -635, -1146),
+];
+
+/** All clearings (zone pads, mid ladder, crossring, far ring, deep rim). */
+export const ALL_STATIONS: StationSpot[] = [
+  ...STATIONS,
+  ...MID_STATIONS,
+  ...CROSSRING_STATIONS,
+  ...FAR_STATIONS,
+  ...DEEP_STATIONS,
+];
 
 export function stationsOfZone(zone: ZoneId): StationSpot[] {
   return BY_ZONE[zone] ?? [];

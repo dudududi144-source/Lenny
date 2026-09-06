@@ -156,6 +156,92 @@ function ribbonSvg(): SVGSVGElement {
   );
 }
 
+/* ============================================================
+ * Commercial pass — the map's own terrain. The owner's verdict:
+ * "כל המרחב הגדול ריק מכלום" — wide monitors showed a slim card
+ * column floating in a void. A layered hills-and-trees horizon now
+ * anchors the bottom of the map, glow flowers seed the meadow, and
+ * the header grows real stat chips. Pure decor: aria-hidden,
+ * pointer-events none, zero effect on the pinned DOM contracts.
+ * ============================================================ */
+
+function tree(x: number, y: number, s: number, tone: string): string {
+  return `
+  <g transform="translate(${x} ${y}) scale(${s})" fill="${tone}">
+    <rect x="-3" y="-6" width="6" height="26" rx="2.6"/>
+    <ellipse cx="0" cy="-26" rx="22" ry="20"/>
+    <ellipse cx="-14" cy="-14" rx="14" ry="12"/>
+    <ellipse cx="14" cy="-16" rx="15" ry="13"/>
+  </g>`;
+}
+
+function glowFlower(x: number, y: number, s: number, tint: string): string {
+  return `
+  <g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M0,0 C-1,-6 1,-12 0,-16" stroke="#2c4a30" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <g transform="translate(0 -18)">
+      <circle cx="0" cy="-4" r="3.1" fill="${tint}"/>
+      <circle cx="4" cy="-1" r="3.1" fill="${tint}"/>
+      <circle cx="2.5" cy="4" r="3.1" fill="${tint}"/>
+      <circle cx="-2.5" cy="4" r="3.1" fill="${tint}"/>
+      <circle cx="-4" cy="-1" r="3.1" fill="${tint}"/>
+      <circle cx="0" cy="0" r="2" fill="#fff3c9"/>
+    </g>
+  </g>`;
+}
+
+function terrainSvg(): SVGSVGElement {
+  const el = svg('svg', {
+    class: 'garden-terrain',
+    viewBox: '0 0 1440 320',
+    preserveAspectRatio: 'xMidYMax slice',
+    'aria-hidden': 'true',
+  });
+  const treesA = [
+    [70, 208, 1.15], [180, 226, 0.8], [1310, 214, 1.2], [1200, 232, 0.75],
+  ];
+  const treesB = [
+    [330, 258, 1.45], [520, 270, 1.0], [905, 262, 1.3], [1090, 276, 0.95], [1420, 262, 1.35],
+  ];
+  const flowers: Array<[number, number, number, string]> = [
+    [130, 292, 1.1, '#ffd76a'], [430, 300, 0.9, '#f2549a'], [700, 294, 1.2, '#7dffb8'],
+    [1010, 302, 1.0, '#ffd76a'], [1250, 296, 1.15, '#f2549a'], [1380, 304, 0.85, '#7dffb8'],
+  ];
+  el.innerHTML = `
+    <defs>
+      <linearGradient id="terrain-hill-a" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1c2c50" stop-opacity="0.55"/>
+        <stop offset="1" stop-color="#0c1428" stop-opacity="0.9"/>
+      </linearGradient>
+      <linearGradient id="terrain-hill-b" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#152547" stop-opacity="0.92"/>
+        <stop offset="1" stop-color="#080d1a" stop-opacity="1"/>
+      </linearGradient>
+    </defs>
+    <path d="M0,190 C160,128 340,158 520,136 C720,112 860,168 1040,146 C1220,124 1340,166 1440,140 L1440,320 L0,320 Z" fill="url(#terrain-hill-a)"/>
+    ${treesA.map(([x, y, s]) => tree(x, y, s, 'rgba(10,17,34,0.85)')).join('')}
+    <path d="M0,252 C220,206 430,244 650,228 C910,208 1150,258 1440,228 L1440,320 L0,320 Z" fill="url(#terrain-hill-b)"/>
+    ${treesB.map(([x, y, s]) => tree(x, y, s, 'rgba(6,11,24,0.95)')).join('')}
+    ${flowers.map(([x, y, s, tint]) => glowFlower(x, y, s, tint)).join('')}`;
+  return el;
+}
+
+function statChip(id: string, iconSvg: string, aria: string): HTMLElement {
+  const chip = h(
+    'span',
+    { class: 'stat-chip', id, 'aria-label': aria },
+    h('span', { class: 'stat-ico', 'aria-hidden': 'true' }),
+    h('span', { class: 'stat-val', id: `${id}-val` }, '0'),
+  );
+  chip.querySelector('.stat-ico')!.innerHTML = iconSvg;
+  return chip;
+}
+
+const ZONES_ICON =
+  '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3l2.2 4.9 5.3.6-3.9 3.6 1 5.2L12 14.8 7.4 17.3l1-5.2L4.5 8.5l5.3-.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+const STARS_ICON =
+  '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M8 10.5V8a4 4 0 1 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="5.5" y="10.5" width="13" height="9" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
+
 function lockChip(): HTMLElement {
   const icon = svg(
     'svg',
@@ -275,6 +361,10 @@ export function createGardenMap(callbacks: GardenMapCallbacks): GardenMapHandle 
     h('span', { class: 'light-count', id: 'light-count' }, '0'),
   );
 
+  /* commercial stat chips — the garden reads as a dashboard header */
+  const zonesChip = statChip('stat-zones', ZONES_ICON, 'אזורים פתוחים');
+  const starsChip = statChip('stat-stars', STARS_ICON, 'כוכבים שנאספו');
+
   const path = h('div', { class: 'garden-path', id: 'garden-path' });
   path.append(ribbonSvg());
 
@@ -298,7 +388,7 @@ export function createGardenMap(callbacks: GardenMapCallbacks): GardenMapHandle 
         h('h2', { class: 'garden-title' }, 'הַגַּן שֶׁל לֶנִי'),
         h('p', { class: 'garden-sub' }, 'לְאָן רוֹצִים לָלֶכֶת הַפַּעַם?'),
       ),
-      h('div', { class: 'garden-head-side' }, lightChip, back),
+      h('div', { class: 'garden-head-side' }, starsChip, zonesChip, lightChip, back),
     ),
     greeting,
     path,
@@ -318,6 +408,9 @@ export function createGardenMap(callbacks: GardenMapCallbacks): GardenMapHandle 
       ),
     ),
   );
+
+  /* the horizon anchors the screen beneath every veil */
+  root.prepend(terrainSvg());
 
   /* Stage 6: the hour's atmosphere (tint veil + moon/stars/butterflies),
      refreshed with the garden and every half minute (5s crossfades) */
@@ -386,6 +479,18 @@ export function createGardenMap(callbacks: GardenMapCallbacks): GardenMapHandle 
     const data = loadGarden();
     const freshIds = new Set(consumeNewZones());
     if (freshIds.size > 0) callbacks.onFreshZones([...freshIds]);
+
+    /* the stat chips live with every visit (zones open, stars won) */
+    let unlockedZones = 0;
+    let starTotal = 0;
+    for (const zone of ZONES) {
+      if (isUnlocked(data, zone.id)) unlockedZones++;
+      starTotal += qualityCount(data, zone.id);
+    }
+    const zonesVal = root.querySelector('#stat-zones-val');
+    if (zonesVal) zonesVal.textContent = `${unlockedZones}/${ZONES.length}`;
+    const starsVal = root.querySelector('#stat-stars-val');
+    if (starsVal) starsVal.textContent = String(starTotal);
 
     /* light counter + celebration pulse when it grows */
     const lights = data.lights || 0;

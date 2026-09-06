@@ -33,6 +33,7 @@ import type { Scene } from '@babylonjs/core/scene';
 import type { DayPhase } from '../content/dayCycle';
 import type { SeasonDressing } from '../content/seasons';
 import { islandCenter } from './WorldLayout';
+import { terrainHeight } from './WorldRegions';
 import { mulberry32 } from './worldAcorns';
 
 /* ---------- pure path math (unit-tested) ---------- */
@@ -59,8 +60,11 @@ export function cubicBezier(p0: BezierPoint, p1: BezierPoint, p2: BezierPoint, p
 /* ---------- creature builders ---------- */
 
 const BUTTERFLY_TINTS = ['#ffd76a', '#7dffb8', '#f2549a'];
-const BUTTERFLY_COUNT = 3;
-const FIREFLY_COUNT = 12;
+/* stage 21: 8 butterflies whose HOME CENTERS ride a golden-angle
+   spiral out to the far meadow — the day sky is alive everywhere on
+   the continent, not just at spawn (was: 3 loops around the origin). */
+const BUTTERFLY_COUNT = 8;
+const FIREFLY_COUNT = 26;
 const FISH_COUNT = 3;
 const BIRD_COUNT = 3;
 /** birds farther than this from the walker get parked (distance cull) */
@@ -155,12 +159,19 @@ export function buildCreatures(scene: Scene): CreaturesHandle {
     wingR.parent = node;
     wingR.position.x = 0.1;
 
-    /* one wandering loop per butterfly (deterministic, spread wide) */
+    /* one wandering loop per butterfly — the loop ORBITS a home
+       center on the golden-angle spiral (i=0 stays the spawn
+       meadow), so every stretch of the world owns its day fliers */
     const seed = i * 2.51;
-    const p0: BezierPoint = { x: Math.cos(seed) * 8, y: 1.7, z: Math.sin(seed) * 8 };
-    const p1: BezierPoint = { x: Math.cos(seed + 1.8) * 11, y: 2.6, z: Math.sin(seed + 1.8) * 11 };
-    const p2: BezierPoint = { x: Math.cos(seed + 3.6) * 6, y: 1.3, z: Math.sin(seed + 3.6) * 6 };
-    const p3: BezierPoint = { x: Math.cos(seed + 5.4) * 9, y: 2.2, z: Math.sin(seed + 5.4) * 9 };
+    const homeR = i === 0 ? 6 : 90 + i * 95;
+    const homeA = i * 2.39996 + 0.7;
+    const cx = Math.cos(homeA) * homeR;
+    const cz = Math.sin(homeA) * homeR;
+    const baseY = terrainHeight(cx, cz) + 1.4;
+    const p0: BezierPoint = { x: cx + Math.cos(seed) * 8, y: baseY, z: cz + Math.sin(seed) * 8 };
+    const p1: BezierPoint = { x: cx + Math.cos(seed + 1.8) * 11, y: baseY + 0.9, z: cz + Math.sin(seed + 1.8) * 11 };
+    const p2: BezierPoint = { x: cx + Math.cos(seed + 3.6) * 6, y: baseY - 0.4, z: cz + Math.sin(seed + 3.6) * 6 };
+    const p3: BezierPoint = { x: cx + Math.cos(seed + 5.4) * 9, y: baseY + 0.5, z: cz + Math.sin(seed + 5.4) * 9 };
     butterflies.push({ node, wingL, wingR, p0, p1, p2, p3, speed: 0.028 + i * 0.006, offset: i * 0.37 });
   }
 
@@ -281,13 +292,27 @@ export function buildCreatures(scene: Scene): CreaturesHandle {
         b.wingL.rotation.y = 0.5 + flap;
         b.wingR.rotation.y = -0.5 - flap;
       }
-      /* fireflies: soft wandering + blink (evening joins on standard+) */
+      /* fireflies: night glow across the whole continent — the first
+         six keep the spawn-meadow ring, the rest hold deterministic
+         stations out to the far reaches, each with its own small
+         wander + blink (evening joins on standard+) */
       if (phase === 'night' || (atmosphere && phase === 'evening')) {
         for (let i = 0; i < fireflies.length; i++) {
           const f = fireflies[i];
           const a = t * (0.22 + (i % 4) * 0.05) + i * 1.7;
-          const r = 3 + (i % 5) * 1.9;
-          f.position.set(Math.cos(a) * r, 0.7 + Math.sin(t * 0.9 + i * 2.3) * 0.55, Math.sin(a * 0.83 + i) * r);
+          const wanderR = 3 + (i % 5) * 1.9;
+          let x: number;
+          let z: number;
+          if (i < 6) {
+            x = Math.cos(a) * wanderR;
+            z = Math.sin(a * 0.83 + i) * wanderR;
+          } else {
+            const homeA = i * 2.39996 + 1.3;
+            const homeR = 60 + ((i * 131) % 840);
+            x = Math.cos(homeA) * homeR + Math.cos(a) * 2.2;
+            z = Math.sin(homeA) * homeR + Math.sin(a * 0.83 + i) * 2.2;
+          }
+          f.position.set(x, terrainHeight(x, z) + 0.7 + Math.sin(t * 0.9 + i * 2.3) * 0.55, z);
           f.scaling.setAll(0.7 + Math.abs(Math.sin(t * 2.4 + i * 1.3)) * 0.7);
         }
       }

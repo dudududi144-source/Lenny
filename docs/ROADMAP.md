@@ -7,6 +7,48 @@
 > what was true at that wave. The current truth is the CI-verified
 > metrics line in docs/GDD.md (pinned by src/__tests__/Ledger.test.ts).
 
+## Delivered since (stage 21 — the commercial wave, 2026-09)
+
+The owner's verdict: "צריך לשפר את כל התפריטים · הכתב יוצא מפרופורציה
+כשמנצים · עיצוב בסיסי ולא מסחרי · לפזר את המשחקים במרחב מרוחק · כל
+המרחב הגדול ריק מכלום · צריך להכניס המון תוכן". Four answers, all
+painted on the SAME cognitive core (no contract moved):
+
+- **The results ceremony is PROPORTIONAL** (`ResultsCeremony` v2): one
+  unit `u = clamp(min(W,H)/760, 0.72, 1.45)` drives every panel metric
+  and font size — the fixed-380px panel that read as a stamp on wide
+  desktops (and overflowed on small phones) is gone. Commercial layer:
+  lit aura, masked violet glow band, rotating ray behind the stars,
+  hairline-divided stat rows that stagger in, pill buttons with drawn
+  icons and an outer glow, ambient twinkles. debugState/hit contracts
+  unchanged (e2e replays untouched).
+- **The garden map fills the screen**: the 1140px spine grew to 1560px
+  with a third column at ≥1280px; cards grew (112px, 72px icons, count
+  chip, sheen sweep, icon pop on hover); the header became a glass
+  command bar with gradient title and REAL stat chips (zones open,
+  stars won); and a layered SVG terrain horizon — hills, tree
+  silhouettes, glow flowers — anchors the bottom so the wide screen
+  never reads as a void. All e2e-pinned classes preserved.
+- **The world's content deserts closed**: the 400–700 silent band now
+  holds TWELVE crossring clearings (one per 30° bearing, ~430–480u,
+  every zone's shelf appears somewhere on the ring) and four DEEP
+  outposts (~1290–1330u) answer the empty rim sectors — 62 → 78
+  clearings, positions generated against the same clearance gates and
+  pinned by the unit suite. The MEADOW no longer dies at r≈300: grass
+  and flowers now blanket the whole continent in three depth bands
+  (tufts 640→1720, flowers 260→770, stones/shrubs to r=1400);
+  butterflies orbit home centers along a golden-angle spiral out to
+  ~755u (3→8); 26 fireflies hold stations across the night world
+  (was 12 around spawn). Zero new draw-call patterns (thin instances).
+- **Menus earned "commercial"**: the pause menu is a real glass panel
+  (was bare text on a dim) with a spring entrance and a light crown;
+  the shelf panel got a gradient glass + gold crown line + richer
+  cards; the HUD score chip and the dialogue bubble wear the house
+  glow language. Every pinned selector/id untouched.
+
+Gates at merge time: lint 0 warnings · typecheck clean · unit 675/675
+(66 files) · build ok.
+
 ## Delivered since (stage-3 prep — the evidence wave, 2026-09)
 
 The master plan's stage-3 opening moves that CODE and DOCS can

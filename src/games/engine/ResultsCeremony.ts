@@ -5,6 +5,7 @@ import type { AnimationSystem } from './AnimationSystem';
 import type { SessionStats } from './ScoreDirector';
 import { softGlowTexture, sparkTexture } from './textures';
 import { COLORS } from './theme';
+import { zoneName } from '../core/ProgressStore';
 
 export interface CeremonyActions {
   onReplay(): void;
@@ -39,10 +40,26 @@ function saveBest(zone: string, score: number): void {
 }
 
 /**
- * ResultsCeremony — the commercial session closer: star reveal,
- * stats panel, personal-record banner and replay/exit actions.
- * Rendered in-canvas; hit areas are exposed for the scene's onTap
- * and mirrored in debugState for e2e.
+ * ResultsCeremony — the commercial session closer, v2 (proportional).
+ *
+ * The owner's verdict on v1: "הכתב יוצא מפרופורציה" — the panel capped
+ * at 380px with fixed fonts, so on a wide desktop it read as a stamp in
+ * the middle of the screen and on a small phone the title overflowed.
+ *
+ * v2 drives EVERY metric from one proportional unit
+ *
+ *     u = clamp(min(W, H) / 760, 0.72, 1.45)
+ *
+ * so the ceremony reads identically — same margins, same type scale,
+ * same breathing room — from a 300px phone to a 1900px desktop. On top
+ * of the proportions it earns "commercial": a lit aura behind a glass
+ * card, an inner hairline stroke, a masked glow band, a slow-rotating
+ * ray behind the stars, staggered stat rows with hairline dividers,
+ * pill buttons with drawn icons and an outer glow, and ambient twinkles
+ * that keep the card alive while the child reads it.
+ *
+ * Rendered in-canvas; hit areas are exposed for the scene's onTap and
+ * mirrored in debugState for e2e (unchanged contract).
  */
 export class ResultsCeremony {
   readonly root = new Container();
@@ -52,6 +69,7 @@ export class ResultsCeremony {
   private actions: CeremonyActions;
   private state: CeremonyState = { visible: false, stars: 0, replayHit: null, exitHit: null };
   private newRecord = false;
+  private killAmbient: (() => void) | null = null;
 
   constructor(anim: AnimationSystem, w: number, h: number, actions: CeremonyActions) {
     this.anim = anim;
@@ -68,8 +86,14 @@ export class ResultsCeremony {
 
   /** Silent close (auto-advance path) — no actions invoked. */
   dismiss(): void {
+    this.stopAmbient();
     this.state.visible = false;
     this.root.visible = false;
+  }
+
+  private stopAmbient(): void {
+    this.killAmbient?.();
+    this.killAmbient = null;
   }
 
   /** Show the ceremony. Returns the (possibly new) record flag. */
@@ -96,41 +120,112 @@ export class ResultsCeremony {
 
     const W = this.w;
     const H = this.h;
+    this.stopAmbient();
     this.root.removeChildren().forEach((c) => c.destroy({ children: true }));
 
-    const dim = new Graphics().rect(-W, -H, W * 3, H * 3).fill({ color: COLORS.void, alpha: 0.72 });
+    /* ---------- the proportional unit: everything below is × u ---------- */
+    const u = Math.min(1.45, Math.max(0.72, Math.min(W, H) / 760));
+
+    const dim = new Graphics().rect(-W, -H, W * 3, H * 3).fill({ color: COLORS.void, alpha: 0.78 });
     this.root.addChild(dim);
 
-    const panelW = Math.min(W * 0.86, 380);
-    const panelH = Math.min(H * 0.62, 430);
+    const panelW = Math.min(W * 0.92, 560 * u);
+    const panelH = Math.min(H * 0.8, 620 * u);
     const panel = new Container();
     panel.x = W / 2;
     panel.y = H * 0.47;
     panel.alpha = 0;
     panel.scale.set(0.7);
 
+    /* warm aura behind the card — the premium "lit from within" depth */
+    const aura = new Sprite(softGlowTexture());
+    aura.anchor.set(0.5);
+    aura.tint = COLORS.glow;
+    aura.alpha = 0.22;
+    aura.blendMode = 'add';
+    aura.width = panelW * 1.7;
+    aura.height = panelW * 1.7;
+    panel.addChild(aura);
+
+    /* the card: deep night fill + gold rim + inner hairline */
+    const radius = 36 * u;
     const bg = new Graphics()
-      .roundRect(-panelW / 2, -panelH / 2, panelW, panelH, 30)
-      .fill({ color: 0x101632, alpha: 0.96 })
-      .stroke({ width: 2, color: COLORS.glow, alpha: 0.65 });
+      .roundRect(-panelW / 2, -panelH / 2, panelW, panelH, radius)
+      .fill({ color: 0x0d1330, alpha: 0.97 })
+      .stroke({ width: 2 * u, color: COLORS.glow, alpha: 0.42 });
+    bg.roundRect(
+      -panelW / 2 + 6 * u,
+      -panelH / 2 + 6 * u,
+      panelW - 12 * u,
+      panelH - 12 * u,
+      radius - 6 * u,
+    ).stroke({ width: 1, color: 0x9fb0ff, alpha: 0.14 });
     panel.addChild(bg);
 
+    /* masked content layer — the glow band and twinkles never bleed
+       past the card's rounded corners */
+    const contentMask = new Graphics()
+      .roundRect(-panelW / 2, -panelH / 2, panelW, panelH, radius)
+      .fill({ color: 0xffffff });
+    const content = new Container();
+    content.mask = contentMask;
+    panel.addChild(contentMask, content);
+
+    /* top glow band — violet-gold wash that fades into the card */
+    const band = new Sprite(softGlowTexture());
+    band.anchor.set(0.5);
+    band.tint = COLORS.spark;
+    band.alpha = 0.34;
+    band.blendMode = 'add';
+    band.width = panelW * 1.15;
+    band.height = 190 * u;
+    band.y = -panelH / 2;
+    content.addChild(band);
+
+    /* ---------- title + zone line ---------- */
     const titleT = new Text({
       text: this.newRecord ? 'שִׁיא חָדָשׁ!' : title,
       style: {
         fontFamily: 'Heebo, sans-serif',
-        fontSize: 38,
+        fontSize: 44 * u,
         fontWeight: '900',
         fill: this.newRecord ? COLORS.glow : COLORS.cream,
         align: 'center',
       },
     });
     titleT.anchor.set(0.5);
-    titleT.y = -panelH / 2 + 48;
+    titleT.y = -panelH / 2 + 62 * u;
     titleT.resolution = 2;
-    panel.addChild(titleT);
+    content.addChild(titleT);
 
-    /* stars */
+    const zoneT = new Text({
+      text: zoneName(zone),
+      style: {
+        fontFamily: 'Heebo, sans-serif',
+        fontSize: 19 * u,
+        fontWeight: '600',
+        fill: 0xb9c2e8,
+        align: 'center',
+      },
+    });
+    zoneT.anchor.set(0.5);
+    zoneT.y = -panelH / 2 + 94 * u;
+    zoneT.resolution = 2;
+    content.addChild(zoneT);
+
+    /* ---------- stars with a slow rotating ray ---------- */
+    const ray = new Sprite(softGlowTexture());
+    ray.anchor.set(0.5);
+    ray.tint = COLORS.glow;
+    ray.alpha = 0.16;
+    ray.blendMode = 'add';
+    ray.width = 250 * u;
+    ray.height = 250 * u;
+    ray.y = -panelH / 2 + 160 * u;
+    content.addChild(ray);
+
+    const starRow = -panelH / 2 + 160 * u;
+    const starGap = 90 * u;
     for (let i = 0; i < 3; i++) {
       const earned = i < stats.stars;
       const glow = new Sprite(softGlowTexture());
@@ -140,20 +235,20 @@ export class ResultsCeremony {
       glow.blendMode = 'add';
       const star = new Sprite(sparkTexture());
       star.anchor.set(0.5);
-      star.scale.set(earned ? 1.5 : 0.9);
+      star.scale.set((earned ? 1.5 : 0.9) * u);
       star.tint = earned ? COLORS.glow : 0x2a3050;
       star.alpha = 0;
-      const sx = (i - 1) * 74;
+      const sx = (i - 1) * starGap;
       star.x = sx;
-      star.y = -panelH / 2 + 116;
+      star.y = starRow;
       glow.x = sx;
-      glow.y = star.y;
-      panel.addChild(glow, star);
+      glow.y = starRow;
+      content.addChild(glow, star);
       if (earned) {
         this.anim.after(350 + i * 380, () => {
           audio.play('star', i);
-          this.anim.to(glow, { alpha: 0.85, width: 130, height: 130 }, { durationMs: 300, ease: ease.outCubic });
-          this.anim.to(star, { alpha: 1, scale: 1.35 }, { durationMs: 340, ease: ease.outBack });
+          this.anim.to(glow, { alpha: 0.85, width: 150 * u, height: 150 * u }, { durationMs: 300, ease: ease.outCubic });
+          this.anim.to(star, { alpha: 1, scale: 1.45 * u }, { durationMs: 340, ease: ease.outBack });
         });
       } else {
         this.anim.after(350 + i * 380, () => {
@@ -162,44 +257,78 @@ export class ResultsCeremony {
       }
     }
 
-    /* stats */
-    const lines: Array<[string, string]> = [
-      ['נְקֻדּוֹת', String(stats.score)],
-      ['דִּיּוּק', `${Math.round(stats.accuracy * 100)}%`],
-      ['קוֹמְבּוֹ שִׁיא', `x${Math.max(1, Math.floor(stats.bestCombo / 3) + 1) || 1} · ${stats.bestCombo}`],
+    /* ---------- stats: hairline-divided rows, staggered in ---------- */
+    const lines: Array<[string, string, number]> = [
+      ['נְקֻדּוֹת', String(stats.score), COLORS.glow],
+      ['דִּיּוּק', `${Math.round(stats.accuracy * 100)}%`, COLORS.cream],
+      ['קוֹמְבּוֹ שִׁיא', `x${Math.max(1, Math.floor(stats.bestCombo / 3) + 1) || 1} · ${stats.bestCombo}`, COLORS.cream],
     ];
-    lines.forEach(([k, v], i) => {
+    const rowH = 48 * u;
+    const rowsY0 = -panelH / 2 + 224 * u;
+    lines.forEach(([k, v, tint], i) => {
+      const y = rowsY0 + i * rowH;
+      if (i > 0) {
+        const divider = new Graphics()
+          .moveTo(-panelW / 2 + 36 * u, y - rowH / 2)
+          .lineTo(panelW / 2 - 36 * u, y - rowH / 2)
+          .stroke({ width: 1, color: 0xffffff, alpha: 0.08 });
+        content.addChild(divider);
+      }
       const key = new Text({
         text: k,
-        style: { fontFamily: 'Heebo, sans-serif', fontSize: 20, fontWeight: '600', fill: 0x9aa3c7, align: 'right' },
+        style: { fontFamily: 'Heebo, sans-serif', fontSize: 19 * u, fontWeight: '600', fill: 0x9aa3c7, align: 'right' },
       });
-      key.x = panelW / 2 - 36;
-      key.y = -panelH / 2 + 172 + i * 40;
+      key.anchor.set(1, 0.5);
+      key.x = panelW / 2 - 38 * u;
+      key.y = y;
       key.resolution = 2;
       const val = new Text({
         text: v,
-        style: { fontFamily: 'Heebo, sans-serif', fontSize: 22, fontWeight: '800', fill: COLORS.cream, align: 'left' },
+        style: { fontFamily: 'Heebo, sans-serif', fontSize: 24 * u, fontWeight: '800', fill: tint, align: 'left' },
       });
-      val.x = -panelW / 2 + 36;
-      val.y = key.y - 2;
+      val.anchor.set(0, 0.5);
+      val.x = -panelW / 2 + 38 * u;
+      val.y = y;
       val.resolution = 2;
-      panel.addChild(key, val);
+      key.alpha = 0;
+      val.alpha = 0;
+      content.addChild(key, val);
+      this.anim.after(880 + i * 110, () => {
+        this.anim.to(key, { alpha: 1, x: panelW / 2 - 34 * u }, { durationMs: 260, ease: ease.outCubic });
+        this.anim.to(val, { alpha: 1, x: -panelW / 2 + 42 * u }, { durationMs: 260, ease: ease.outCubic });
+      });
     });
 
-    /* buttons */
-    const mkButton = (label: string, cy: number, primary: boolean): { box: Container; hit: CeremonyState['replayHit'] } => {
-      const bw = panelW - 90;
-      const bh = 56;
+    /* ---------- pill buttons with drawn icons ---------- */
+    const mkButton = (
+      label: string,
+      cy: number,
+      primary: boolean,
+      icon: 'replay' | 'home',
+    ): { box: Container; hit: CeremonyState['replayHit'] } => {
+      const bw = panelW - 64 * u;
+      const bh = 60 * u;
       const box = new Container();
+      if (primary) {
+        /* outer glow behind the gold pill */
+        const btnGlow = new Sprite(softGlowTexture());
+        btnGlow.anchor.set(0.5);
+        btnGlow.tint = COLORS.glow;
+        btnGlow.alpha = 0.4;
+        btnGlow.blendMode = 'add';
+        btnGlow.width = bw * 1.25;
+        btnGlow.height = bh * 2.4;
+        box.addChild(btnGlow);
+      }
       const g = new Graphics()
-        .roundRect(-bw / 2, -bh / 2, bw, bh, 18)
-        .fill({ color: primary ? COLORS.glow : 0x232a4d })
-        .stroke({ width: 1.5, color: primary ? COLORS.glow : 0x3c4577 });
+        .roundRect(-bw / 2, -bh / 2, bw, bh, bh / 2)
+        .fill({ color: primary ? COLORS.glow : 0x1c2450 })
+        .stroke({ width: primary ? 2 * u : 1.5, color: primary ? 0xffe9a6 : 0x46519a });
       const t = new Text({
         text: label,
         style: {
           fontFamily: 'Heebo, sans-serif',
-          fontSize: 22,
+          fontSize: 23 * u,
           fontWeight: '800',
           fill: primary ? 0x1a1030 : COLORS.cream,
           align: 'center',
@@ -208,14 +337,31 @@ export class ResultsCeremony {
       t.anchor.set(0.5);
       t.resolution = 2;
       box.addChild(g, t);
+
+      /* icon drawn at the inline-start edge (RTL → the right side) */
+      const ink = primary ? 0x1a1030 : COLORS.cream;
+      const iconG = new Graphics();
+      const ix = bw / 2 - 34 * u;
+      if (icon === 'replay') {
+        iconG.moveTo(ix - 7 * u, -9 * u).lineTo(ix + 9 * u, 0).lineTo(ix - 7 * u, 9 * u).closePath().fill({ color: ink });
+      } else {
+        iconG
+          .moveTo(ix - 10 * u, 0)
+          .lineTo(ix, -9 * u)
+          .lineTo(ix + 10 * u, 0)
+          .stroke({ width: 2 * u, color: ink, cap: 'round', join: 'round' });
+        iconG.roundRect(ix - 7 * u, 0, 14 * u, 9 * u, 2 * u).stroke({ width: 2 * u, color: ink });
+      }
+      box.addChild(iconG);
+
       box.x = 0;
       box.y = cy;
       panel.addChild(box);
       return { box, hit: { x: W / 2 - bw / 2, y: panel.y + cy - bh / 2, w: bw, h: bh } };
     };
 
-    const exitBtn = mkButton('חֲזָרָה לַגַּן', panelH / 2 - 96, false);
-    const replayBtn = mkButton('שִׁחֲקוּ שׁוּב', panelH / 2 - 34, true);
+    const exitBtn = mkButton('חֲזָרָה לַגַּן', panelH / 2 - 104 * u, false, 'home');
+    const replayBtn = mkButton('שִׁחֲקוּ שׁוּב', panelH / 2 - 36 * u, true, 'replay');
     this.state.exitHit = exitBtn.hit;
     this.state.replayHit = replayBtn.hit;
 
@@ -224,6 +370,38 @@ export class ResultsCeremony {
       this.anim.to(exitBtn.box, { alpha: 1 }, { durationMs: 240 });
       this.anim.to(replayBtn.box, { alpha: 1 }, { durationMs: 240 });
       audio.play('fanfare');
+    });
+
+    /* entrance: title drops in with the panel pop */
+    titleT.alpha = 0;
+    titleT.y -= 14 * u;
+    this.anim.after(200, () => {
+      this.anim.to(titleT, { alpha: 1, y: -panelH / 2 + 62 * u }, { durationMs: 320, ease: ease.outCubic });
+    });
+    zoneT.alpha = 0;
+    this.anim.after(320, () => {
+      this.anim.to(zoneT, { alpha: 1 }, { durationMs: 260 });
+    });
+
+    /* ---------- ambient twinkles — the card stays alive ---------- */
+    const twinkles: Sprite[] = [];
+    for (let i = 0; i < 6; i++) {
+      const s = new Sprite(sparkTexture());
+      s.anchor.set(0.5);
+      s.tint = i % 2 === 0 ? COLORS.glow : 0xbfd0ff;
+      s.alpha = 0.2;
+      s.scale.set((0.4 + ((i * 37) % 5) / 10) * u);
+      s.x = (i % 2 === 0 ? 1 : -1) * (panelW / 2 - 44 * u) * (0.3 + ((i * 53) % 7) / 10);
+      s.y = -panelH / 2 + 60 * u + ((i * 89) % Math.max(40, panelH - 120 * u));
+      content.addChild(s);
+      twinkles.push(s);
+    }
+    this.killAmbient = this.anim.loop((_, elapsed) => {
+      for (let i = 0; i < twinkles.length; i++) {
+        const s = twinkles[i];
+        s.alpha = 0.16 + 0.3 * (0.5 + 0.5 * Math.sin(elapsed / 480 + i * 1.7));
+      }
+      ray.rotation = elapsed / 9000;
     });
 
     this.root.addChild(panel);
@@ -239,6 +417,7 @@ export class ResultsCeremony {
       !!b && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h;
     if (inBox(this.state.replayHit)) {
       audio.play('pop', 2);
+      this.stopAmbient();
       this.state.visible = false;
       this.root.visible = false;
       this.actions.onReplay();
@@ -246,6 +425,7 @@ export class ResultsCeremony {
     }
     if (inBox(this.state.exitHit)) {
       audio.play('pop', 0);
+      this.stopAmbient();
       this.state.visible = false;
       this.root.visible = false;
       this.actions.onExit();
@@ -265,6 +445,7 @@ export class ResultsCeremony {
   }
 
   destroy(): void {
+    this.stopAmbient();
     this.root.destroy({ children: true });
   }
 }

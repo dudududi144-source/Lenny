@@ -255,7 +255,16 @@ export function buildFlora(scene: Scene): FloraHandle {
   grassMat.transparencyMode = StandardMaterial.MATERIAL_ALPHATEST;
   grassMat.alphaCutOff = 0.45;
 
-  const tufts = scatter(640, 0xf100d, 13, 296, 2.1, 9000);
+  /* stage 21 ("כל המרחב הגדול ריק מכלום"): the meadow no longer dies
+     at r≈300 — three depth bands of tufts now blanket the whole
+     continent (core 13–296, far meadow 280–900, frontier 850–1420),
+     same master, same thin-instance buffers, so the walk out to the
+     rim crosses living grass the entire way. */
+  const tufts = [
+    ...scatter(640, 0xf100d, 13, 296, 2.1, 9000),
+    ...scatter(700, 0xf100e, 280, 900, 2.4, 14000),
+    ...scatter(380, 0xf100f, 850, 1420, 2.4, 16000),
+  ];
   const grassMaster = MeshBuilder.CreatePlane('flora-grass-master', { width: 0.9, height: 0.62 }, scene);
   grassMaster.material = grassMat;
   grassMaster.parent = root;
@@ -292,7 +301,11 @@ export function buildFlora(scene: Scene): FloraHandle {
   flowerMat.transparencyMode = StandardMaterial.MATERIAL_ALPHATEST;
   flowerMat.alphaCutOff = 0.45;
 
-  const flowers = scatter(260, 0xf10b2, 15, 250, 2.4, 9000);
+  const flowers = [
+    ...scatter(260, 0xf10b2, 15, 250, 2.4, 9000),
+    ...scatter(340, 0xf10b3, 240, 850, 2.6, 14000),
+    ...scatter(170, 0xf10b4, 850, 1400, 2.6, 15000),
+  ];
   const flowerMaster = MeshBuilder.CreatePlane('flora-flower-master', { width: 0.42, height: 0.42 }, scene);
   flowerMaster.material = flowerMat;
   flowerMaster.parent = root;
@@ -346,7 +359,10 @@ export function buildFlora(scene: Scene): FloraHandle {
   stoneMat.diffuseColor = new Color3(0.62, 0.6, 0.56);
   stoneMat.specularColor = new Color3(0.05, 0.05, 0.05);
 
-  const stones = scatter(230, 0xf1077, 18, 640, 2.2, 12000);
+  const stones = [
+    ...scatter(230, 0xf1077, 18, 640, 2.2, 12000),
+    ...scatter(190, 0xf1079, 600, 1400, 2.4, 15000),
+  ];
   const stoneMaster = MeshBuilder.CreatePolyhedron('flora-stone-master', { type: 1, size: 0.32 }, scene);
   stoneMaster.material = stoneMat;
   stoneMaster.parent = root;
@@ -371,7 +387,10 @@ export function buildFlora(scene: Scene): FloraHandle {
   shrubMat.diffuseColor = new Color3(0.3, 0.52, 0.26);
   shrubMat.specularColor = new Color3(0.03, 0.05, 0.03);
 
-  const shrubs = scatter(170, 0xf1088, 20, 660, 2.4, 12000);
+  const shrubs = [
+    ...scatter(170, 0xf1088, 20, 660, 2.4, 12000),
+    ...scatter(160, 0xf1089, 620, 1400, 2.6, 15000),
+  ];
   const shrubMaster = MeshBuilder.CreateSphere('flora-shrub-master', { diameter: 0.78, segments: 4, slice: 0.72 }, scene);
   shrubMaster.material = shrubMat;
   shrubMaster.parent = root;
