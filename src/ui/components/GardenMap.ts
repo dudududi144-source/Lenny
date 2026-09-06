@@ -16,6 +16,7 @@ import { ZONE_ICONS } from './zoneIcons';
 import { bloomStageFor, buildLifeLayer, buildZoneGrowth, type BloomStage } from './gardenLife';
 import { zoneCatalog } from '../../content/catalog';
 import { phaseNow, type DayPhase } from '../../content/dayCycle';
+import { SEASON_GARDEN, seasonLine, seasonNow } from '../../content/seasons';
 import { uiButton } from './common/Button';
 import { ProgressRing } from './common/ProgressRing';
 import { h, svg } from './common/el';
@@ -323,6 +324,31 @@ export function createGardenMap(callbacks: GardenMapCallbacks): GardenMapHandle 
   const daylight = createDaylight(root);
   daylight.apply();
   window.setInterval(() => daylight.apply(), 30_000);
+
+  /* seasons (stage 2): the map wears the season — one soft veil behind
+     the cards, one small header line with the season's name (niqqud,
+     plural/neutral), and the season's CSS custom properties on the map
+     wrapper. Visual only, refreshed on the same slow half-minute
+     cadence as the daylight; the map stays fully readable (the veil is
+     a 0.10–0.12 alpha wash, the accent is light-on-dark). */
+  const seasonVeil = h('div', { class: 'season-veil', 'aria-hidden': 'true' });
+  root.prepend(seasonVeil);
+  const seasonName = h('p', { class: 'garden-season', id: 'garden-season' });
+  root.querySelector('.garden-head > div')?.append(seasonName);
+  let lastSeason: string | null = null;
+  const applySeason = (): void => {
+    const s = seasonNow();
+    if (s === lastSeason) return;
+    lastSeason = s;
+    root.setAttribute('data-season', s);
+    const g = SEASON_GARDEN[s];
+    root.style.setProperty('--season-veil', g.veil);
+    root.style.setProperty('--season-accent', g.accent);
+    root.style.setProperty('--season-soil', g.soil);
+    seasonName.textContent = seasonLine(s);
+  };
+  applySeason();
+  window.setInterval(applySeason, 30_000);
 
   let list: HTMLElement | null = null;
   /* round E a11y (WO-08): roving tabindex over the zone cards — one

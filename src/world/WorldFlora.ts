@@ -29,6 +29,7 @@ import { mulberry32 } from './worldAcorns';
 import { LANDMARKS, WORLD_ISLANDS } from './WorldLayout';
 import { ALL_STATIONS } from './WorldStations';
 import { nearestRegion, REGION_ROADS, terrainHeight } from './WorldRegions';
+import type { SeasonDressing } from '../content/seasons';
 
 /* ---------- painted textures ---------- */
 
@@ -174,6 +175,9 @@ export interface FloraHandle {
   /** standard+ decorations: the high parallax cloud layer. Weak = today's sky.
    *  (stage 16-c — instant off on a tier drop.) */
   setAtmosphere(on: boolean): void;
+  /** seasons (stage 2.2): apply one pre-lerped season dressing — WorldApp
+   *  eases it on the dayBlend's slow monotonic clock; this only applies. */
+  setSeasonTint(d: SeasonDressing): void;
   dispose(): void;
 }
 
@@ -417,6 +421,36 @@ export function buildFlora(scene: Scene): FloraHandle {
     },
     setAtmosphere(on: boolean): void {
       for (const c of highClouds) c.setEnabled(on);
+    },
+    setSeasonTint(d: SeasonDressing): void {
+      /* the tufts and shrubs take the season's greens/amber/frost */
+      grassMat.diffuseColor = Color3.FromHexString(d.tuft);
+      shrubMat.diffuseColor = Color3.FromHexString(d.shrub);
+      /* the wild flowers re-tint their instance colors — the SAME seed
+         and one draw per flower reproduce the build's slot picks, so
+         the per-flower variation stays deterministic (a place, not noise) */
+      const rng = mulberry32(0xf10b3);
+      const colors = new Float32Array(flowers.length * 4);
+      flowers.forEach((s, i) => {
+        const slot = Math.floor(rng() * 3); /* mirrors the build's tint pick */
+        const c = Color3.FromHexString(d.flower[slot]);
+        let r = c.r;
+        let g = c.g;
+        let b = c.b;
+        const near = nearestRegion(s.x, s.z, 340);
+        if (near) {
+          const rc = Color3.FromHexString(near.region.tint);
+          r = r + (rc.r - r) * 0.45;
+          g = g + (rc.g - g) * 0.45;
+          b = b + (rc.b - b) * 0.45;
+        }
+        colors[i * 4] = r;
+        colors[i * 4 + 1] = g;
+        colors[i * 4 + 2] = b;
+        colors[i * 4 + 3] = 1;
+      });
+      flowerMaster.thinInstanceSetBuffer('color', colors, 4, true);
+      flowerMaster.useVertexColors = true;
     },
     dispose(): void {
       root.dispose(false, true);

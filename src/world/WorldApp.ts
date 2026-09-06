@@ -38,9 +38,10 @@ import '@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent';
 import { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { music, mulberry32 } from '../audio/MusicEngine';
 import { phaseNow, type DayPhase } from '../content/dayCycle';
+import { lerpSeasonDressing, seasonNow, SEASON_DRESSINGS, type Season, type SeasonDressing } from '../content/seasons';
 import {
   lerpPalette,
-  paletteForPhase,
+  paletteForPhaseAndSeason,
   paintSkyCanvas,
   skyStarRng,
   warmLightFor,
@@ -104,6 +105,7 @@ import {
 import { buildRegions, regionAt, terrainHeight, type RegionDef, type RegionsHandle } from './WorldRegions';
 import { buildClearings, type ClearingsHandle } from './WorldClearings';
 import { buildFlora, type FloraHandle } from './WorldFlora';
+import { buildFestivalDressing, type FestivalDressingHandle } from './WorldFestivalDressing';
 import { ALL_STATIONS, nearestStation, STATION_NEAR_RADIUS, type StationBand } from './WorldStations';
 import { attachWorldInput } from './WorldInput';
 import { createWorldOnboard } from './WorldOnboard';
@@ -392,6 +394,10 @@ export interface WorldApp {
   zones(): Array<{ id: string; unlocked: boolean; bloom: number }>;
   /** The hour's phase the sky is painted with (visual only). */
   skyPhase(): DayPhase;
+  /** seasons (stage 2.2): the season the world is dressed in (visual only). */
+  season(): Season;
+  /** The sky's current top color — the blended palette's first stop (e2e). */
+  skyTint(): string;
   /** Ambient life report (bridge). */
   life(): CreatureCounts;
   /** How many path lanterns are currently lit (bridge). */
@@ -445,6 +451,10 @@ export interface WorldAppOptions {
   acorns?: ReadonlyArray<string>;
   /** The scarf the fox wears from the first frame (the well's memory). */
   scarf?: string | null;
+  /** seasons (stage 2.2): the festival-of-the-week place — the shell
+   *  derives it (seasonJourney + its local visit note); the world only
+   *  dresses the spot. */
+  festival?: { place: string } | null;
 }
 
 export async function createWorldApp(
@@ -486,9 +496,12 @@ export async function createWorldApp(
   scene.imageProcessingConfiguration.exposure = 1.06;
   scene.imageProcessingConfiguration.contrast = 1.16;
 
-  /* the day the child walks into (visual only — hour never touches play) */
+  /* the day the child walks into (visual only — hour never touches play).
+     seasons (stage 2.2): the season leans into the same palette —
+     the sky/ground start in this season's air, from the first frame. */
   let phase: DayPhase = phaseNow();
-  let palette: WorldPalette = paletteForPhase(phase);
+  let season: Season = seasonNow();
+  let palette: WorldPalette = paletteForPhaseAndSeason(phase, season);
   const sky = buildSky(scene, palette);
   const ground = buildGround(scene, palette);
 
@@ -604,6 +617,22 @@ export async function createWorldApp(
     baseFog.copyFrom(scene.fogColor);
   };
   applyPalette(palette);
+
+  /* ---------- seasons (stage 2.2) ----------
+     The living dressing (tufts, shrubs, wild flowers, meadow crowns,
+     creature accents) wears the season too. WorldApp owns the easing:
+     every value the handles receive is already lerped, on the SAME
+     slow monotonic 9-second clock the sky turns with — nothing in the
+     garden ever snaps. Boot applies the season instantly (before the
+     first frame); mid-session season turns ride the dayBlend. */
+  let dressingNow: SeasonDressing = SEASON_DRESSINGS[season];
+  let dressingFrom: SeasonDressing = dressingNow;
+  let dressingTo: SeasonDressing = dressingNow;
+  flora.setSeasonTint(dressingNow);
+  meadow.setSeasonTint(dressingNow);
+  creatures.setSeasonTint(dressingNow);
+  /* the festival of the week — one dressed place, built for this boot */
+  const festivalDressing: FestivalDressingHandle = buildFestivalDressing(scene, options.festival?.place ?? null);
 
   /* glow is DECORATION: created only when the device proves fast, disposed
      when it stops being true (the same stewardship as the shadows — a
@@ -1347,11 +1376,17 @@ export async function createWorldApp(
   const dayInterval = window.setInterval(() => {
     if (paused || disposed) return;
     const now = phaseNow();
-    if (now !== phase && blendFrom === null) {
+    const nowSeason = seasonNow();
+    /* seasons (stage 2.2): a season turn starts the same gentle blend
+       as a day turn — one mechanism, one slow monotonic clock */
+    if ((now !== phase || nowSeason !== season) && blendFrom === null) {
       blendFrom = palette;
-      blendTarget = paletteForPhase(now);
+      blendTarget = paletteForPhaseAndSeason(now, nowSeason);
       blendStart = performance.now();
+      dressingFrom = dressingNow;
+      dressingTo = SEASON_DRESSINGS[nowSeason];
       phase = now;
+      season = nowSeason;
       creatures.setPhase(phase); /* creature gates flip with the target */
     }
   }, 30_000);
@@ -1359,8 +1394,15 @@ export async function createWorldApp(
     if (paused || disposed || blendFrom === null || blendTarget === null) return;
     const k = Math.min(1, (performance.now() - blendStart) / DAY_BLEND_MS);
     applyPalette(lerpPalette(blendFrom, blendTarget, k));
+    /* seasons (stage 2.2): the dressing eases on the same clock —
+       k is monotonic 0→1, so no color ever flickers */
+    dressingNow = lerpSeasonDressing(dressingFrom, dressingTo, k);
+    flora.setSeasonTint(dressingNow);
+    meadow.setSeasonTint(dressingNow);
+    creatures.setSeasonTint(dressingNow);
     if (k >= 1) {
       applyPalette(blendTarget); /* land exactly on the phase palette */
+      dressingNow = dressingTo;
       blendFrom = null;
       blendTarget = null;
     }
@@ -1535,6 +1577,8 @@ export async function createWorldApp(
         return { ...z, x: p?.x ?? 0, z: p?.z ?? 0 };
       }),
     skyPhase: () => phase,
+    season: () => season,
+    skyTint: () => palette.skyTop,
     life: () => creatures.counts(),
     lanterns: () => lanterns.lit(),
     setFoundLandmarks: (ids) => landmarks.setFound(new Set(ids)),
@@ -1616,6 +1660,7 @@ export async function createWorldApp(
       window.clearInterval(dayInterval);
       window.clearInterval(dayBlend);
       window.clearInterval(shadowProbe);
+      festivalDressing.dispose();
       shadows?.dispose();
       glow?.dispose();
       fx.dispose();
