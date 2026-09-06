@@ -119,12 +119,12 @@ for (const season of SEASONS) {
 
 test('the festival place is deterministic for a fixed date', async ({ page }) => {
   test.setTimeout(120_000);
-  /* a fixed Wednesday in ISO week 2026-W32 — the pure pick names ONE
+  /* a fixed Wednesday in ISO week 2026-W05 — the pure pick names ONE
      landmark; the world must dress exactly that place */
   await page.clock.setFixedTime(new Date(2026, 7, 5, 10, 0, 0));
   const expected = festivalForDate(new Date(2026, 7, 5, 10, 0, 0));
-  expect(expected.week).toBe('2026-W32');
-  expect(expected.place).toBe(festivalPlaceForWeek('2026-W32'));
+  expect(expected.week).toBe('2026-W05');
+  expect(expected.place).toBe(festivalPlaceForWeek('2026-W05'));
 
   await openWorld(page, 'summer');
 
@@ -147,11 +147,12 @@ test('arriving at the festival greets the child and promises the return (no-FOMO
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(String(err)));
 
-  /* the same fixed week — its festival place is big-tree, near spawn */
-  await page.clock.setFixedTime(new Date(2026, 7, 5, 10, 0, 0));
+  /* the same fixed week — its festival place is big-tree, near spawn
+     (stage 2: the rotation shifted with the +7 sunrise places, W05) */
+  await page.clock.setFixedTime(new Date(2026, 0, 28, 10, 0, 0));
   await openWorld(page, 'summer');
   const festival = await page.evaluate(() => window.__lennyWorld?.festival() ?? null);
-  expect(festival).toEqual({ week: '2026-W32', place: 'big-tree', visited: false });
+  expect(festival).toEqual({ week: '2026-W05', place: 'big-tree', visited: false });
 
   /* walk to the festival's keep rim (the world-landmarks recipe) */
   const target = (await page.evaluate(() => window.__lennyWorld?.landmarks()))!.find(
@@ -220,9 +221,9 @@ test('arriving at the festival greets the child and promises the return (no-FOMO
      else (no count, no streak: the schema is the promise) */
   await expect
     .poll(() => page.evaluate(() => window.__lennyWorld?.festival() ?? null))
-    .toEqual({ week: '2026-W32', place: 'big-tree', visited: true });
+    .toEqual({ week: '2026-W05', place: 'big-tree', visited: true });
   const raw = await page.evaluate(() => localStorage.getItem('lenny-world-festival-v1'));
-  expect(JSON.parse(raw!)).toEqual({ week: '2026-W32', place: 'big-tree', visited: true });
+  expect(JSON.parse(raw!)).toEqual({ week: '2026-W05', place: 'big-tree', visited: true });
 
   /* one diary line, on the first visit only (the parent's lens sees
      the festival too) */

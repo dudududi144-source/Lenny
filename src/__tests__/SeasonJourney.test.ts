@@ -117,7 +117,7 @@ describe('seasonJourney — the week\'s festival place', () => {
   it('festivalForDate pairs the week with its own place', () => {
     const f = festivalForDate(new Date(2026, 1, 11)); /* a Wednesday in W07 */
     expect(f.week).toBe('2026-W07');
-    expect(f.place).toBe('heron-reed'); /* pinned: e2e asserts the same place */
+    expect(f.place).toBe('honey-tree'); /* pinned: stage 2's +7 places shifted the rotation */
   });
 });
 
