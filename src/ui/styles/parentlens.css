@@ -560,3 +560,40 @@
   font-size: 10.5px;
   color: rgba(255, 246, 236, 0.55);
 }
+
+/* ---------- stage 3.1: the research card — one quiet export behind consent ---------- */
+
+.research-consent-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block: var(--space-2);
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--color-cream);
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+}
+
+.research-consent-row input[type='checkbox'] {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  accent-color: var(--color-glow);
+  cursor: pointer;
+}
+
+.research-state {
+  opacity: 0.75;
+  font-size: 12px;
+}
+
+.research-export {
+  width: 100%;
+  min-height: 44px;
+}
+
+.research-export:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
