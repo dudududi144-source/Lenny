@@ -93,12 +93,15 @@ describe('Ledger — the docs numbers ARE the code numbers (WO-07)', () => {
     }
   });
 
-  it('README.md quotes the very same metric line (one source of truth)', () => {
+  it('README.md and docs/GARDEN.md quote the very same line (one source of truth)', () => {
     const gdd = readFileSync(join(ROOT, 'docs', 'GDD.md'), 'utf-8');
-    const readme = readFileSync(join(ROOT, 'README.md'), 'utf-8');
     const line = gdd.match(/<!--\s*metrics:[^>]*-->/)?.[0];
     expect(line, 'GDD metric line missing').toBeTruthy();
-    expect(readme).toContain(line);
+    for (const doc of ['README.md', join('docs', 'GARDEN.md')]) {
+      expect(readFileSync(join(ROOT, doc), 'utf-8'), `${doc} must quote the GDD metric line`).toContain(
+        line as string,
+      );
+    }
   });
 
   it('the kind list is exactly the kinds the live specs use', () => {
