@@ -93,9 +93,9 @@ test('dashboard renders real data: weekly bars, insights, blooming rings', async
   await page.locator('.parent-hold').dispatchEvent('pointerdown');
   await expect(page.locator('.parent-dashboard')).toBeVisible({ timeout: 5000 });
 
-  /* hero + zone rows (the garden path is always mapped) */
+  /* hero + zone rows (the garden path is always mapped — stage 2: 11 zones) */
   await expect(page.locator('.parent-title').last()).toContainText('מַה שֶּׁהַגַּן מְסַפֵּר');
-  await expect(page.locator('.parent-zone-row')).toHaveCount(10);
+  await expect(page.locator('.parent-zone-row')).toHaveCount(11);
 
   /* weekly chart draws real bars (yesterday + today) */
   await expect(page.locator('.parent-chart .pl-bar').first()).toBeVisible();
@@ -134,7 +134,7 @@ test('fresh child sees the gentle empty state, never broken empty charts', async
   expect(errors).toEqual([]);
 });
 
-test('round E (WO-10): the evidence card renders all 10 zones — behind the gate only', async ({ page }) => {
+test('round E (WO-10): the evidence card renders all 11 zones — behind the gate only', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(String(err)));
 
@@ -150,9 +150,10 @@ test('round E (WO-10): the evidence card renders all 10 zones — behind the gat
 
   const card = page.locator('#evidence-card');
   await expect(card).toBeVisible();
-  await expect(card.locator('.evidence-zone')).toHaveCount(10);
+  await expect(card.locator('.evidence-zone')).toHaveCount(11);
 
-  /* every zone row carries its zone id — stable, testable hooks */
+  /* every zone row carries its zone id — stable, testable hooks
+     (stage 2: the numbers square joins at the journey's tail) */
   const zoneIds = await card.locator('.evidence-zone').evaluateAll((rows) =>
     rows.map((r) => (r as HTMLElement).dataset.zone ?? ''),
   );
@@ -167,6 +168,7 @@ test('round E (WO-10): the evidence card renders all 10 zones — behind the gat
     'creativity-meadow',
     'rhythm-square',
     'breath-pool',
+    'numbers-square',
   ]);
 
   /* the sentence is the practice register, never a promise */
@@ -181,15 +183,22 @@ test('round E (WO-10): the evidence card renders all 10 zones — behind the gat
 
   /* a small sources line under every row */
   const sources = await card.locator('.evidence-sources').allTextContents();
-  expect(sources).toHaveLength(10);
+  expect(sources).toHaveLength(11);
   for (const line of sources) {
-    expect(line).toMatch(/Diamond|Denham|Zelazo|Flook|Tierney|Ehri|Runco|Newcombe|McClelland/);
+    expect(line).toMatch(/Diamond|Denham|Zelazo|Flook|Tierney|Ehri|Runco|Newcombe|McClelland|Ramani/);
   }
 
   /* skills join on the head line, straight from the shared module */
   await expect(card.locator('.evidence-zone[data-zone="breath-pool"] .evidence-skills')).toHaveText(
     'נְשִׁימָה מוּדְרֶכֶת · רְגִיעָה עֲצָמִית',
   );
+
+  /* stage 2: the numbers square's row is the practice register too —
+     and it carries NO EF badge (the research doesn't map one, honestly) */
+  await expect(card.locator('.evidence-zone[data-zone="numbers-square"] .evidence-sentence')).toContainText(
+    'מִתְאַמְּנִים לְמָצֹא מִסְפָּרִים',
+  );
+  await expect(card.locator('.evidence-zone[data-zone="numbers-square"] .evidence-ef')).toHaveCount(0);
 
   expect(errors).toEqual([]);
 });

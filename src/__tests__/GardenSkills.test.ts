@@ -16,6 +16,7 @@ import {
   type RecommendationOutcome,
 } from '../games/core/GardenSkills';
 import { SPEC_CATALOG } from '../content/SpecGenerator';
+import { GAME_REGISTRY } from '../games/builder/GameRegistry';
 import type { GameSpec } from '../games/builder/GameSpec';
 
 describe('GardenSkills — the ladders', () => {
@@ -47,6 +48,39 @@ describe('GardenSkills — the ladders', () => {
       for (const s of spec.skills) {
         expect(ids.has(s), `${spec.id} trains unknown skill ${s}`).toBe(true);
       }
+    }
+  });
+
+  /* ---------- stage 2 — the numbers square's ladder ---------- */
+
+  it('the numbers ladder grows counting -> sequence -> neighbors -> composition', () => {
+    const byId = new Map(LADDERS.map((n) => [n.id, n]));
+    const seq = byId.get('numbers.sequence');
+    const nb = byId.get('numbers.neighbors');
+    const comp = byId.get('numbers.composition');
+    expect(seq, 'numbers.sequence joins the ladder').toBeDefined();
+    expect(nb, 'numbers.neighbors joins the ladder').toBeDefined();
+    expect(comp, 'numbers.composition joins the ladder').toBeDefined();
+    expect(seq!.prereqs).toContain('logic.counting'); /* counting comes first */
+    expect(nb!.prereqs).toContain('numbers.sequence');
+    expect(comp!.prereqs).toContain('numbers.neighbors');
+    for (const node of [seq, nb, comp]) {
+      expect(node!.label).toMatch(/\p{Script=Hebrew}/u); /* parent-facing labels */
+    }
+  });
+
+  it('the numbers seeds carry the ladder rungs (the rungs have content)', () => {
+    const ids = new Set(LADDERS.map((n) => n.id));
+    const numbers = GAME_REGISTRY.filter((s) => s.category === 'numbers');
+    expect(numbers.length).toBeGreaterThan(0);
+    for (const spec of numbers) {
+      for (const s of spec.skills) {
+        expect(ids.has(s), `${spec.id} trains unknown skill ${s}`).toBe(true);
+      }
+    }
+    /* each rung is really trained by at least one hand-written seed */
+    for (const rung of ['numbers.sequence', 'numbers.neighbors', 'numbers.composition']) {
+      expect(numbers.some((s) => s.skills.includes(rung)), rung).toBe(true);
     }
   });
 });

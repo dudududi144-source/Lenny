@@ -58,6 +58,7 @@ describe('SpecGenerator — the 144 catalog', () => {
       expect(count).toBeGreaterThanOrEqual(4);
     }
     for (const cat of Object.keys(KINDS_FOR_CATEGORY) as Array<keyof typeof KINDS_FOR_CATEGORY>) {
+      if (cat === 'numbers') continue; /* registry-only — the seeds carry its tiers */
       const tiers = new Set(SPEC_CATALOG.filter((s) => s.category === cat).map((s) => s.baseTier));
       expect([...tiers].sort(), cat).toEqual([0, 1, 2, 3]);
     }
@@ -89,7 +90,12 @@ describe('SpecGenerator — the 144 catalog', () => {
     }
     /* all 9 category zones host exactly 16; light-path hosts none of the 144 */
     expect(catalogForZone('light-path')).toHaveLength(0);
+    /* stage 2: 'numbers' is a registry-ONLY category — its zone hosts
+       hand-written seeds, never derived specs (the derivation matrix
+       stays 9×16 because CATEGORY_ORDER excludes 'numbers') */
+    expect(catalogForZone('numbers-square')).toHaveLength(0);
     for (const zone of Object.values(ZONE_FOR_CATEGORY)) {
+      if (zone === 'numbers-square') continue; /* the registry-only category */
       expect(catalogForZone(zone), zone).toHaveLength(16);
     }
   });

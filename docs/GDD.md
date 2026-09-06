@@ -14,7 +14,7 @@ A calm, beautiful play-space for children aged 4-7. It invites a gentle, focused
 
 ## Metrics (CI-verified)
 
-<!-- metrics: specs=213 registry=68 derived=144 legacy=1 kinds=16 scenes=22 variants=97 -->
+<!-- metrics: specs=229 registry=84 derived=144 legacy=1 kinds=17 scenes=23 variants=103 -->
 
 
 ## Stage 2 — העונות חיות (2026-09)
@@ -65,16 +65,16 @@ SpecValidator.KIND_LIST, SCENE_REGISTRY, and the specs carrying a
 mechanic variant) and compared to this line. A drift fails CI.
 
 - `specs` — every live spec a child can play today:
-  registry + derived + legacy (68 + 144 + 1).
+  registry + derived + legacy (84 + 144 + 1).
 - `kinds` — the hand-built GameKind union (11 catalog templates +
   5 registry-only kinds from the stage-16 games flood and round E's
-  literacy ladder).
+  literacy ladder + stage 2's number-line).
 - `scenes` — real scene modules in the scene registry, minus the
   coming-soon guard.
 - `variants` — specs whose `params.extra.variant` is set: 92 of the
-  144 derived + 5 hand-written syllable-build specs. Tier-0 never
-  carries one (the e2e ground stays byte-still; pinned in the
-  Ledger test).
+  144 derived + 11 hand-written (5 syllable-build + 6 number-line).
+  Tier-0 never carries one (the e2e ground stays byte-still; pinned
+  in the Ledger test).
 
 README.md and docs/GARDEN.md quote these numbers; this line is the
 source.
@@ -97,9 +97,9 @@ source.
 
 The honest count (claims-vs-reality; the CI-verified metrics block
 above is the ledger now): the 144 names derive into 144 specs that
-ride the hand-built game kinds — 16 of them today (the 11 catalog
+ride the hand-built game kinds — 17 of them today (the 11 catalog
 templates + 5 that arrived with the stage-16 games flood and round
-E's literacy ladder). Within a kind, a spec differs by difficulty
+E's literacy ladder + stage 2's number-line). Within a kind, a spec differs by difficulty
 knobs (counts, paces, rounds), narrative and skill tags — and, since
 round C, the MECHANIC itself changes at higher tiers (five engines
 joined in round C):
@@ -117,8 +117,8 @@ joined in round C):
 
 Round D completed the ledger — the remaining six engines joined, so
 EVERY catalog kind changes the mechanic at higher tiers (92 of the
-144 derived specs carry a variant; round E's hand-written syllable
-specs add five more — 97 of the 213 live specs in all):
+144 derived specs carry a variant; the hand-written specs add eleven
+more — 5 syllable + 6 numbers — 103 of the 229 live specs in all):
 
 - attention, tier 2+: `dives` — targets lose their glow crown and
   every fish dives on its own rhythm; the child tracks objects
@@ -178,7 +178,6 @@ identifiers, a 30-day rolling window, and it never leaves the device.
   eased, in every template that can miss.
 
 ## The literacy ladder (round E)
-
 The language chain — letter -> sound -> syllable -> word — now has
 two playable rungs. `letter-find`'s first-sound variant (round C)
 heard a word and picked its initial letter. Round E added the

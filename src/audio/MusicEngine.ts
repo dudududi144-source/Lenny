@@ -572,4 +572,7 @@ export const MOOD_FOR_ZONE: Record<string, Mood> = {
   'creativity-meadow': 'happy',
   'rhythm-square': 'focus', /* percussion-forward (DrumBeat) */
   'breath-pool': 'night', /* pad-only, melody on peaks (BreathPool) */
+  /* stage 2 — the numbers square: the same focused, unhurried thinking
+     mood the forest and the drum square use (no tempo pressure) */
+  'numbers-square': 'focus',
 };

@@ -40,7 +40,7 @@ the whole garden is keyboard-walkable. A mechanical ethics gate
 (`gate:ethics`) and a CI-verified metrics line now guard the charter
 and the truth in every commit.
 
-<!-- metrics: specs=213 registry=68 derived=144 legacy=1 kinds=16 scenes=22 variants=97 -->
+<!-- metrics: specs=229 registry=84 derived=144 legacy=1 kinds=17 scenes=23 variants=103 -->
 
 **What the numbers honestly are** (claims-vs-reality, CI-verified —
 the metric line above is quoted from docs/GDD.md, where the Ledger

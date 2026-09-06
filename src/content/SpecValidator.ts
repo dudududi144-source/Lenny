@@ -38,6 +38,8 @@ export const KIND_LIST: readonly GameKind[] = [
   'rhyme-pick',
   /* round E (WO-05) — the literacy ladder's second rung */
   'syllable-build',
+  /* stage 2 — the numbers wave: the lantern number line */
+  'number-line',
 ];
 
 const KINDS: ReadonlySet<GameKind> = new Set(KIND_LIST);
@@ -62,6 +64,10 @@ const VARIANTS_BY_KIND: Partial<Record<string, ReadonlySet<string>>> = {
   'open-create': new Set(['mirror']),
   'sequence-echo': new Set(['backward']),
   'syllable-build': new Set(['sound-swap', 'word-merge']),
+  /* stage 2 — the numbers wave: the number-line engine unlocks its
+     mechanics stepwise (compositions at 2, neighbors at 3) — the
+     syllable-build per-variant-floor pattern. Tier 0 stays variant-free. */
+  'number-line': new Set(['compositions', 'neighbors']),
 };
 
 /* the tier a variant may first appear at (mirrors SpecGenerator) */
@@ -79,6 +85,9 @@ const VARIANT_TIER_FLOOR: Partial<Record<string, number>> = {
 const VARIANT_FLOOR_BY_VARIANT: Partial<Record<string, number>> = {
   'sound-swap': 1,
   'word-merge': 3,
+  /* stage 2 — the numbers wave (the kind unlocks its mechanics stepwise) */
+  compositions: 2,
+  neighbors: 3,
 };
 
 /**

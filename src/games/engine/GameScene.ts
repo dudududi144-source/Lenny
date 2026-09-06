@@ -47,6 +47,8 @@ export function themeForZone(zone: string): ParticleTheme {
     case 'creativity-meadow': return 'garden';
     case 'rhythm-square': return 'music';
     case 'breath-pool': return 'water';
+    /* stage 2 — the numbers square shares the light theme (warm sparkles) */
+    case 'numbers-square': return 'light';
     case 'light-path':
     default: return 'light';
   }

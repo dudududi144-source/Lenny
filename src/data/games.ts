@@ -22,7 +22,18 @@ export type GameCategory =
   | 'emotion'
   | 'creativity'
   | 'rhythm'
-  | 'breath';
+  | 'breath'
+  /* stage 2 (master plan §12.5 item 4) — the numbers wave: the TENTH
+     category joins as a REGISTRY-ONLY category (the stage-16-b /
+     round-E pattern, at category level): its specs are hand-written
+     in GameRegistry and live in the numbers-square zone. The 144-name
+     derivation matrix stays 9×16 — CATEGORY_ORDER (which drives the
+     derivation) deliberately excludes 'numbers', so the e2e ground
+     never moves. */
+  | 'numbers';
+
+/** The nine categories the 144-name derivation matrix covers. */
+export type DerivationCategory = Exclude<GameCategory, 'numbers'>;
 
 export interface CategoryMeta {
   label: string;      /* Hebrew label with niqqud */
@@ -40,9 +51,14 @@ export const CATEGORIES: Record<GameCategory, CategoryMeta> = {
   creativity: { label: 'יְצִירָה',   color: 0xffa552, icon: '✷' },
   rhythm:     { label: 'קֶצֶב',     color: 0x52e0c4, icon: '♪' },
   breath:     { label: 'נְשִׁימָה',  color: 0xb39ddb, icon: '≈' },
+  /* warm amber — NEVER indigo/blue (the numbers square is a warm,
+     lantern-lit place, consistent with its zone in data/garden.ts) */
+  numbers:    { label: 'מִסְפָּרִים', color: 0xff9e2c, icon: '#' },
 };
 
-export const CATEGORY_ORDER: GameCategory[] = [
+/* The derivation order — 'numbers' is registry-only and deliberately
+   stays out (see the GameCategory note above): the matrix stays 9×16. */
+export const CATEGORY_ORDER: DerivationCategory[] = [
   'memory', 'attention', 'logic', 'spatial', 'language',
   'emotion', 'creativity', 'rhythm', 'breath',
 ];
@@ -60,8 +76,11 @@ export interface GameDef {
   scene?: string;             /* Phaser scene key when implemented */
 }
 
-/* ---- Names per category: 4 levels x 4 games = 16 ---- */
-const NAMES: Record<GameCategory, string[]> = {
+/* ---- Names per category: 4 levels x 4 games = 16 ----
+   The matrix covers the nine derivation categories only — the numbers
+   category's child-facing names live on its hand-written seed specs
+   (GameRegistry + catalog.ts SEED_DISPLAY). */
+const NAMES: Record<DerivationCategory, string[]> = {
   memory: ['זוּגוֹת','מַה חָסֵר?','הַתְּמוּנָה הַנֶּחְבֵּאת','סֵדֶר שֶׁל שְׁלוֹשָׁה','הַקּוֹל הַחוֹזֵר','כַּרְטִיסֵי הַזִּכָּרוֹן','מַה נִּשְׁתַּנָּה?','הַבּוּבָּה נֶחְבְּאָה','זִכְרִי אֶת הַדֶּרֶךְ','תֵּיבַת הַפְתָּעָה','הַצֵּל וְהַתְּמוּנָה','סִפּוּר חוֹזֵר','אֹסֶף הַמַּטְבְּעוֹת','הַחֶדֶר הַסּוֹדִי','מַפַּת הַכּוֹכָבִים','אֹצַר הַזִּכְרוֹנוֹת'],
   attention: ['נְקֻדַּת הָאוֹר','הָעַיִן הַשְּׁקֵטָה','צַיָּד הַכּוֹכָבִים','הַבַּלָּשׁ הַקָּטָן','מְצָא אֶת הַהֶבְדֵּל','הַשּׁוֹמֵר הַצָּעִיר','עֲקֹב אַחֲרַי','הַמַּקְשִׁיב','לַפִּיד הַקֶּשֶׁב','שְׁבִיל הַזָּהָב','הָאוֹר הַנָּכוֹן','מִקּוּד הַכּוֹכָב','הַצִּפּוֹר הַנְּדִירָה','הַשֶּׁקֶט שֶׁבִּפְנִים','עֵין הַנֶּשֶׁר','הַקֶּשֶׁב הֶעָמֹק'],
   logic: ['הַמָּבוֹךְ הַקָּסוּם','גֶּשֶׁר הַתְּבוּנוֹת','סוֹד הַמִּסְפָּרִים','חִידַּת הַכּוֹכָבִים','הַמַּדְרֵגוֹת','הַתַּבְנִית הַנִּסְתֶּרֶת','שַׁרְשֶׁרֶת הַקֶּסֶם','הַחִידוֹן הַקָּסוּם','מִגְדַּל הַקֻּבִּיּוֹת','הַדֶּרֶךְ הַבַּיְתָה','סֵדֶר הַדְּבָרִים','הַתַּעֲלוּמָה','הַמְּכוֹנָה הַקְּסוּמָה','אִם וְאָז','חֲשִׁיבָה קָדִימָה','אַדְרִיכַל הַחֲלוֹם'],

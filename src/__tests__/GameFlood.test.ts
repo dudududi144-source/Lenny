@@ -17,7 +17,7 @@
 
 import { beforeEach, describe, expect, it } from 'vitest';
 import { GAME_REGISTRY, gamesInZone } from '../games/builder/GameRegistry';
-import { validateCatalog } from '../content/SpecValidator';
+import { validateCatalog, validateSpec } from '../content/SpecValidator';
 import { SPEC_CATALOG, catalogForZone } from '../content/SpecGenerator';
 import { displayNameFor, installCatalog, zoneCatalog } from '../content/catalog';
 import { SCENE_REGISTRY, sceneKeyForSpec } from '../games/scenes/registry';
@@ -45,8 +45,8 @@ describe('game flood — the registry grew the honest way', () => {
     localStorage.clear();
   });
 
-  it('68 hand-written instances (43 + 15 + 10 round-E syllables), 144 derived, all valid at boot', () => {
-    expect(GAME_REGISTRY).toHaveLength(68);
+  it('84 hand-written instances (43 + 15 + 10 round-E syllables + 16 stage-2 numbers), 144 derived, all valid at boot', () => {
+    expect(GAME_REGISTRY).toHaveLength(84);
     expect(SPEC_CATALOG).toHaveLength(144);
     expect(() => installCatalog()).not.toThrow();
     expect(validateCatalog([...GAME_REGISTRY, ...SPEC_CATALOG])).toEqual({});
@@ -75,7 +75,9 @@ describe('game flood — the registry grew the honest way', () => {
 
   it('every one of the 4 new kinds owns 3 instances, one per StationBand', () => {
     for (const kind of NEW_KINDS) {
-      const specs = GAME_REGISTRY.filter((s) => s.kind === kind);
+      /* stage 2 re-rides count-tap in the numbers square (6 more) —
+         this pin is about the stage-16-b instances, so it reads ids */
+      const specs = GAME_REGISTRY.filter((s) => NEW_KIND_IDS[kind].includes(s.id));
       expect(specs.map((s) => s.id), kind).toEqual(NEW_KIND_IDS[kind]);
       expect(specs.map((s) => tierBandOf(s.baseTier)), kind).toEqual([0, 1, 2]);
       /* exactly one instance per band — the stations always meet the kind */
@@ -136,5 +138,46 @@ describe('game flood — the registry grew the honest way', () => {
     /* the 8+8 two-kind split for logic/creativity survives untouched */
     expect(SPEC_CATALOG.filter((s) => s.category === 'logic' && s.kind === 'sort-order')).toHaveLength(8);
     expect(SPEC_CATALOG.filter((s) => s.category === 'logic' && s.kind === 'sequence-echo')).toHaveLength(8);
+  });
+
+  /* ---------- stage 2 — the numbers wave (§12.5 2.4) ---------- */
+
+  it('the numbers square hosts EXACTLY 16 hand-written seeds (10 number-line + 6 count-tap), all appended', () => {
+    const numbers = GAME_REGISTRY.filter((s) => s.zone === 'numbers-square');
+    expect(numbers).toHaveLength(16);
+    const line = numbers.filter((s) => s.kind === 'number-line');
+    const tap = numbers.filter((s) => s.kind === 'count-tap');
+    expect(line.map((s) => s.id)).toEqual([
+      'number-line-1', 'number-line-2', 'number-line-3', 'number-line-4', 'number-line-5',
+      'number-line-6', 'number-line-7', 'number-line-8', 'number-line-9', 'number-line-10',
+    ]);
+    expect(tap.map((s) => s.id)).toEqual([
+      'count-lanterns-1', 'count-lanterns-2', 'count-lanterns-3',
+      'count-lanterns-4', 'count-lanterns-5', 'count-lanterns-6',
+    ]);
+    /* every one of them rides the numbers category, and the appended
+       tail is the ONLY thing that moved (the first 68 ids stay put) */
+    expect(numbers.every((s) => s.category === 'numbers')).toBe(true);
+    expect(GAME_REGISTRY.slice(0, 68).every((s) => s.zone !== 'numbers-square')).toBe(true);
+    /* every tier band has content — the three clearings are never empty */
+    for (const band of [0, 1, 2]) {
+      expect(numbers.filter((s) => tierBandOf(s.baseTier) === band).length, `band ${band}`).toBeGreaterThan(0);
+    }
+  });
+
+  it('number-line variant floors: tier 0 variant-free, compositions from 2, neighbors from 3', () => {
+    const line = GAME_REGISTRY.filter((s) => s.kind === 'number-line');
+    for (const spec of line) {
+      const v = spec.params.extra?.variant as string | undefined;
+      if (spec.baseTier === 0) expect(v, spec.id).toBeUndefined();
+      if (spec.baseTier === 2) expect(v, spec.id).toBe('compositions');
+      if (spec.baseTier === 3) expect(v, spec.id).toBe('neighbors');
+    }
+    expect(validateCatalog(line)).toEqual({});
+    /* the validator really rejects a too-early variant (the floors bite) */
+    const early = { ...line[5], id: 'floor-probe', baseTier: 1 };
+    expect(validateSpec(early)).toContain('waits for tier');
+    const tier0 = { ...line[5], id: 'floor-probe-0', baseTier: 0 };
+    expect(validateSpec(tier0)).toContain('variant-free');
   });
 });

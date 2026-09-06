@@ -57,10 +57,13 @@ test('the whole journey without a single mouse or touch event', async ({ page })
   await expect(page.locator('.zone-card[data-zone="light-path"]')).toHaveAttribute('tabindex', '0');
   await expect(page.locator('.zone-card[data-zone="memory-hill"]')).toHaveAttribute('tabindex', '-1');
 
-  /* Home/End jump honestly */
+  /* Home/End jump honestly (stage 2: End reaches the NEW tail —
+     the locked numbers square stays focusable with its honest
+     נָעוּל label; the zero-mouse property survives the growth) */
   await page.keyboard.press('End');
-  expect(await focusedZone(page)).toBe('breath-pool');
-  await expect(page.locator('.zone-card[data-zone="breath-pool"]')).toHaveAttribute('tabindex', '0');
+  expect(await focusedZone(page)).toBe('numbers-square');
+  await expect(page.locator('.zone-card[data-zone="numbers-square"]')).toHaveAttribute('tabindex', '0');
+  await expect(page.locator('.zone-card[data-zone="numbers-square"]')).toHaveAttribute('aria-label', /נָעוּל/);
   await page.keyboard.press('Home');
   expect(await focusedZone(page)).toBe('light-path');
 

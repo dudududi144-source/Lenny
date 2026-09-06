@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-/* Stage 7, commit 2 — the ten zone islands, verified through the
+/* Stage 7, commit 2 — the zone islands (eleven since stage 2), verified through the
    read-only bridge (never pixels):
      - ids and order come straight from data/garden.ts
      - unlock flags come straight from the untouched ProgressStore
@@ -18,7 +18,7 @@ async function openWorld(page: import('@playwright/test').Page): Promise<void> {
   await expect(page.locator('.world-canvas')).toBeVisible({ timeout: 20000 });
 }
 
-test('the world reports all 10 zones in path order with honest unlock flags', async ({ page }) => {
+test('the world reports all 11 zones in path order with honest unlock flags', async ({ page }) => {
   await openWorld(page);
 
   const zones = await page.evaluate(() => window.__lennyWorld?.zones() ?? []);
@@ -33,6 +33,7 @@ test('the world reports all 10 zones in path order with honest unlock flags', as
     'creativity-meadow',
     'rhythm-square',
     'breath-pool',
+    'numbers-square',
   ]);
 
   /* fresh garden: the two always-open gates are open, the rest is fog */
