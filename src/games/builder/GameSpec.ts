@@ -36,7 +36,10 @@ export type GameKind =
   | 'count-tap'         /* tap each item once to count a set (cardinality) */
   | 'trace-path'        /* drag along a dotted path (pre-writing tracing) */
   | 'sound-hunt'        /* watch + listen: which pad hid the critter? */
-  | 'rhyme-pick';       /* hear a word, pick the one that rhymes */
+  | 'rhyme-pick'        /* hear a word, pick the one that rhymes */
+  /* round E (WO-05) — the literacy ladder's second rung: registry-only
+     (the stage-16-b pattern — the derivation matrix stays frozen) */
+  | 'syllable-build';   /* hear a syllable, build it from letter-stones in order */
 
 export interface GameNarrative {
   /* Lenny's intro line(s) */

@@ -62,7 +62,12 @@ export const LADDERS: readonly SkillNode[] = [
   { id: 'language.scanning', label: 'לְסָרֹק עֵינַיִם', prereqs: ['language.letter-recognition'] },
   { id: 'language.rhyme', label: 'לְהִתְחָרֵז', prereqs: ['language.letter-recognition'] },
   { id: 'language.phonemes', label: 'לְחַדֵּד צְלִילִים', prereqs: ['language.rhyme'] },
-  { id: 'language.fluency', label: 'קְרִיאָה שֹׁטֶפֶת', prereqs: ['language.scanning', 'language.phonemes'] },
+  /* round E (WO-05): the ladder's second rung finally has content —
+     syllable-build builds a syllable from stones; tier 3 builds TWO
+     and merges them into the first read word (word-aba) */
+  { id: 'language.syllables', label: 'לְחַבֵּר הֲבָרוֹת', prereqs: ['language.letter-recognition'] },
+  { id: 'language.words', label: 'לִקְרֹא מִלָּה רִאשׁוֹנָה', prereqs: ['language.syllables', 'language.phonemes'] },
+  { id: 'language.fluency', label: 'קְרִיאָה שׁוֹטֶפֶת', prereqs: ['language.scanning', 'language.words'] },
   /* emotion: recognize -> vocabulary -> empathy */
   { id: 'emotion.recognition', label: 'לְזַהוֹת רְגָשׁוֹת', prereqs: [] },
   { id: 'emotion.vocabulary', label: 'לְנַסֵּחֵב רְגָשׁוֹת', prereqs: ['emotion.recognition'] },

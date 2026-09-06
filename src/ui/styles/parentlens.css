@@ -483,3 +483,80 @@
 .parent-intro .parent-line {
   line-height: 1.75;
 }
+
+/* ---------- evidence card (round E, WO-10) ---------- */
+
+.parent-evidence {
+  border-color: rgba(125, 255, 184, 0.3);
+}
+
+.parent-evidence-note {
+  font-size: var(--font-size-xs);
+  color: rgba(255, 246, 236, 0.66);
+  margin-block-end: var(--space-3);
+  line-height: 1.6;
+}
+
+.evidence-zones {
+  display: flex;
+  flex-direction: column;
+}
+
+.evidence-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-block: var(--space-3);
+  border-block-end: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.evidence-zone:last-child {
+  border-block-end: 0;
+  padding-block-end: 0;
+}
+
+.evidence-zone-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.evidence-zone-name {
+  font-weight: 800;
+  font-size: var(--font-size-sm);
+  color: var(--color-glow);
+}
+
+.evidence-skills {
+  font-size: var(--font-size-xs);
+  color: rgba(255, 246, 236, 0.85);
+}
+
+.evidence-ef {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.evidence-ef-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: var(--color-mint);
+  border: 1px solid rgba(125, 255, 184, 0.4);
+  background: rgba(125, 255, 184, 0.08);
+  white-space: nowrap;
+}
+
+.evidence-sentence {
+  font-size: var(--font-size-sm);
+  line-height: 1.65;
+  color: var(--color-cream);
+}
+
+.evidence-sources {
+  font-size: 10.5px;
+  color: rgba(255, 246, 236, 0.55);
+}

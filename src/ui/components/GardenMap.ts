@@ -19,6 +19,7 @@ import { phaseNow, type DayPhase } from '../../content/dayCycle';
 import { uiButton } from './common/Button';
 import { ProgressRing } from './common/ProgressRing';
 import { h, svg } from './common/el';
+import { applyRovingTabindex, columnsOf, rovingMove, rovingTarget } from './rovingFocus';
 
 export interface GardenMapCallbacks {
   onBack(): void;
@@ -324,11 +325,36 @@ export function createGardenMap(callbacks: GardenMapCallbacks): GardenMapHandle 
   window.setInterval(() => daylight.apply(), 30_000);
 
   let list: HTMLElement | null = null;
+  /* round E a11y (WO-08): roving tabindex over the zone cards — one
+     card is tabbable, the arrows walk the garden (RTL-aware), so a
+     keyboard-only child crosses the map without Tab-ing through
+     every locked gate. The index survives refresh() rebuilds. */
+  let rovingIndex = 0;
   let lastLights = -1;
   /* Stage 6: bloom-ladder + per-zone payoff bookkeeping */
   let prevCounts: Record<string, number> | null = null;
   let lifeLayer: HTMLElement | null = null;
   let lastStage: BloomStage | null = null;
+
+  /* round E a11y (WO-08): the arrows move focus between the zone
+     cards (roving tabindex). Enter/Space stay native — the cards are
+     real buttons. Locked cards stay in the walk: their aria-label
+     already says נָעוּל, and screen readers must find the gates. */
+  path.addEventListener('keydown', (ev: KeyboardEvent) => {
+    if (!(ev.target instanceof HTMLElement)) return;
+    const card = ev.target.closest<HTMLButtonElement>('.zone-card');
+    if (!card || !list || !list.contains(card)) return;
+    const move = rovingMove(ev.key);
+    if (!move) return;
+    const cards = list.querySelectorAll<HTMLElement>('.zone-card');
+    const index = Array.prototype.indexOf.call(cards, card);
+    const next = rovingTarget(move, index, cards.length, columnsOf(list));
+    if (next < 0 || next === index) return;
+    ev.preventDefault();
+    rovingIndex = next;
+    applyRovingTabindex(cards, next);
+    cards[next].focus({ preventScroll: true });
+  });
 
   function refresh(): void {
     const data = loadGarden();
@@ -374,6 +400,11 @@ export function createGardenMap(callbacks: GardenMapCallbacks): GardenMapHandle 
       list!.append(card);
     });
     path.append(list);
+    /* WO-08: exactly one card tabbable after every rebuild (the roving
+       index is clamped inside), the arrows do the walking */
+    const cards = list.querySelectorAll<HTMLElement>('.zone-card');
+    if (rovingIndex >= cards.length) rovingIndex = 0;
+    applyRovingTabindex(cards, rovingIndex);
   }
 
   return {

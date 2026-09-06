@@ -25,6 +25,10 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run lint -- --max-warnings 0
       - run: npm run typecheck
+      # the charter as a threshold condition (docs/ETHICS.md §10):
+      # network / storage / dark-patterns / flicker / banned claims —
+      # a violation never reaches the build
+      - run: npm run gate:ethics
       - run: npm run build
       # three fresh processes: the world suite first (its minutes-long
       # walks deserve the freshest runner), then core, then games —

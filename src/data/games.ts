@@ -27,20 +27,19 @@ export type GameCategory =
 export interface CategoryMeta {
   label: string;      /* Hebrew label with niqqud */
   color: number;      /* semantic color */
-  freq: number;       /* target brainwave frequency (Hz) */
   icon: string;       /* placeholder glyph */
 }
 
 export const CATEGORIES: Record<GameCategory, CategoryMeta> = {
-  memory:     { label: 'זִכָּרוֹן',   color: 0x7c4dff, freq: 4.0, icon: '◆' },
-  attention:  { label: 'קֶשֶׁב',     color: 0x4dc9ff, freq: 6.0, icon: '●' },
-  logic:      { label: 'חֲשִׁיבָה',   color: 0xffd76a, freq: 8.0, icon: '▲' },
-  spatial:    { label: 'מֶרְחָב',    color: 0x7dffb8, freq: 5.0, icon: '■' },
-  language:   { label: 'שָׂפָה',     color: 0xf2549a, freq: 7.0, icon: '✶' },
-  emotion:    { label: 'רֶגֶשׁ',     color: 0xff8bd4, freq: 4.5, icon: '♥' },
-  creativity: { label: 'יְצִירָה',   color: 0xffa552, freq: 6.5, icon: '✷' },
-  rhythm:     { label: 'קֶצֶב',     color: 0x52e0c4, freq: 8.0, icon: '♪' },
-  breath:     { label: 'נְשִׁימָה',  color: 0xb39ddb, freq: 4.0, icon: '≈' },
+  memory:     { label: 'זִכָּרוֹן',   color: 0x7c4dff, icon: '◆' },
+  attention:  { label: 'קֶשֶׁב',     color: 0x4dc9ff, icon: '●' },
+  logic:      { label: 'חֲשִׁיבָה',   color: 0xffd76a, icon: '▲' },
+  spatial:    { label: 'מֶרְחָב',    color: 0x7dffb8, icon: '■' },
+  language:   { label: 'שָׂפָה',     color: 0xf2549a, icon: '✶' },
+  emotion:    { label: 'רֶגֶשׁ',     color: 0xff8bd4, icon: '♥' },
+  creativity: { label: 'יְצִירָה',   color: 0xffa552, icon: '✷' },
+  rhythm:     { label: 'קֶצֶב',     color: 0x52e0c4, icon: '♪' },
+  breath:     { label: 'נְשִׁימָה',  color: 0xb39ddb, icon: '≈' },
 };
 
 export const CATEGORY_ORDER: GameCategory[] = [

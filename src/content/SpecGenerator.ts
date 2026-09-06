@@ -82,6 +82,10 @@ const PARAMS: Record<GameKind, ParamRecipe> = {
   'trace-path': (t) => ({ rounds: 2 + Math.min(2, t) }),
   'sound-hunt': (t) => ({ rounds: 4 + t }),
   'rhyme-pick': (t) => ({ rounds: 4 + t }),
+  /* round E (WO-05): registry-only kind — the recipe exists for Record
+     completeness and documents the knob map; the derived catalog never
+     sees this kind (KINDS_FOR_CATEGORY stays frozen). */
+  'syllable-build': (t) => ({ rounds: 3 + t }),
 };
 
 /* ---------- per-kind skills (tier adds depth) ---------- */
@@ -152,6 +156,12 @@ const SKILLS: Record<GameKind, SkillRecipe> = {
     'language.rhyme',
     'memory.working',
     ...(t >= 2 ? ['language.phonemes'] : []),
+  ],
+  /* round E (WO-05): the literacy rungs — hear, build, then read */
+  'syllable-build': (t) => [
+    'language.letter-recognition',
+    'language.syllables',
+    ...(t >= 3 ? ['language.words'] : []),
   ],
 };
 
@@ -295,6 +305,12 @@ const NARRATIVES: Record<GameKind, NarrativeRecipe> = {
     intro: (n) => [`${n}! הַיַּנְשׁוּף שָׁר מִלָּה.`, 'מִי מֵהַמִּלִּים מִתְחָרֵז אִתָּהּ? הַקְשִׁיבוּ!'],
     win: ['חֲרִיזָה מֻשְׁלֶמֶת! הָאָזֶן שֶׁלָּכֶם קְסֻמָּה!'],
     encourage: ['הַקְשִׁיבוּ שׁוּב — הַמִּלָּה תָּשִׁיר לְבַד.'],
+  },
+  /* round E (WO-05): registry-only — hand-written specs carry their own */
+  'syllable-build': {
+    intro: (n) => [`${n}! הָאֲבָנִים אוֹהֲבוֹת לְהִתְחַבֵּר.`, 'הַקְשִׁיבוּ לַהֲבָרָה וּבְנוּ אוֹתָהּ!'],
+    win: ['הַהֲבָרוֹת מִתְחַבְּרוֹת!'],
+    encourage: ['הַקְשִׁיבוּ שׁוּב — הָאֲבָנִים מְחַכּוֹת.'],
   },
 };
 

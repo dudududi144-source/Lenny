@@ -239,3 +239,21 @@
   box-shadow: 0 2px 8px rgba(30, 18, 4, 0.35);
   pointer-events: none;
 }
+
+/* ============================================================
+   ROUND E (WO-10) — the honest evidence line on every shelf
+   card: one small sentence-level line from zoneEvidence (the
+   SAME module the Parent Lens evidence card reads). Additive
+   DOM + CSS: .shelf-name, .shelf-dots, data-spec pins untouched.
+   ============================================================ */
+
+.shelf-evidence {
+  font-size: 10px;
+  line-height: 1.45;
+  text-align: center;
+  color: rgba(255, 246, 236, 0.62);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

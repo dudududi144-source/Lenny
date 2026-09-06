@@ -40,10 +40,15 @@ test('zone click boots the Pixi canvas with HUD, dialogue and no errors', async 
 
   await expect(page.locator('#hud-dialogue .dialogue-text')).not.toBeEmpty();
 
-  /* back returns to the garden, canvas is torn down */
+  /* back returns to the garden, canvas is torn down.
+     expect.poll (not a bare read): the shell's screen fade keeps the
+     outgoing screen visibility-visible for --dur-slow (700ms), so a
+     bare read can land inside the 260ms exit wipe on a slow box and
+     see the scene still alive. Polling waits for the honest end state
+     — the contract itself is unchanged: garden shown, scene null. */
   await page.locator('#game-back').click();
   await expect(page.locator('#garden-screen')).toBeVisible();
-  expect(await page.evaluate(() => window.__lenny?.scene())).toBeNull();
+  await expect.poll(() => page.evaluate(() => window.__lenny?.scene())).toBeNull();
   expect(errors).toEqual([]);
 });
 

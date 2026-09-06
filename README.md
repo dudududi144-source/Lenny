@@ -32,24 +32,38 @@ game of every zone is the one whose skills sit on the child's personal
 **frontier** (ZPD as UI), and an **ethics-contract test suite** turns
 docs/ETHICS.md §10 from a promise into a CI gate.
 
-**What the numbers honestly are** (claims-vs-reality, round D): the
-garden holds 173 playable specs — 28 hand-written seed games + the
-144-name derived matrix + 1 legacy path scene — all riding on **12
-hand-built game engines**. Since round D, **92 of the 144 change the
-MECHANIC itself at tier 1+** — every engine now owns one tier mechanic
-(wind-shuffled memory, first-sound letter hunting, rotated neutral
-shadows, descending sorts, situation-inferred emotions, diving fish
-under transient occlusion, a silent-tail drum the child must keep
-alone, press-and-hold breathing cycles, wished-for color fills, mirror
-completions, and backwards melodies). The docs (docs/GDD.md) keep the
-exact ledger — no inflated claims, no hidden shrinkage.
+Since round E the garden teaches READING: a syllable-build engine
+(hear a syllable, build it from letter-stones in order, watch them
+merge and speak — tier 3 assembles the first read words, אַבָּא and
+אִמָּא) extends the literacy ladder, the graph navigates to it, and
+the whole garden is keyboard-walkable. A mechanical ethics gate
+(`gate:ethics`) and a CI-verified metrics line now guard the charter
+and the truth in every commit.
+
+<!-- metrics: specs=213 registry=68 derived=144 legacy=1 kinds=16 scenes=22 variants=97 -->
+
+**What the numbers honestly are** (claims-vs-reality, CI-verified —
+the metric line above is quoted from docs/GDD.md, where the Ledger
+test recomputes it from the code): the garden holds **213 playable
+specs — 68 hand-written registry games + the 144-name derived matrix
++ 1 legacy path scene — riding on 16 hand-built game kinds**. **97 of
+the 213 change the MECHANIC itself at tier 1+** (92 of the 144
+derived + 5 hand-written syllable specs) — every catalog kind now
+owns one tier mechanic (wind-shuffled memory, first-sound letter
+hunting, rotated neutral shadows, descending sorts, situation-inferred
+emotions, diving fish under transient occlusion, a silent-tail drum
+the child must keep alone, press-and-hold breathing cycles, wished-for
+color fills, mirror completions, backwards melodies, and the
+syllable ladder's sound-swaps and word-merges). The docs
+(docs/GDD.md) keep the exact ledger — no inflated claims, no hidden
+shrinkage.
 
 ## Architecture (what actually runs)
 
 - **Entry shell** (`src/main.ts`): hero → garden (classic 2D map or 3D
   world, resolved by `src/world/worldMode.ts`) → ParentLens. Zero-cuts
   screen flow, no router.
-- **Games** (`src/games/`): PixiJS scenes (`src/games/scenes/`, 12 real
+- **Games** (`src/games/`): PixiJS scenes (`src/games/scenes/`, 22 real
   scenes + a coming-soon guard) mounted by `src/ui/components/GameHost.ts`;
   spec-driven content (`src/games/builder/`, `src/content/`); cognitive
   core (`src/games/core/` — DDA, progress, signals, skill graph).
