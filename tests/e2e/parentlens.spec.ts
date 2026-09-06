@@ -133,3 +133,63 @@ test('fresh child sees the gentle empty state, never broken empty charts', async
 
   expect(errors).toEqual([]);
 });
+
+test('round E (WO-10): the evidence card renders all 10 zones — behind the gate only', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(String(err)));
+
+  await gotoGarden(page);
+  await page.locator('#garden-parent-link').click();
+
+  /* BEFORE the gate opens: no evidence card anywhere — the dashboard
+     is adults-only, and its pedagogy with it */
+  await expect(page.locator('#evidence-card')).toHaveCount(0);
+
+  await page.locator('.parent-hold').dispatchEvent('pointerdown');
+  await expect(page.locator('.parent-dashboard')).toBeVisible({ timeout: 5000 });
+
+  const card = page.locator('#evidence-card');
+  await expect(card).toBeVisible();
+  await expect(card.locator('.evidence-zone')).toHaveCount(10);
+
+  /* every zone row carries its zone id — stable, testable hooks */
+  const zoneIds = await card.locator('.evidence-zone').evaluateAll((rows) =>
+    rows.map((r) => (r as HTMLElement).dataset.zone ?? ''),
+  );
+  expect(zoneIds).toEqual([
+    'light-path',
+    'memory-hill',
+    'attention-stream',
+    'thinking-forest',
+    'space-sky',
+    'words-valley',
+    'feelings-garden',
+    'creativity-meadow',
+    'rhythm-square',
+    'breath-pool',
+  ]);
+
+  /* the sentence is the practice register, never a promise */
+  await expect(card.locator('.evidence-zone[data-zone="memory-hill"] .evidence-sentence')).toContainText(
+    'מִתְאַמְּנִים לִזְכֹּר זוּגוֹת וּלְהַחֲזִיק סֵדֶר בָּרֹאשׁ',
+  );
+
+  /* EF badges appear ONLY where the union honestly applies —
+     memory-hill: one working-memory badge; space-sky: none */
+  await expect(card.locator('.evidence-zone[data-zone="memory-hill"] .evidence-ef-badge')).toHaveText('זִכּוֹן עוֹבֵד');
+  await expect(card.locator('.evidence-zone[data-zone="space-sky"] .evidence-ef')).toHaveCount(0);
+
+  /* a small sources line under every row */
+  const sources = await card.locator('.evidence-sources').allTextContents();
+  expect(sources).toHaveLength(10);
+  for (const line of sources) {
+    expect(line).toMatch(/Diamond|Denham|Zelazo|Flook|Tierney|Ehri|Runco|Newcombe|McClelland/);
+  }
+
+  /* skills join on the head line, straight from the shared module */
+  await expect(card.locator('.evidence-zone[data-zone="breath-pool"] .evidence-skills')).toHaveText(
+    'נְשִׁימָה מוּדְרֶכֶת · רְגִיעָה עֲצָמִית',
+  );
+
+  expect(errors).toEqual([]);
+});
