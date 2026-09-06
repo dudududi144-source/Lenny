@@ -243,7 +243,12 @@ export function buildFlora(scene: Scene): FloraHandle {
     highClouds.push(c);
   }
 
-  /* ---------- grass tufts (one master, thin instances) ---------- */
+  /* ---------- grass tufts (two masters: core meadow + far bands) ----------
+     stage 21: the meadow no longer dies at r≈300 — a far band
+     (280–900) and a frontier band (850–1420) blanket the whole
+     continent. The far master is ATMOSPHERE-TIERED: weak devices
+     (the CI fps floor boots there) skip it entirely via
+     setAtmosphere(false) — the core meadow stays byte-identical. */
   const grassTex = grassTexture(scene);
   const grassMat = new StandardMaterial('flora-grass-mat', scene);
   grassMat.diffuseTexture = grassTex;
@@ -255,41 +260,45 @@ export function buildFlora(scene: Scene): FloraHandle {
   grassMat.transparencyMode = StandardMaterial.MATERIAL_ALPHATEST;
   grassMat.alphaCutOff = 0.45;
 
-  /* stage 21 ("כל המרחב הגדול ריק מכלום"): the meadow no longer dies
-     at r≈300 — three depth bands of tufts now blanket the whole
-     continent (core 13–296, far meadow 280–900, frontier 850–1420),
-     same master, same thin-instance buffers, so the walk out to the
-     rim crosses living grass the entire way. */
-  const tufts = [
-    ...scatter(640, 0xf100d, 13, 296, 2.1, 9000),
-    ...scatter(700, 0xf100e, 280, 900, 2.4, 14000),
-    ...scatter(380, 0xf100f, 850, 1420, 2.4, 16000),
-  ];
-  const grassMaster = MeshBuilder.CreatePlane('flora-grass-master', { width: 0.9, height: 0.62 }, scene);
-  grassMaster.material = grassMat;
-  grassMaster.parent = root;
-  grassMaster.isPickable = false;
-  {
-    const matrices: Float32Array = new Float32Array(tufts.length * 16);
-    tufts.forEach((s, i) => {
+  const writeMatrices = (master: Mesh, spots: FloraSpot[], lift: number): void => {
+    const matrices: Float32Array = new Float32Array(spots.length * 16);
+    spots.forEach((s, i) => {
       const y = terrainHeight(s.x, s.z);
       const m = Matrix.Compose(
         new Vector3(s.scale, s.scale, s.scale),
         /* a crossed pair reads from every side without doubling the count */
         Quaternion.RotationYawPitchRoll(s.rot, 0, 0),
-        new Vector3(s.x, y + 0.28 * s.scale, s.z),
+        new Vector3(s.x, y + lift * s.scale, s.z),
       );
       m.copyToArray(matrices, i * 16);
     });
-    grassMaster.thinInstanceSetBuffer('matrix', matrices, 16, true);
-    grassMaster.thinInstanceRefreshBoundingInfo();
-  }
+    master.thinInstanceSetBuffer('matrix', matrices, 16, true);
+    master.thinInstanceRefreshBoundingInfo();
+  };
 
-  /* ---------- wild flowers (one master, tinted thin instances) ----------
+  const tuftCore = scatter(640, 0xf100d, 13, 296, 2.1, 9000);
+  const tuftFar = [
+    ...scatter(420, 0xf100e, 280, 900, 2.4, 14000),
+    ...scatter(200, 0xf100f, 850, 1420, 2.4, 16000),
+  ];
+  const grassMaster = MeshBuilder.CreatePlane('flora-grass-master', { width: 0.9, height: 0.62 }, scene);
+  grassMaster.material = grassMat;
+  grassMaster.parent = root;
+  grassMaster.isPickable = false;
+  writeMatrices(grassMaster, tuftCore, 0.28);
+  const grassFarMaster = MeshBuilder.CreatePlane('flora-grass-far-master', { width: 0.9, height: 0.62 }, scene);
+  grassFarMaster.material = grassMat;
+  grassFarMaster.parent = root;
+  grassFarMaster.isPickable = false;
+  writeMatrices(grassFarMaster, tuftFar, 0.28);
+
+  /* ---------- wild flowers (tinted thin instances, core + far) ----------
      Stage 15-D: tints are REGION-FLAVORED — near a named region the
      flowers lean toward that region's tint (read through the public
      WorldRegions API, so unknown ids can never break this), falling
-     back to the classic three tints in the hub meadow. */
+     back to the classic three tints in the hub meadow.
+     stage 21: the far band (240–850) + frontier band (850–1400) ride
+     their OWN master (atmosphere-tiered with the grass). */
   const flowerTex = flowerTexture(scene);
   const flowerMat = new StandardMaterial('flora-flower-mat', scene);
   flowerMat.diffuseTexture = flowerTex;
@@ -301,20 +310,21 @@ export function buildFlora(scene: Scene): FloraHandle {
   flowerMat.transparencyMode = StandardMaterial.MATERIAL_ALPHATEST;
   flowerMat.alphaCutOff = 0.45;
 
-  const flowers = [
-    ...scatter(260, 0xf10b2, 15, 250, 2.4, 9000),
-    ...scatter(340, 0xf10b3, 240, 850, 2.6, 14000),
-    ...scatter(170, 0xf10b4, 850, 1400, 2.6, 15000),
+  const flowerCore = scatter(260, 0xf10b2, 15, 250, 2.4, 9000);
+  const flowerFar = [
+    ...scatter(190, 0xf10b3, 240, 850, 2.6, 14000),
+    ...scatter(90, 0xf10b4, 850, 1400, 2.6, 15000),
   ];
-  const flowerMaster = MeshBuilder.CreatePlane('flora-flower-master', { width: 0.42, height: 0.42 }, scene);
-  flowerMaster.material = flowerMat;
-  flowerMaster.parent = root;
-  flowerMaster.isPickable = false;
-  {
-    const matrices: Float32Array = new Float32Array(flowers.length * 16);
-    const colors: Float32Array = new Float32Array(flowers.length * 4);
-    const rng = mulberry32(0xf10b3);
-    flowers.forEach((s, i) => {
+
+  const buildFlowerMaster = (name: string, spots: FloraSpot[], colorSeed: number): Mesh => {
+    const master = MeshBuilder.CreatePlane(name, { width: 0.42, height: 0.42 }, scene);
+    master.material = flowerMat;
+    master.parent = root;
+    master.isPickable = false;
+    const matrices: Float32Array = new Float32Array(spots.length * 16);
+    const colors: Float32Array = new Float32Array(spots.length * 4);
+    const rng = mulberry32(colorSeed);
+    spots.forEach((s, i) => {
       const y = terrainHeight(s.x, s.z);
       const m = Matrix.Compose(
         new Vector3(s.scale, s.scale, s.scale),
@@ -339,11 +349,15 @@ export function buildFlora(scene: Scene): FloraHandle {
       colors[i * 4 + 2] = b;
       colors[i * 4 + 3] = tint.a;
     });
-    flowerMaster.thinInstanceSetBuffer('matrix', matrices, 16, true);
-    flowerMaster.thinInstanceSetBuffer('color', colors, 4, true);
-    flowerMaster.thinInstanceRefreshBoundingInfo();
-    flowerMaster.useVertexColors = true;
-  }
+    master.thinInstanceSetBuffer('matrix', matrices, 16, true);
+    master.thinInstanceSetBuffer('color', colors, 4, true);
+    master.thinInstanceRefreshBoundingInfo();
+    master.useVertexColors = true;
+    return master;
+  };
+
+  const flowerMaster = buildFlowerMaster('flora-flower-master', flowerCore, 0xf10b3);
+  const flowerFarMaster = buildFlowerMaster('flora-flower-far-master', flowerFar, 0xf10c1);
 
   /* ---------- stones + shrubs (stage 17, Kenney-nature-kit school) ----------
      The trusted-source pass: Kenney's CC0 Nature Kit (330+ objects,
@@ -359,56 +373,50 @@ export function buildFlora(scene: Scene): FloraHandle {
   stoneMat.diffuseColor = new Color3(0.62, 0.6, 0.56);
   stoneMat.specularColor = new Color3(0.05, 0.05, 0.05);
 
-  const stones = [
-    ...scatter(230, 0xf1077, 18, 640, 2.2, 12000),
-    ...scatter(190, 0xf1079, 600, 1400, 2.4, 15000),
-  ];
+  const stoneCore = scatter(230, 0xf1077, 18, 640, 2.2, 12000);
+  const stoneFar = scatter(120, 0xf1079, 600, 1400, 2.4, 15000);
+  const writeSquashed = (master: Mesh, spots: FloraSpot[], squashY: number, lift: number): void => {
+    const matrices: Float32Array = new Float32Array(spots.length * 16);
+    spots.forEach((s, i) => {
+      const y = terrainHeight(s.x, s.z);
+      /* squashed a little: a stone sits, it doesn't float */
+      const m = Matrix.Compose(
+        new Vector3(s.scale * 1.15, s.scale * squashY, s.scale),
+        Quaternion.RotationYawPitchRoll(s.rot, 0, 0),
+        new Vector3(s.x, y + lift * s.scale, s.z),
+      );
+      m.copyToArray(matrices, i * 16);
+    });
+    master.thinInstanceSetBuffer('matrix', matrices, 16, true);
+    master.thinInstanceRefreshBoundingInfo();
+  };
   const stoneMaster = MeshBuilder.CreatePolyhedron('flora-stone-master', { type: 1, size: 0.32 }, scene);
   stoneMaster.material = stoneMat;
   stoneMaster.parent = root;
   stoneMaster.isPickable = false;
-  {
-    const matrices: Float32Array = new Float32Array(stones.length * 16);
-    stones.forEach((s, i) => {
-      const y = terrainHeight(s.x, s.z);
-      /* squashed a little: a stone sits, it doesn't float */
-      const m = Matrix.Compose(
-        new Vector3(s.scale * 1.15, s.scale * 0.62, s.scale),
-        Quaternion.RotationYawPitchRoll(s.rot, 0, 0),
-        new Vector3(s.x, y + 0.1 * s.scale, s.z),
-      );
-      m.copyToArray(matrices, i * 16);
-    });
-    stoneMaster.thinInstanceSetBuffer('matrix', matrices, 16, true);
-    stoneMaster.thinInstanceRefreshBoundingInfo();
-  }
+  writeSquashed(stoneMaster, stoneCore, 0.62, 0.1);
+  const stoneFarMaster = MeshBuilder.CreatePolyhedron('flora-stone-far-master', { type: 1, size: 0.32 }, scene);
+  stoneFarMaster.material = stoneMat;
+  stoneFarMaster.parent = root;
+  stoneFarMaster.isPickable = false;
+  writeSquashed(stoneFarMaster, stoneFar, 0.62, 0.1);
 
   const shrubMat = new StandardMaterial('flora-shrub-mat', scene);
   shrubMat.diffuseColor = new Color3(0.3, 0.52, 0.26);
   shrubMat.specularColor = new Color3(0.03, 0.05, 0.03);
 
-  const shrubs = [
-    ...scatter(170, 0xf1088, 20, 660, 2.4, 12000),
-    ...scatter(160, 0xf1089, 620, 1400, 2.6, 15000),
-  ];
+  const shrubCore = scatter(170, 0xf1088, 20, 660, 2.4, 12000);
+  const shrubFar = scatter(100, 0xf1089, 620, 1400, 2.6, 15000);
   const shrubMaster = MeshBuilder.CreateSphere('flora-shrub-master', { diameter: 0.78, segments: 4, slice: 0.72 }, scene);
   shrubMaster.material = shrubMat;
   shrubMaster.parent = root;
   shrubMaster.isPickable = false;
-  {
-    const matrices: Float32Array = new Float32Array(shrubs.length * 16);
-    shrubs.forEach((s, i) => {
-      const y = terrainHeight(s.x, s.z);
-      const m = Matrix.Compose(
-        new Vector3(s.scale, s.scale * 0.8, s.scale),
-        Quaternion.RotationYawPitchRoll(s.rot, 0, 0),
-        new Vector3(s.x, y + 0.24 * s.scale, s.z),
-      );
-      m.copyToArray(matrices, i * 16);
-    });
-    shrubMaster.thinInstanceSetBuffer('matrix', matrices, 16, true);
-    shrubMaster.thinInstanceRefreshBoundingInfo();
-  }
+  writeSquashed(shrubMaster, shrubCore, 0.8, 0.24);
+  const shrubFarMaster = MeshBuilder.CreateSphere('flora-shrub-far-master', { diameter: 0.78, segments: 4, slice: 0.72 }, scene);
+  shrubFarMaster.material = shrubMat;
+  shrubFarMaster.parent = root;
+  shrubFarMaster.isPickable = false;
+  writeSquashed(shrubFarMaster, shrubFar, 0.8, 0.24);
 
   /* the hour's cloud tint (null = the historical white) — a repaint
      only when the tint actually changes, never per frame */
@@ -440,36 +448,48 @@ export function buildFlora(scene: Scene): FloraHandle {
     },
     setAtmosphere(on: boolean): void {
       for (const c of highClouds) c.setEnabled(on);
+      /* stage 21: the far meadow is an atmosphere feature — weak tier
+         (the CI fps floor boots there) keeps EXACTLY the historical
+         core meadow; standard/rich blanket the whole continent */
+      grassFarMaster.setEnabled(on);
+      flowerFarMaster.setEnabled(on);
+      stoneFarMaster.setEnabled(on);
+      shrubFarMaster.setEnabled(on);
     },
     setSeasonTint(d: SeasonDressing): void {
       /* the tufts and shrubs take the season's greens/amber/frost */
       grassMat.diffuseColor = Color3.FromHexString(d.tuft);
       shrubMat.diffuseColor = Color3.FromHexString(d.shrub);
       /* the wild flowers re-tint their instance colors — the SAME seed
-         and one draw per flower reproduce the build's slot picks, so
-         the per-flower variation stays deterministic (a place, not noise) */
-      const rng = mulberry32(0xf10b3);
-      const colors = new Float32Array(flowers.length * 4);
-      flowers.forEach((s, i) => {
-        const slot = Math.floor(rng() * 3); /* mirrors the build's tint pick */
-        const c = Color3.FromHexString(d.flower[slot]);
-        let r = c.r;
-        let g = c.g;
-        let b = c.b;
-        const near = nearestRegion(s.x, s.z, 340);
-        if (near) {
-          const rc = Color3.FromHexString(near.region.tint);
-          r = r + (rc.r - r) * 0.45;
-          g = g + (rc.g - g) * 0.45;
-          b = b + (rc.b - b) * 0.45;
-        }
-        colors[i * 4] = r;
-        colors[i * 4 + 1] = g;
-        colors[i * 4 + 2] = b;
-        colors[i * 4 + 3] = 1;
-      });
-      flowerMaster.thinInstanceSetBuffer('color', colors, 4, true);
-      flowerMaster.useVertexColors = true;
+         per master and one draw per flower reproduce the build's slot
+         picks, so the per-flower variation stays deterministic (a
+         place, not noise). Core + far masters re-tint in lockstep. */
+      const retint = (master: Mesh, spots: FloraSpot[], seed: number): void => {
+        const rng = mulberry32(seed);
+        const colors = new Float32Array(spots.length * 4);
+        spots.forEach((s, i) => {
+          const slot = Math.floor(rng() * 3); /* mirrors the build's tint pick */
+          const c = Color3.FromHexString(d.flower[slot]);
+          let r = c.r;
+          let g = c.g;
+          let b = c.b;
+          const near = nearestRegion(s.x, s.z, 340);
+          if (near) {
+            const rc = Color3.FromHexString(near.region.tint);
+            r = r + (rc.r - r) * 0.45;
+            g = g + (rc.g - g) * 0.45;
+            b = b + (rc.b - b) * 0.45;
+          }
+          colors[i * 4] = r;
+          colors[i * 4 + 1] = g;
+          colors[i * 4 + 2] = b;
+          colors[i * 4 + 3] = 1;
+        });
+        master.thinInstanceSetBuffer('color', colors, 4, true);
+        master.useVertexColors = true;
+      };
+      retint(flowerMaster, flowerCore, 0xf10b3);
+      retint(flowerFarMaster, flowerFar, 0xf10c1);
     },
     dispose(): void {
       root.dispose(false, true);

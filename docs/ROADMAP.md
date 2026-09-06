@@ -34,12 +34,14 @@ painted on the SAME cognitive core (no contract moved):
   every zone's shelf appears somewhere on the ring) and four DEEP
   outposts (~1290–1330u) answer the empty rim sectors — 62 → 78
   clearings, positions generated against the same clearance gates and
-  pinned by the unit suite. The MEADOW no longer dies at r≈300: grass
-  and flowers now blanket the whole continent in three depth bands
-  (tufts 640→1720, flowers 260→770, stones/shrubs to r=1400);
-  butterflies orbit home centers along a golden-angle spiral out to
-  ~755u (3→8); 26 fireflies hold stations across the night world
-  (was 12 around spawn). Zero new draw-call patterns (thin instances).
+  pinned by the unit suite. The MEADOW no longer dies at r≈300: a far
+  band (280–900) and a frontier band (850–1420) of grass, flowers,
+  stones and shrubs blanket the whole continent on standard/rich
+  devices — as their own thin-instance masters, gated by
+  setAtmosphere so WEAK tier (the CI fps floor) keeps the historical
+  core meadow exactly; butterflies orbit home centers along a
+  golden-angle spiral out to ~755u (3→8); 26 fireflies hold stations
+  across the night world (was 12 around spawn).
 - **Menus earned "commercial"**: the pause menu is a real glass panel
   (was bare text on a dim) with a spring entrance and a light crown;
   the shelf panel got a gradient glass + gold crown line + richer

@@ -76,11 +76,14 @@ test('finished games bloom as flowers on their islands', async ({ page }) => {
 test('butterflies by day, fireflies at night, fish always', async ({ page }) => {
   await openWorld(page, '13');
   let life = await page.evaluate(() => window.__lennyWorld?.life());
-  expect(life).toEqual({ butterflies: 3, fireflies: 12, fish: 3 });
+  /* stage 21: the fliers/glow spread across the whole continent
+     (8 home centers on a golden-angle spiral, 26 firefly stations) —
+     the counts contract is that the pools exist at the new sizes */
+  expect(life).toEqual({ butterflies: 8, fireflies: 26, fish: 3 });
 
   await openWorld(page, '23');
   life = await page.evaluate(() => window.__lennyWorld?.life());
-  expect(life).toEqual({ butterflies: 3, fireflies: 12, fish: 3 });
+  expect(life).toEqual({ butterflies: 8, fireflies: 26, fish: 3 });
   /* the phase itself is asserted by the sky test — the counts contract
      is that the pools exist; visibility toggles live inside setPhase */
 });
