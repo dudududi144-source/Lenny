@@ -1,6 +1,7 @@
 import { CATEGORIES } from '../../data/games';
 import type { GameSpec } from '../../games/builder/GameSpec';
 import { zoneCatalog, tierUnlocked, tierMissing, displayNameFor } from '../../content/catalog';
+import { evidenceLine } from '../../content/zoneEvidence';
 import { zoneName } from '../../games/core/ProgressStore';
 import { frontierOverlap } from '../../games/core/GardenSkills';
 import { specsForBand, BAND_NAMES, BAND_COUNT, type StationBand } from '../../world/WorldStations';
@@ -128,6 +129,11 @@ export function createGameShelf(callbacks: GameShelfCallbacks, options: GameShel
     const iconHolder = h('span', { class: 'shelf-icon', 'aria-hidden': 'true' });
     iconHolder.innerHTML = ZONE_ICONS[zoneId] ?? '';
 
+    /* round E (WO-10): the zone's honest evidence line — the SAME
+       module the Parent Lens reads (one source of truth). One small
+       line per card, never a claim: what this zone PRACTICES. */
+    const evidence = evidenceLine(zoneId);
+
     return h(
       'button',
       {
@@ -152,6 +158,7 @@ export function createGameShelf(callbacks: GameShelfCallbacks, options: GameShel
       recommended ? h('span', { class: 'shelf-rec' }, 'מֻמְלָץ ✓') : null,
       iconHolder,
       h('span', { class: 'shelf-name' }, displayNameFor(spec)),
+      evidence ? h('span', { class: 'shelf-evidence' }, evidence) : null,
       tierDots(spec),
       unlocked
         ? h('span', { class: 'shelf-go', 'aria-hidden': 'true' }, '▶')

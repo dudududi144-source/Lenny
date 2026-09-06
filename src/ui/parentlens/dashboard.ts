@@ -1,5 +1,6 @@
 import { finishedCount, zoneName } from '../../games/core/ProgressStore';
 import { ZONES } from '../../data/garden';
+import { ZONE_EVIDENCE, EF_LABEL } from '../../content/zoneEvidence';
 import { uiButton } from '../components/common/Button';
 import { h } from '../components/common/el';
 import { buildCharts } from './charts';
@@ -256,6 +257,49 @@ function signalsCard(data: LensData): HTMLElement {
   );
 }
 
+/* ============================================================
+   evidenceCard (round E, WO-10) — "מָה מִתְאַמְּנִים כָּאן?"
+
+   The WHAT-and-WHY card: for every garden zone, what the child
+   PRACTICES inside its games (skills + EF badges), one honest
+   sentence in the near-transfer register, and the research the
+   framing leans on — in small print. Pure data from
+   src/content/zoneEvidence.ts (ONE source of truth, shared with
+   the shelf line). Strings never promise outcomes — the unit
+   gate (ZoneEvidence.test.ts) enforces the ETHICS §4 language.
+   ============================================================ */
+
+function evidenceCard(): HTMLElement {
+  return h(
+    'section',
+    { class: 'parent-card parent-evidence', id: 'evidence-card', 'aria-label': 'מה מתאמנים כאן' },
+    h('h3', { class: 'parent-card-title' }, 'מָה מִתְאַמְּנִים כָּאן?'),
+    h('p', { class: 'parent-line parent-evidence-note' }, 'מָה שֶׁהַיֶּלֶד מִתְאַמֵּן בְּתוֹךְ הַמִּשְׂחָק — לֹא הַבְטָחַת תּוֹצָאָה.'),
+    h(
+      'div',
+      { class: 'evidence-zones' },
+      ...ZONE_EVIDENCE.map((entry) =>
+        h(
+          'div',
+          { class: 'evidence-zone', 'data-zone': entry.zone },
+          h(
+            'span',
+            { class: 'evidence-zone-head' },
+            h('span', { class: 'evidence-zone-name' }, zoneName(entry.zone)),
+            h('span', { class: 'evidence-skills' }, entry.skills.join(' · ')),
+            entry.ef.length
+              ? h('span', { class: 'evidence-ef' },
+                  ...entry.ef.map((f) => h('span', { class: `evidence-ef-badge evidence-ef-${f}` }, EF_LABEL[f])))
+              : null,
+          ),
+          h('p', { class: 'evidence-sentence' }, entry.sentence),
+          h('p', { class: 'evidence-sources' }, `מְקוֹרוֹת: ${entry.sources}`),
+        ),
+      ),
+    ),
+  );
+}
+
 function insightsCard(data: LensData): HTMLElement {
   const list = buildInsights(data);
   return h(
@@ -308,8 +352,8 @@ export function renderDashboard(data: LensData, callbacks: DashboardCallbacks): 
      nothing has been collected yet */
   const charts = data.hasAnyData ? buildCharts(data) : null;
   const sections = data.hasAnyData && charts
-    ? [insightsCard(data), zonesCard(data), worldCard(data), charts.weekly, charts.strengths, skillsCard(data), charts.errors, charts.blooming, signalsCard(data), introCard()]
-    : [insightsCard(data), zonesCard(data), worldCard(data), emptyState(), introCard()];
+    ? [insightsCard(data), zonesCard(data), evidenceCard(), worldCard(data), charts.weekly, charts.strengths, skillsCard(data), charts.errors, charts.blooming, signalsCard(data), introCard()]
+    : [insightsCard(data), zonesCard(data), evidenceCard(), worldCard(data), emptyState(), introCard()];
 
   root.append(
     h(
