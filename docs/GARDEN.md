@@ -202,7 +202,7 @@
 
 ## מבנה טכני (מה נבנה בקוד)
 
-<!-- metrics: specs=213 registry=68 derived=144 legacy=1 kinds=16 scenes=22 variants=97 -->
+<!-- metrics: specs=229 registry=84 derived=144 legacy=1 kinds=17 scenes=23 variants=103 -->
 
 (שורת ה-metrics מצוטטת מ-docs/GDD.md — פנקס האמת שנמדד ב-CI על ידי src/__tests__/Ledger.test.ts. המספרים בכל המסמכים חייבים להיות בדיוק המספרים של השורה הזאת.)
 

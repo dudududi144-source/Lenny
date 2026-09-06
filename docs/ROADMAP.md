@@ -60,6 +60,20 @@ Round E remainder (honest): the numbers category (stage 2.4, +16
 specs toward 219), a new far region with mission chains (stage 2.1),
 and seasons (stage 2.2) — the master plan's next wave.
 
+## Stage 2 — the worlds wave (in flight, 2026-09)
+
+- **2.4 DELIVERED — the numbers square.** Category 10 opens as an
+  eleventh garden zone at the end of the journey chain: a number-line
+  engine (pure `numberLine.ts` + a Pixi scene, tiers 1-3: placing
+  numbers on 1-10, compositions like 3+4 on 1-20, neighbor puzzles on
+  a partly dark line) plus six NEW count-tap seeds — sixteen new seed
+  names, +16 specs, one new mechanic variant (`compositions`, t2+;
+  tier 0 stays variant-free). The ledger moved honestly:
+  specs=229 registry=84 kinds=17 scenes=23 variants=103. DDA hooks
+  (noteMiss/noteHit) wired like every sibling; no timers, no wrong-
+  answer punishment. The remaining stage-2 items (2.1 sunrise isle +
+  zone missions, 2.2 seasons) run on their own branches.
+
 ## Delivered since (round D — the meaning wave, 2026-09)
 
 The owner's brief: "something serious, like who you are." The wave
