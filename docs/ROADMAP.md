@@ -7,6 +7,42 @@
 > what was true at that wave. The current truth is the CI-verified
 > metrics line in docs/GDD.md (pinned by src/__tests__/Ledger.test.ts).
 
+## Delivered since (stage-3 prep — the evidence wave, 2026-09)
+
+The master plan's stage-3 opening moves that CODE and DOCS can
+actually deliver (§12.6): the one documented export exception,
+built like the charter demanded — and the printed partner kit.
+
+- **3.1 DELIVERED — research mode.** "יְצוּא לְמַחְקָר" inside the
+  Parent Lens dashboard (additive card, `#research-card`): ONE
+  aggregates JSON file (`lenny-research-<pseudonym>.json`) holding
+  counts and rungs only — per-zone finishes/quality/DDA rung/best,
+  signal-kind and error-kind counts, 30-day world diary totals,
+  skill and finish counters. NO name, NO raw event stream, NO
+  moment-level child timestamps; a random 12-hex per-device
+  pseudonym (`lenny-research-child-id`) is minted only on consent
+  and DELETED the moment consent is revoked. Default OFF (button
+  born disabled); export refuses without consent at the data layer,
+  not just the UI; the only delivery path is a local blob the
+  parent downloads herself — zero network (the gate's scans and
+  EthicsContract verify both). 13 unit tests pin the keys, the
+  consent lifecycle, the aggregates math and the no-name/no-events
+  contract; a 2-journey e2e plays consent → download → revoke and
+  the fresh-garden empty export. The exception is now DOCUMENTED
+  in the charter itself (ETHICS §8).
+- **3.2 DELIVERED — the kindergarten kit** (`docs/partners/`):
+  a three-page teacher guide (what Lenny is, an honest 8-week ×
+  3 × 15–20min run-sheet, what to do with what you see), the
+  printable two-page A4 calibration form (the one CALIBRATION.md
+  always promised), spoken Hebrew scripts for the two external
+  EF task measures (HTKS; DCCS) with scoring and kindness rules,
+  and the pilot MOU template whose §2 (data) and §3 (pre-register,
+  publish-even-if-negative, claims-matrix duty) are non-negotiable.
+- **3.3 HONESTLY OPEN** — the institutional pilot needs humans:
+  university partners, Helsinki approval, parental consents. The
+  kit above is the preparation; the pilot itself cannot be
+  committed from a repo.
+
 ## Delivered since (round E — the reading wave + the guarding wave, 2026-09)
 
 The execution plan's remaining work orders (WO-05..WO-10), after round

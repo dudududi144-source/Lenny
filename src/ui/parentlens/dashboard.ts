@@ -5,6 +5,7 @@ import { uiButton } from '../components/common/Button';
 import { h } from '../components/common/el';
 import { buildCharts } from './charts';
 import { buildInsights, INTRO } from './insights';
+import { researchCard } from './research';
 import type { LensData } from './lensData';
 
 /* ============================================================
@@ -355,9 +356,11 @@ export function renderDashboard(data: LensData, callbacks: DashboardCallbacks): 
      the analytics sections yield to the gentle empty state when
      nothing has been collected yet */
   const charts = data.hasAnyData ? buildCharts(data) : null;
+  /* stage 3.1: the research card closes both lists — consent-gated,
+     default OFF, meaningful with or without play data */
   const sections = data.hasAnyData && charts
-    ? [insightsCard(data), zonesCard(data), evidenceCard(), worldCard(data), charts.weekly, charts.strengths, skillsCard(data), charts.errors, charts.blooming, signalsCard(data), introCard()]
-    : [insightsCard(data), zonesCard(data), evidenceCard(), worldCard(data), emptyState(), introCard()];
+    ? [insightsCard(data), zonesCard(data), evidenceCard(), worldCard(data), charts.weekly, charts.strengths, skillsCard(data), charts.errors, charts.blooming, signalsCard(data), introCard(), researchCard()]
+    : [insightsCard(data), zonesCard(data), evidenceCard(), worldCard(data), emptyState(), introCard(), researchCard()];
 
   root.append(
     h(

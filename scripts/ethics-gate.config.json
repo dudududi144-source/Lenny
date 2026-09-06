@@ -149,12 +149,24 @@
       {
         "key": "lenny-world-festival-v1",
         "justification": "festival-of-the-week visit note (stage 2.2): one week-keyed place + whether it was greeted. A missed week leaves NO trace — no streak, no count, the festival always returns (no-FOMO per the charter)."
+      },
+      {
+        "key": "lenny-research-consent",
+        "justification": "stage 3.1 research mode (master plan §12.6): the value is the local day explicit consent was granted; ABSENT means OFF — the default. The one documented export exception (ETHICS §8): behind the parent gate, aggregates-only, nothing ever sent — the parent downloads the file herself; removing consent is instant."
+      },
+      {
+        "key": "lenny-research-child-id",
+        "justification": "stage 3.1: a random per-device pseudonym (12 hex) minted only when research consent is granted, deleted the moment consent is revoked — so exported aggregates can never be re-linked to a child (master plan §9.2: zero identification, kindergarten-device-local)."
       }
     ],
     "allowedPrefixes": [
       {
         "prefix": "lenny-best-",
         "justification": "per-zone best score (ResultsCeremony.bestKey(zone)) — the child's own best, shown to herself; never a comparison between children."
+      },
+      {
+        "prefix": "lenny-research-",
+        "justification": "stage 3.1 research namespace (consent-gated, default OFF): the two keys above AND the downloaded aggregates FILENAME `lenny-research-<pseudonym>.json` that this prefix sweep legitimately sees — the file holds counts and rungs only, never a name or a raw event, and revoking consent erases the namespace's device footprint."
       }
     ]
   },
