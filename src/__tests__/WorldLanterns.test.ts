@@ -82,7 +82,8 @@ describe('lanternPositions — the journey order along the spiral', () => {
   });
 
   it('the world has islands for the lanterns to flank', () => {
-    expect(ISLAND_COUNT).toBe(10);
+    /* stage 2: the numbers square is the eleventh island */
+    expect(ISLAND_COUNT).toBe(11);
   });
 });
 

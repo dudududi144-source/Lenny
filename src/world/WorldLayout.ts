@@ -64,6 +64,13 @@ const ISLAND_TABLE: Record<ZoneId, [number, number]> = {
   'feelings-garden': [469, 796],
   'creativity-meadow': [566, 750],
   'rhythm-square': [778, 237],
+  /* stage 2 — the numbers square: the journey's next step PAST the
+     breath pool, a short walk east across the hub garden (dist ~28,
+     well inside the flat hub ring; its three clearings use the far-zone
+     fan and every clearance is pinned by the WorldStations unit gate).
+     NOTE: LANDMARKS are another agent's file — this row only places the
+     island; no landmark is added or moved here. */
+  'numbers-square': [25.9, 10.7],
 };
 
 /** The islands that share the hub's golden spiral ribbon (in journey order). */

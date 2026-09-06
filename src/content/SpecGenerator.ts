@@ -40,6 +40,10 @@ export const ZONE_FOR_CATEGORY: Record<GameCategory, ZoneId> = {
   creativity: 'creativity-meadow',
   rhythm: 'rhythm-square',
   breath: 'breath-pool',
+  /* stage 2 — the numbers wave: the registry-only category hosts its
+     16 hand-written specs in the garden's eleventh zone (the validator
+     enforces the coherence for them, like every category) */
+  numbers: 'numbers-square',
 };
 
 /* ---------- category -> template(s) ---------- */
@@ -55,6 +59,12 @@ export const KINDS_FOR_CATEGORY: Record<GameCategory, [GameKind] | [GameKind, Ga
   creativity: ['paint-fill', 'open-create'],
   rhythm: ['rhythm-tap'],
   breath: ['breath-guide'],
+  /* stage 2 — the numbers wave: the category is REGISTRY-ONLY (the
+     144-name derivation matrix stays 9×16 — CATEGORY_ORDER deliberately
+     excludes 'numbers'), so this entry is documentation, never a
+     derivation input. The zone's shelf rides the hand-written seeds:
+     10 number-line + 6 count-tap specs in GameRegistry. */
+  numbers: ['number-line'],
 };
 
 /* ---------- per-kind knobs (tier 0 mirrors the seed specs) ---------- */
@@ -86,6 +96,10 @@ const PARAMS: Record<GameKind, ParamRecipe> = {
      completeness and documents the knob map; the derived catalog never
      sees this kind (KINDS_FOR_CATEGORY stays frozen). */
   'syllable-build': (t) => ({ rounds: 3 + t }),
+  /* stage 2 — the numbers wave: registry-only kind (same discipline).
+     The knob map the scenes read through dda.tier(): rounds grow with
+     the tier, the line itself grows 10 -> 20 at tier 2. */
+  'number-line': (t) => ({ rounds: 3 + t }),
 };
 
 /* ---------- per-kind skills (tier adds depth) ---------- */
@@ -162,6 +176,13 @@ const SKILLS: Record<GameKind, SkillRecipe> = {
     'language.letter-recognition',
     'language.syllables',
     ...(t >= 3 ? ['language.words'] : []),
+  ],
+  /* stage 2 — the numbers ladder: count -> order -> neighbors -> join */
+  'number-line': (t) => [
+    'logic.counting',
+    'numbers.sequence',
+    ...(t >= 1 ? ['numbers.neighbors'] : []),
+    ...(t >= 2 ? ['numbers.composition'] : []),
   ],
 };
 
@@ -312,6 +333,12 @@ const NARRATIVES: Record<GameKind, NarrativeRecipe> = {
     win: ['הַהֲבָרוֹת מִתְחַבְּרוֹת!'],
     encourage: ['הַקְשִׁיבוּ שׁוּב — הָאֲבָנִים מְחַכּוֹת.'],
   },
+  /* stage 2: registry-only — hand-written specs carry their own */
+  'number-line': {
+    intro: (n) => [`${n}! שׁוּרַת הַפָּנָסִים מְחַכָּה.`, 'מָצְאוּ אֶת הַמִּסְפָּר — וְהַדְלִיקוּ אוֹתוֹ!'],
+    win: ['הַכִּכָּר זוֹהֵר!'],
+    encourage: ['הַפָּנָס הַנָּכוֹן מְחַכֶּה — גְּעוּ בּוֹ.'],
+  },
 };
 
 /* ---------- tier mechanic variants (round C + round D) ----------
@@ -382,7 +409,14 @@ export type SpecVariant =
   | 'breath-cycle'
   | 'wishes'
   | 'mirror'
-  | 'backward';
+  | 'backward'
+  /* stage 2 — the numbers wave: 'compositions' and 'neighbors' join the
+     variant VOCABULARY, but the derived catalog never carries them —
+     number-line is a registry-only kind (the syllable-build pattern:
+     its variants are whitelisted + floored in SpecValidator, and the
+     hand-written specs pin them via params.extra.variant). */
+  | 'compositions'
+  | 'neighbors';
 
 const VARIANTS: Partial<Record<GameKind, { name: SpecVariant; fromTier: number }>> = {
   'memory-pairs': { name: 'wind', fromTier: 1 },

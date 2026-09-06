@@ -16,7 +16,11 @@ export type ZoneId =
   | 'feelings-garden'
   | 'creativity-meadow'
   | 'rhythm-square'
-  | 'breath-pool';
+  | 'breath-pool'
+  /* stage 2 (master plan §12.5 item 4): the numbers square — the
+     eleventh zone, appended at the END of the journey (unlocked after
+     breath-pool) so no existing unlock pin moves but the honest tail. */
+  | 'numbers-square';
 
 export type UnlockKind = 'open' | 'key' | 'bridge' | 'tunnel';
 
@@ -176,6 +180,24 @@ export const ZONES: ZoneDef[] = [
     color: 0x7c4dff,
     icon: '◌',
     unlock: { kind: 'open' },
+  },
+  {
+    /* stage 2 — כִּכַּר הַמִּסְפָּרִים: the journey's next step after the
+       breath pool. A warm lantern-lit square where a line of number
+       lanterns waits to be lit IN ORDER — the ages-6-8 depth of the
+       same garden (count -> order -> neighbors -> small compositions).
+       Warm amber, never indigo/blue; practice register, zero claims. */
+    id: 'numbers-square',
+    gameScene: 'number-line',
+    name: 'כִּכַּר הַמִּסְפָּרִים',
+    desc: 'מִסְפָּרִים וּסְדֵר',
+    uiColor: '#ff9e2c',
+    mission: 'פָּנָסֵי קַו הַמִּסְפָּרִים הִתְעוֹרְרוּ מִבּוֹהָק. בּוֹא נְסַדֵּר וְנַדְלִיק!',
+    insight: 'לְכָל מִסְפָּר יֵשׁ מָקוֹם מִשֶּׁלּוֹ — וְהַשְּׁכָנִים תָּמִיד מְחַכִּים.',
+    category: 'numbers',
+    color: 0xff9e2c,
+    icon: '#',
+    unlock: { kind: 'key', from: 'breath-pool', gamesNeeded: 1 },
   },
 ];
 

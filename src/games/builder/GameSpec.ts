@@ -39,7 +39,11 @@ export type GameKind =
   | 'rhyme-pick'        /* hear a word, pick the one that rhymes */
   /* round E (WO-05) — the literacy ladder's second rung: registry-only
      (the stage-16-b pattern — the derivation matrix stays frozen) */
-  | 'syllable-build';   /* hear a syllable, build it from letter-stones in order */
+  | 'syllable-build'    /* hear a syllable, build it from letter-stones in order */
+  /* stage 2 (master plan §12.5 item 4) — the numbers wave: a friendly
+     number line the child lights up, registry-only (same pattern):
+     find -> compositions -> neighbors, ages 6-8, zero pressure */
+  | 'number-line';      /* find and light numbers on a lantern number line */
 
 export interface GameNarrative {
   /* Lenny's intro line(s) */

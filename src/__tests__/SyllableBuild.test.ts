@@ -180,10 +180,13 @@ describe('validator — the per-variant floors hold', () => {
 describe('registry — the 10 syllable instances live in words-valley', () => {
   const specs = GAME_REGISTRY.filter((s) => s.kind === 'syllable-build');
 
-  it('exactly 10 instances, appended after the flood (58 → 68)', () => {
+  it('exactly 10 instances, appended after the flood (58 → 68; stage 2 appends again → 84)', () => {
     expect(specs).toHaveLength(10);
-    expect(GAME_REGISTRY).toHaveLength(68);
-    expect(GAME_REGISTRY.slice(58).every((s) => s.kind === 'syllable-build')).toBe(true);
+    expect(GAME_REGISTRY).toHaveLength(84);
+    /* the syllable block still starts at index 58 — the numbers wave
+       appended AFTER it, so every earlier index still points home */
+    expect(GAME_REGISTRY.slice(58, 68).every((s) => s.kind === 'syllable-build')).toBe(true);
+    expect(GAME_REGISTRY.slice(68).every((s) => s.category === 'numbers')).toBe(true);
   });
 
   it('they live in words-valley, spread across tiers 0..3', () => {

@@ -17,7 +17,8 @@ import { ZONES } from '../data/garden';
 describe('WorldLayout', () => {
   it('places exactly one island per zone, in path order', () => {
     const islands = layoutIslands();
-    expect(islands).toHaveLength(10);
+    /* stage 2: the numbers square joins as the eleventh zone */
+    expect(islands).toHaveLength(11);
     expect(islands.map((i) => i.zone)).toEqual(ZONES.map((z) => z.id));
   });
 

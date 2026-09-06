@@ -52,6 +52,13 @@ export const LADDERS: readonly SkillNode[] = [
   { id: 'logic.ordering', label: 'לְסַדֵּר', prereqs: ['logic.size'] },
   { id: 'logic.cardinality', label: 'כַּמָּה בְּאֵמֶת', prereqs: ['logic.ordering'] },
   { id: 'logic.patterns', label: 'לְזַהוֹת תַּבְנִיוֹת', prereqs: ['logic.ordering'] },
+  /* stage 2 — the numbers square: the counting ladder grows up.
+     The number-line engine finally gives these rungs content:
+     sequence (the line IN ORDER), neighbors (between), and small
+     compositions (3+4 lives HERE on the line) */
+  { id: 'numbers.sequence', label: 'לִסְפֹּר בְּסֵדֶר', prereqs: ['logic.counting'] },
+  { id: 'numbers.neighbors', label: 'לְמָצֹא שְׁכָנִים', prereqs: ['numbers.sequence'] },
+  { id: 'numbers.composition', label: 'לְחַבֵּר כַּמּוּיוֹת', prereqs: ['numbers.neighbors'] },
   /* spatial: matching -> shape -> memory -> rotation */
   { id: 'spatial.matching', label: 'לְהַתְאִים צוּרוֹת', prereqs: [] },
   { id: 'spatial.shape', label: 'לְהִכָּר בְּצוּרוֹת', prereqs: ['spatial.matching'] },
