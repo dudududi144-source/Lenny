@@ -11,6 +11,7 @@ import './ui/styles/animations.css';
 import './ui/styles/shelf.css';
 import './ui/styles/garden-life.css';
 import './ui/styles/daylight.css';
+import './ui/styles/seasons.css';
 import './ui/styles/parentlens.css';
 import './ui/styles/world.css';
 

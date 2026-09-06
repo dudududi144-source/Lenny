@@ -14,14 +14,14 @@ import { WANDER_RADIUS, WORLD_WALK_RADIUS, WORLD_ISLANDS, WORLD_SIGNPOSTS, FRIEN
 import { HUB_RADIUS } from '../world/WorldLayout';
 
 describe('REGIONS — the continent beyond the garden (stage 15-B)', () => {
-  it('has 12 named regions with Hebrew names and arrival lines', () => {
-    expect(REGIONS).toHaveLength(12);
+  it('has 13 named regions with Hebrew names and arrival lines', () => {
+    expect(REGIONS).toHaveLength(13); /* stage 2: the sunrise isle joins the far ring */
     for (const r of REGIONS) {
       expect(r.name.length).toBeGreaterThan(2);
       expect(r.line.length).toBeGreaterThan(8);
       expect(r.radius).toBeGreaterThanOrEqual(170);
     }
-    expect(new Set(REGIONS.map((r) => r.id)).size).toBe(12);
+    expect(new Set(REGIONS.map((r) => r.id)).size).toBe(13);
   });
 
   it('the regions sit far from the hub, around the whole compass, and never overlap', () => {
@@ -79,7 +79,7 @@ describe('REGIONS — the continent beyond the garden (stage 15-B)', () => {
   });
 
   it('the roads reach every region and stay inside the world', () => {
-    expect(REGION_ROADS).toHaveLength(12);
+    expect(REGION_ROADS).toHaveLength(13);
     for (const road of REGION_ROADS) {
       expect(road.points.length).toBeGreaterThan(20);
       const region = regionById(road.region);

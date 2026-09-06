@@ -44,6 +44,10 @@ export function backdropThemeForZone(zone: string): BackdropTheme {
       return 'meadow';
     case 'rhythm-square':
       return 'stage';
+    /* stage 2 — the numbers square: the warm dawn gold (amber lanterns
+       under a warm sky; a new theme would be a visuals-agent decision) */
+    case 'numbers-square':
+      return 'dawn';
     case 'light-path':
     default:
       return 'dawn';

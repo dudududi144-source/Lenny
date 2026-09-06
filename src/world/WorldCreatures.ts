@@ -31,6 +31,7 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { Scene } from '@babylonjs/core/scene';
 import type { DayPhase } from '../content/dayCycle';
+import type { SeasonDressing } from '../content/seasons';
 import { islandCenter } from './WorldLayout';
 import { mulberry32 } from './worldAcorns';
 
@@ -111,6 +112,9 @@ export interface CreaturesHandle {
   setPhase(phase: DayPhase): void;
   /** standard+ decorations: evening fireflies + the sky's birds. Weak = today. */
   setAtmosphere(on: boolean): void;
+  /** seasons (stage 2.2): apply one pre-lerped season dressing — the
+   *  butterfly/fish/firefly accents shift subtly with the year. */
+  setSeasonTint(d: SeasonDressing): void;
   /** walker x/z feed the birds' distance cull (defaults keep old callers honest) */
   update(t: number, dt: number, px?: number, pz?: number): void;
   counts(): CreatureCounts;
@@ -253,6 +257,14 @@ export function buildCreatures(scene: Scene): CreaturesHandle {
         }
       }
       applyFireflyVisibility();
+    },
+    setSeasonTint(d: SeasonDressing): void {
+      /* subtle accent shifts only — the creatures stay themselves */
+      for (let i = 0; i < wingMat.length; i++) {
+        wingMat[i].emissiveColor = Color3.FromHexString(d.creature[i % d.creature.length]).scale(0.55);
+      }
+      fishMat.emissiveColor = Color3.FromHexString(d.fish).scale(0.5);
+      fireflyMat.emissiveColor = Color3.FromHexString(d.firefly).scale(1.4);
     },
     update(t: number, dt: number, px = 0, pz = 0): void {
       void dt;

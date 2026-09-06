@@ -130,6 +130,10 @@ export const SKILL_FALLBACK_LABEL: Record<string, string> = {
   'language.syllables': 'חִבּוּר הֲבָרוֹת',
   'memory.working': 'זִכָּרוֹן עוֹבֵד',
   'language.words': 'קְרִיאַת מִלָּה רִאשׁוֹנָה',
+  /* stage 2 — the numbers square's ladder */
+  'numbers.sequence': 'סְפִירָה בְּסֵדֶר',
+  'numbers.neighbors': 'שְׁכָנִים עַל קַו הַמִּסְפָּרִים',
+  'numbers.composition': 'חִבּוּר כַּמּוּיוֹת קְטַנּוֹת',
 };
 
 /* skills that crossed the mastery threshold inside the last 7 days

@@ -38,9 +38,10 @@ import '@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent';
 import { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { music, mulberry32 } from '../audio/MusicEngine';
 import { phaseNow, type DayPhase } from '../content/dayCycle';
+import { lerpSeasonDressing, seasonNow, SEASON_DRESSINGS, type Season, type SeasonDressing } from '../content/seasons';
 import {
   lerpPalette,
-  paletteForPhase,
+  paletteForPhaseAndSeason,
   paintSkyCanvas,
   skyStarRng,
   warmLightFor,
@@ -100,11 +101,13 @@ import {
   walkStepToward,
   type LandmarkDef,
   WORLD_ISLANDS,
+  WORLD_WALK_RADIUS,
 } from './WorldLayout';
 import { buildRegions, regionAt, terrainHeight, type RegionDef, type RegionsHandle } from './WorldRegions';
 import { buildClearings, type ClearingsHandle } from './WorldClearings';
 import { buildFlora, type FloraHandle } from './WorldFlora';
-import { ALL_STATIONS, nearestStation, STATION_NEAR_RADIUS, type StationBand } from './WorldStations';
+import { buildFestivalDressing, type FestivalDressingHandle } from './WorldFestivalDressing';
+import { ALL_STATIONS, nearestStation, stationPadTopY, STATION_NEAR_RADIUS, STATION_PAD_RADIUS, stationId, type StationBand } from './WorldStations';
 import { attachWorldInput } from './WorldInput';
 import { createWorldOnboard } from './WorldOnboard';
 import type { ZoneId } from '../data/garden';
@@ -170,8 +173,11 @@ export interface WorldAppEvents {
   onMeadowFind?(kind: Exclude<MeadowFindKind, 'none'>): void;
   /** The child stepped onto (or off) a game clearing's pad (stage 14). */
   onStationNear?(station: { zone: ZoneId; band: StationBand } | null): void;
-  /** A clearing pad was tapped — the games of that band are offered. */
-  onStationTap?(station: { zone: ZoneId; band: StationBand }): void;
+  /** A clearing pad was tapped — the games of that band are offered.
+   *  stage 2: `key` carries the pad's own stable id (stationId) so
+   *  mission glades (far pads sharing a theme zone's shelf) can be
+   *  told apart; zone-level consumers keep reading zone+band. */
+  onStationTap?(station: { zone: ZoneId; band: StationBand; key?: string }): void;
   /** A path acorn was gathered (stage 14): id + total this session. */
   onAcorn?(id: string, sessionTotal: number): void;
 }
@@ -388,10 +394,20 @@ export interface WorldApp {
   errand(): { x: number; z: number } | null;
   /** true while the balloon vista ride is airborne. */
   riding(): boolean;
+  /** The camera's ground basis — the SAME vectors the legs obey
+    * (WorldInput contract: ArrowUp ⇒ +f, ArrowRight ⇒ (fz,−fx)).
+    * e2e/diagnostics: the scout specs steer with this instead of
+    * inferring the heading by walking (a follow-cam swing made that
+    * inference lie, stranding the walk). */
+  camBasis(): { fx: number; fz: number; rx: number; rz: number };
   nearZone(): string | null;
   zones(): Array<{ id: string; unlocked: boolean; bloom: number }>;
   /** The hour's phase the sky is painted with (visual only). */
   skyPhase(): DayPhase;
+  /** seasons (stage 2.2): the season the world is dressed in (visual only). */
+  season(): Season;
+  /** The sky's current top color — the blended palette's first stop (e2e). */
+  skyTint(): string;
   /** Ambient life report (bridge). */
   life(): CreatureCounts;
   /** How many path lanterns are currently lit (bridge). */
@@ -445,6 +461,10 @@ export interface WorldAppOptions {
   acorns?: ReadonlyArray<string>;
   /** The scarf the fox wears from the first frame (the well's memory). */
   scarf?: string | null;
+  /** seasons (stage 2.2): the festival-of-the-week place — the shell
+   *  derives it (seasonJourney + its local visit note); the world only
+   *  dresses the spot. */
+  festival?: { place: string } | null;
 }
 
 export async function createWorldApp(
@@ -486,9 +506,12 @@ export async function createWorldApp(
   scene.imageProcessingConfiguration.exposure = 1.06;
   scene.imageProcessingConfiguration.contrast = 1.16;
 
-  /* the day the child walks into (visual only — hour never touches play) */
+  /* the day the child walks into (visual only — hour never touches play).
+     seasons (stage 2.2): the season leans into the same palette —
+     the sky/ground start in this season's air, from the first frame. */
   let phase: DayPhase = phaseNow();
-  let palette: WorldPalette = paletteForPhase(phase);
+  let season: Season = seasonNow();
+  let palette: WorldPalette = paletteForPhaseAndSeason(phase, season);
   const sky = buildSky(scene, palette);
   const ground = buildGround(scene, palette);
 
@@ -605,6 +628,22 @@ export async function createWorldApp(
   };
   applyPalette(palette);
 
+  /* ---------- seasons (stage 2.2) ----------
+     The living dressing (tufts, shrubs, wild flowers, meadow crowns,
+     creature accents) wears the season too. WorldApp owns the easing:
+     every value the handles receive is already lerped, on the SAME
+     slow monotonic 9-second clock the sky turns with — nothing in the
+     garden ever snaps. Boot applies the season instantly (before the
+     first frame); mid-session season turns ride the dayBlend. */
+  let dressingNow: SeasonDressing = SEASON_DRESSINGS[season];
+  let dressingFrom: SeasonDressing = dressingNow;
+  let dressingTo: SeasonDressing = dressingNow;
+  flora.setSeasonTint(dressingNow);
+  meadow.setSeasonTint(dressingNow);
+  creatures.setSeasonTint(dressingNow);
+  /* the festival of the week — one dressed place, built for this boot */
+  const festivalDressing: FestivalDressingHandle = buildFestivalDressing(scene, options.festival?.place ?? null);
+
   /* glow is DECORATION: created only when the device proves fast, disposed
      when it stops being true (the same stewardship as the shadows — a
      slow device gets its framerate, not its halos) */
@@ -673,8 +712,29 @@ export async function createWorldApp(
 
   /* ---------- first-visit flyover (WorldOnboard owns the tour) ---------- */
 
+  /* stage 2 — the e2e scout seed (the lenny-world-hold pattern):
+     `lenny-world-scout` = "x,z" moves the WALK SPAWN for the scout
+     specs, whose journeys cross a continent the stroll bound must
+     keep a child's random tap from crossing. A child never sets
+     this; nothing after boot reads or writes it, and the world
+     behaves byte-for-byte as usual from the seeded spot on. */
+  const scoutSeed = (() => {
+    try {
+      const m = /^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/.exec(
+        (localStorage.getItem('lenny-world-scout') ?? '').trim(),
+      );
+      if (!m) return null;
+      const x = Number(m[1]);
+      const z = Number(m[2]);
+      if (!Number.isFinite(x) || !Number.isFinite(z)) return null;
+      if (Math.hypot(x, z) > WORLD_WALK_RADIUS) return null;
+      return { x, z };
+    } catch {
+      return null;
+    }
+  })();
   /* the journey starts at the first island — that is where the eye rests */
-  const home = islandCenter('light-path');
+  const home = scoutSeed ?? islandCenter('light-path');
   const playPose: CameraPose = {
     alpha: CHILD_CAMERA_START.startAlpha,
     beta: CHILD_CAMERA_START.startBeta,
@@ -701,14 +761,21 @@ export async function createWorldApp(
      The ride is a VIEW: no visits, no arrivals, no ledger writes —
      and every place stays walkable as before. */
   const balloonPadSpot = (() => {
-    const len = Math.hypot(home.x, home.z);
+    /* the deck is a home-meadow feature: it anchors beside the CANONICAL
+       home island — the same spot every child's world paints it — never
+       beside a boot-seeded stroll spawn. (The e2e scout seed moves the
+       WALK SPAWN only; without this anchor it dragged the balloon into
+       a far isle's walk path, where a first step could lift the fox
+       into the 30s vista mid-journey.) */
+    const anchor = scoutSeed ? islandCenter('light-path') : home;
+    const len = Math.hypot(anchor.x, anchor.z);
     if (len < 0.5) return { x: -9, z: 0 };
     /* a side-step, not a radial step: the deck sits BESIDE the home
        island, off the first camera's sight line — the child spawns
        looking at the garden, never at a wall of balloon canopy */
-    const px = -home.z / len;
-    const pz = home.x / len;
-    return { x: home.x + px * 9, z: home.z + pz * 9 };
+    const px = -anchor.z / len;
+    const pz = anchor.x / len;
+    return { x: anchor.x + px * 9, z: anchor.z + pz * 9 };
   })();
   const balloon: WorldBalloonHandle = createWorldBalloon(scene, balloonPadSpot.x, balloonPadSpot.z);
   let rideStart: number | null = null;
@@ -1347,11 +1414,17 @@ export async function createWorldApp(
   const dayInterval = window.setInterval(() => {
     if (paused || disposed) return;
     const now = phaseNow();
-    if (now !== phase && blendFrom === null) {
+    const nowSeason = seasonNow();
+    /* seasons (stage 2.2): a season turn starts the same gentle blend
+       as a day turn — one mechanism, one slow monotonic clock */
+    if ((now !== phase || nowSeason !== season) && blendFrom === null) {
       blendFrom = palette;
-      blendTarget = paletteForPhase(now);
+      blendTarget = paletteForPhaseAndSeason(now, nowSeason);
       blendStart = performance.now();
+      dressingFrom = dressingNow;
+      dressingTo = SEASON_DRESSINGS[nowSeason];
       phase = now;
+      season = nowSeason;
       creatures.setPhase(phase); /* creature gates flip with the target */
     }
   }, 30_000);
@@ -1359,8 +1432,15 @@ export async function createWorldApp(
     if (paused || disposed || blendFrom === null || blendTarget === null) return;
     const k = Math.min(1, (performance.now() - blendStart) / DAY_BLEND_MS);
     applyPalette(lerpPalette(blendFrom, blendTarget, k));
+    /* seasons (stage 2.2): the dressing eases on the same clock —
+       k is monotonic 0→1, so no color ever flickers */
+    dressingNow = lerpSeasonDressing(dressingFrom, dressingTo, k);
+    flora.setSeasonTint(dressingNow);
+    meadow.setSeasonTint(dressingNow);
+    creatures.setSeasonTint(dressingNow);
     if (k >= 1) {
       applyPalette(blendTarget); /* land exactly on the phase palette */
+      dressingNow = dressingTo;
       blendFrom = null;
       blendTarget = null;
     }
@@ -1474,7 +1554,11 @@ export async function createWorldApp(
         try {
           /* far pads forward their THEME zone (the shelf borrows that
              zone's catalog; 'cloud'/'star' never reach the shell) */
-          events.onStationTap?.({ zone: spot.zone as ZoneId, band: band as StationBand });
+          events.onStationTap?.({
+            zone: spot.zone as ZoneId,
+            band: band as StationBand,
+            key: stationId(spot),
+          });
         } catch {
           /* a clearing tap never crashes the garden */
         }
@@ -1526,6 +1610,14 @@ export async function createWorldApp(
     presencePos: () => ({ x: presencePos.x, z: presencePos.z }),
     errand: () => (walkTarget ? { ...walkTarget } : null),
     riding: () => rideStart !== null,
+    camBasis: () => {
+      let fx = camera.target.x - camera.globalPosition.x;
+      let fz = camera.target.z - camera.globalPosition.z;
+      const fl = Math.hypot(fx, fz) || 1;
+      fx /= fl;
+      fz /= fl;
+      return { fx, fz, rx: fz, rz: -fx };
+    },
     nearZone: () => near,
     /* zones carry their layout coords now (stage 11): the compass,
        the parent lens and the e2e bridge all read one honest map */
@@ -1535,6 +1627,8 @@ export async function createWorldApp(
         return { ...z, x: p?.x ?? 0, z: p?.z ?? 0 };
       }),
     skyPhase: () => phase,
+    season: () => season,
+    skyTint: () => palette.skyTop,
     life: () => creatures.counts(),
     lanterns: () => lanterns.lit(),
     setFoundLandmarks: (ids) => landmarks.setFound(new Set(ids)),
@@ -1573,7 +1667,21 @@ export async function createWorldApp(
     fillQuestGap: (color) => questProps.fillGap(color),
     landmarkScreens: () => landmarks.spots(projectToCanvas),
     propScreens: () => questProps.spots(projectToCanvas),
-    screenOf: (x, z) => projectToCanvas(new Vector3(x, 0.15, z)),
+    screenOf: (x, z) => {
+      /* project from the ground's TRUE top — the meadow base on the
+         flat heart, the rolling terrain beyond it, and a raised pad's
+         own surface where one sits. A pixel projected from UNDER the
+         ground reads a different world than the eye sees (the scout's
+         pad taps hit grass while aiming at the disc). */
+      let y = 0.15;
+      if (Math.hypot(x, z) >= 148) y = terrainHeight(x, z) + 0.15;
+      for (const s of ALL_STATIONS) {
+        if (Math.hypot(x - s.x, z - s.z) <= STATION_PAD_RADIUS + 0.1) {
+          y = Math.max(y, stationPadTopY(s) + 0.02);
+        }
+      }
+      return projectToCanvas(new Vector3(x, y, z));
+    },
     worldPhase: () => (onboard.active() ? 'onboarding' : 'exploring'),
     lennyScreen: () => projectToCanvas(lenny.worldPos()),
     refresh: (fresh: GardenData, grewZones?: ReadonlySet<string>) => {
@@ -1616,6 +1724,7 @@ export async function createWorldApp(
       window.clearInterval(dayInterval);
       window.clearInterval(dayBlend);
       window.clearInterval(shadowProbe);
+      festivalDressing.dispose();
       shadows?.dispose();
       glow?.dispose();
       fx.dispose();

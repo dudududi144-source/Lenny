@@ -37,7 +37,7 @@ test('a short tap walks the presence point to the grass', async ({ page }) => {
   const start = await page.evaluate(() => window.__lennyWorld?.presencePos());
   /* the journey starts ON light-path */
   const home = await page.evaluate(() => window.__lennyWorld?.zones());
-  expect(home!.length).toBe(10);
+  expect(home!.length).toBe(11); /* stage 2: the numbers square */
 
   /* tap below the center — open grass toward the world center */
   await tapAt(page, 0.5, 0.72);

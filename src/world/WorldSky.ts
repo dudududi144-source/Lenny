@@ -24,6 +24,7 @@
  * ============================================================ */
 
 import type { DayPhase } from '../content/dayCycle';
+import { SEASON_TINTS, type Season } from '../content/seasons';
 
 /* ---------- the palette shape (lives here; WorldApp consumes it) ---------- */
 
@@ -212,6 +213,48 @@ export function paletteChanged(a: WorldPalette, b: WorldPalette): boolean {
     a.sunIntensity !== b.sunIntensity ||
     a.hemiIntensity !== b.hemiIntensity
   );
+}
+
+/* ---------- stage 2.2: the season leans into the hour (pure) ----------
+ *
+ * The hour keeps its identity (midday stays midday, night stays
+ * night) — the season breathes through it at a fixed gentle strength.
+ * Day leans 38%, night only 20% (night must stay night). The values
+ * come from content/seasons.ts (SEASON_TINTS) and are unit-pinned:
+ * winter is soft pale FROST, never indigo, never gloomy.
+ * WorldApp consumes paletteForPhaseAndSeason; the existing 160ms
+ * dayBlend tick eases season turns with the same 9-second monotonic
+ * lerp it already uses for day turns — no new tick, no new flasher.
+ */
+
+export const SEASON_DAY_STRENGTH = 0.38;
+export const SEASON_NIGHT_STRENGTH = 0.2;
+
+/** The hour palette with one season's air leaned in (pure, total). */
+export function seasonize(p: WorldPalette, season: Season): WorldPalette {
+  const t = SEASON_TINTS[season] ?? SEASON_TINTS.spring;
+  const day = !p.moon;
+  const k = day ? SEASON_DAY_STRENGTH : SEASON_NIGHT_STRENGTH;
+  return {
+    ...p,
+    /* the night sky leans toward the season's own NIGHT stops — never
+       the day's (a frost morning must not frost the stars) */
+    skyTop: lerpHex(p.skyTop, day ? t.skyTop : t.nightTop, k),
+    skyMid: lerpHex(p.skyMid, day ? t.skyMid : t.nightMid, k),
+    skyLow: lerpHex(p.skyLow, day ? t.skyLow : t.nightLow, k),
+    skyHorizon: lerpHex(p.skyHorizon, day ? t.skyHorizon : t.nightHorizon, k),
+    cloudTint: lerpHex(p.cloudTint, t.cloudTint, k),
+    grassBase: lerpHex(p.grassBase, t.grassBase, k),
+    grassDark: lerpHex(p.grassDark, t.grassDark, k),
+    grassLight: lerpHex(p.grassLight, t.grassLight, k),
+    hemiGround: lerpHex(p.hemiGround, t.hemiGround, k),
+    fogColor: lerpHex(p.fogColor, t.fogColor, k),
+  };
+}
+
+/** The palette the sky is painted with this hour AND this season. */
+export function paletteForPhaseAndSeason(phase: DayPhase, season: Season): WorldPalette {
+  return seasonize(paletteForPhase(phase), season);
 }
 
 /* ---------- stage 15-D: gentle day-night blending (pure) ---------- */

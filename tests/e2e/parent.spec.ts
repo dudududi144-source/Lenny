@@ -44,7 +44,7 @@ test('wrong answer keeps the dashboard locked; correct answer opens it', async (
   }
   await expect(page.locator('.parent-dashboard')).toBeVisible();
   await expect(page.locator('#parent-screen .parent-title').last()).toContainText('מַה שֶּׁהַגַּן מְסַפֵּר');
-  await expect(page.locator('.parent-zone-row')).toHaveCount(10);
+  await expect(page.locator('.parent-zone-row')).toHaveCount(11); /* stage 2: the numbers square */
   expect(errors).toEqual([]);
 });
 

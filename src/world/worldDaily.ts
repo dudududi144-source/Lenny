@@ -17,6 +17,7 @@
  * ============================================================ */
 
 import { LANDMARKS } from './WorldLayout';
+import { REGIONS, type RegionId } from './WorldRegions';
 
 export const WORLD_DAILY_KEY = 'lenny-world-daily-v1';
 export const DAILY_TARGETS = 3;
@@ -74,6 +75,18 @@ export function dailyTargets(dayKey: string): string[] {
 export interface DailyState {
   day: string;
   done: string[];
+}
+
+/**
+ * The day's mission-hint region (stage 2, additive — dailyTargets is
+ * untouched): the region whose mission chain (zoneMissions.REGION_CHAINS)
+ * takes its turn today. Deterministic in the day key like dailyTargets,
+ * the whole region wheel rotates — every region, every device, the same.
+ * A pointer, never a deadline: the chains wait whether or not today's
+ * hint names them (ETHICS — offered, never forced).
+ */
+export function missionHintFor(dayKey: string): RegionId {
+  return REGIONS[dayHash(dayKey) % REGIONS.length].id;
 }
 
 /** Local-date bucket key — the child's own midnight (mirrors worldQuests). */

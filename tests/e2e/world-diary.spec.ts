@@ -56,9 +56,10 @@ test('a world session writes the diary: open, arrival, shelf — whitelisted key
   expect(Object.keys(zones)).toEqual(['light-path']); /* no wandering yet — honest counts */
 
   /* the schema carries ONLY whitelisted keys — no identifiers, ever
-     (stage 15-C: +gathers +well, still counters only) */
+     (stage 15-C: +gathers +well; stage 2: +missions, the region-chain
+     step counter — still counters only) */
   expect(Object.keys(today).sort()).toEqual([
-    'arrivals', 'gathers', 'ms', 'opens', 'picks', 'shelfOpens', 'well', 'zones',
+    'arrivals', 'gathers', 'missions', 'ms', 'opens', 'picks', 'shelfOpens', 'well', 'zones',
   ]);
   expect(Object.keys(diary as Record<string, unknown>).sort()).toEqual(['days', 'v']);
   expect(errors).toEqual([]);
@@ -86,7 +87,7 @@ test('the parent lens sees the world visit — a new card with the 10 islands', 
   await expect(card).toContainText('הַגַּן הַתְּלַת-מֶמְדִּי');
 
   /* the spiral map always shows — all 10 islands, even the quiet ones */
-  await expect(page.locator('.parent-world-zone-row')).toHaveCount(10);
+  await expect(page.locator(".parent-world-zone-row")).toHaveCount(11); /* stage 2 */
   const first = page.locator('.parent-world-zone-row').first();
   await expect(first).toContainText('שְׁבִיל הָאוֹר');
   await expect(first.locator('.parent-world-count')).toHaveText('1');

@@ -6,6 +6,7 @@ import creativityMeadow from '../assets/zones/creativity-meadow.svg?raw';
 import feelingsGarden from '../assets/zones/feelings-garden.svg?raw';
 import lightPath from '../assets/zones/light-path.svg?raw';
 import memoryHill from '../assets/zones/memory-hill.svg?raw';
+import numbersSquare from '../assets/zones/numbers-square.svg?raw';
 import rhythmSquare from '../assets/zones/rhythm-square.svg?raw';
 import spaceSky from '../assets/zones/space-sky.svg?raw';
 import thinkingForest from '../assets/zones/thinking-forest.svg?raw';
@@ -18,6 +19,7 @@ export const ZONE_ICONS: Record<string, string> = {
   'feelings-garden': feelingsGarden,
   'light-path': lightPath,
   'memory-hill': memoryHill,
+  'numbers-square': numbersSquare,
   'rhythm-square': rhythmSquare,
   'space-sky': spaceSky,
   'thinking-forest': thinkingForest,

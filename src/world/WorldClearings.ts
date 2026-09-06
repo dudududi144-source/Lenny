@@ -26,7 +26,7 @@ import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import type { Scene } from '@babylonjs/core/scene';
 import { ZONES, type ZoneId } from '../data/garden';
-import { ALL_STATIONS, stationId, stationPadKey, type StationBand, type StationSpot, STATION_PAD_RADIUS } from './WorldStations';
+import { ALL_STATIONS, stationId, stationPadKey, stationPadTopY, type StationBand, type StationSpot, STATION_PAD_RADIUS } from './WorldStations';
 import { ACORN_SPOTS } from './worldAcorns';
 import { REGIONS, terrainHeight } from './WorldRegions';
 
@@ -185,7 +185,13 @@ export function buildClearings(scene: Scene): ClearingsHandle {
       scene,
     );
     pad.rotation.x = Math.PI / 2;
-    pad.position.y = 0.045;
+    /* stage 2 fix (surfaced by the world-scout e2e): far clearings sit
+       on ROLLING terrain — a disc lifted a fixed 0.045 above the CENTER
+       height buries its far rim on any slope, and a buried rim both
+       clips visually and eats the pick ray (the tap reads as grass).
+       The pad clears the highest terrain point across its own disc —
+       the same pure height the screen projection reads (one truth). */
+    pad.position.y = stationPadTopY(spot) - terrainHeight(spot.x, spot.z);
     pad.material = padMat;
     pad.parent = sRoot;
     pad.isPickable = true;

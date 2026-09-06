@@ -23,6 +23,7 @@ import { TracePathScene } from './TracePath';
 import { SoundHuntScene } from './SoundHunt';
 import { RhymePickScene } from './RhymePick';
 import { SyllableBuildScene } from './SyllableBuild';
+import { NumberLineScene } from './NumberLine';
 
 /* kind → scene key (mirrors builder/GameFactory's mapping without the
    Phaser dependency — the new shell must never import Phaser). */
@@ -49,6 +50,8 @@ const KIND_TO_SCENE: Record<GameKind, string> = {
   'rhyme-pick': 'rhyme-pick',
   /* round E (WO-05) — the literacy ladder's second rung */
   'syllable-build': 'syllable-build',
+  /* stage 2 — the numbers wave: the lantern number line */
+  'number-line': 'number-line',
 };
 
 /* stage 15-C: the five new unique scenes do NOT own a kind — they ride
@@ -86,6 +89,8 @@ export const SCENE_REGISTRY: Record<string, SceneFactory> = {
   'rhyme-pick': (ctx) => new RhymePickScene(ctx),
   /* round E (WO-05) — the syllables speak */
   'syllable-build': (ctx) => new SyllableBuildScene(ctx),
+  /* stage 2 — the numbers wave */
+  'number-line': (ctx) => new NumberLineScene(ctx),
 };
 
 export function sceneKeyForSpec(spec: GameSpec): string {

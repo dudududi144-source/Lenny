@@ -136,6 +136,24 @@ const SEED_DISPLAY: Record<string, string> = {
   'syllable-build-8': 'הַמִּלָּה אַבָּא',
   'syllable-build-9': 'הַמִּלָּה אִמָּא',
   'syllable-build-10': 'אַלּוּף הַהֲבָרוֹת',
+  /* stage 2 — the numbers wave: the lantern number line + the
+     square's tap-to-count lanterns */
+  'number-line-1': 'הַפָּנָס הָרִאשׁוֹן',
+  'number-line-2': 'עוֹד פָּנָסִים עַל הַקַּו',
+  'number-line-3': 'הַחֲלוֹן הֶחָבוּי',
+  'number-line-4': 'סְפִירָה מֵהָעֲגָנִים',
+  'number-line-5': 'כַּמּוּיוֹת מִתְחַבְּרוֹת',
+  'number-line-6': 'עוֹד חִיבּוּרִים',
+  'number-line-7': 'הַקַּו הָאָרֹךְ',
+  'number-line-8': 'הַבַּיִת הֶחָשׁוּךְ',
+  'number-line-9': 'שְׁכָנִים בַּלַּיְלָה',
+  'number-line-10': 'אַלּוּף הַשְּׁכָנִים',
+  'count-lanterns-1': 'סְפִירַת פָּנָסִים',
+  'count-lanterns-2': 'פָּנָסִים נוֹפְלִים',
+  'count-lanterns-3': 'הַסְּפִירָה הַמְדֻיֶּקֶת',
+  'count-lanterns-4': 'אָסֶף הָאוֹרוֹת',
+  'count-lanterns-5': 'סוּפַת הַפָּנָסִים',
+  'count-lanterns-6': 'אַלּוּף הַסְּפִירָה',
 };
 
 /** The name a child (or parent) reads on a shelf card — Hebrew for
@@ -180,12 +198,20 @@ export const TIER_UNLOCK_AFTER = 3;
 /**
  * A tier-t game opens when some tier-(t-1) game of the SAME category
  * was completed ×3 (t=0 always open). Reads real recorded finishes
- * (lenny-game-finishes-v1) — nothing invented.
+ * (lenny-game-finishes-v1) — nothing invented. Stage 2: the pool of
+ * "games of the category" is the SEED SPINE + the derived catalog —
+ * the hand-written specs are real games a child really finished (the
+ * numbers category is registry-ONLY, so its whole ladder lives on
+ * seeds; every other category just gains honest extra evidence).
  */
+function categorySpecs(category: GameCategory): GameSpec[] {
+  return [...GAME_REGISTRY, ...SPEC_CATALOG].filter((s) => s.category === category);
+}
+
 export function tierUnlocked(category: GameCategory, tier: number, exceptSpecId?: string): boolean {
   if (tier <= 0) return true;
-  const prev = SPEC_CATALOG.filter(
-    (s) => s.category === category && s.baseTier === tier - 1 && s.id !== exceptSpecId,
+  const prev = categorySpecs(category).filter(
+    (s) => s.baseTier === tier - 1 && s.id !== exceptSpecId,
   );
   return prev.some((s) => finishCountOf(s.id) >= TIER_UNLOCK_AFTER);
 }
@@ -194,9 +220,9 @@ export function tierUnlocked(category: GameCategory, tier: number, exceptSpecId?
 export function tierMissing(category: GameCategory, tier: number, exceptSpecId?: string): number {
   if (tierUnlocked(category, tier, exceptSpecId)) return 0;
   const best = Math.max(
-    ...SPEC_CATALOG.filter((s) => s.category === category && s.baseTier === tier - 1).map((s) =>
-      finishCountOf(s.id),
-    ),
+    ...categorySpecs(category)
+      .filter((s) => s.baseTier === tier - 1)
+      .map((s) => finishCountOf(s.id)),
     0,
   );
   return Math.max(0, TIER_UNLOCK_AFTER - best);

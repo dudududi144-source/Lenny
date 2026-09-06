@@ -113,7 +113,17 @@ export function buildLandmarks(scene: Scene): LandmarksHandle {
   violetMat.diffuseColor = hex('#9a7fd0');
   violetMat.specularColor = new Color3(0.03, 0.03, 0.05);
 
-  const allMats = [barkMat, leafMat, waterMat, stoneMat, goldMat, roseMat, tealMat, sandMat, crystalMat, redMat, violetMat];
+  /* stage 2: the sunrise isle — warm coral + a pale shell white
+     (golds / rose / coral only; never indigo, never dark) */
+  const coralMat = new StandardMaterial('lm-coral', scene);
+  coralMat.diffuseColor = hex('#f0976a');
+  coralMat.emissiveColor = hex('#ffab72').scale(0.25);
+  coralMat.specularColor = new Color3(0.07, 0.05, 0.04);
+  const whiteShellMat = new StandardMaterial('lm-shell', scene);
+  whiteShellMat.diffuseColor = hex('#f6ead9');
+  whiteShellMat.specularColor = new Color3(0.06, 0.05, 0.05);
+
+  const allMats = [barkMat, leafMat, waterMat, stoneMat, goldMat, roseMat, tealMat, sandMat, crystalMat, redMat, violetMat, coralMat, whiteShellMat];
   const allMeshes: Mesh[] = [];
 
   /* the parts of the CURRENT landmark, merged into one mesh per place —
@@ -1699,6 +1709,127 @@ export function buildLandmarks(scene: Scene): LandmarksHandle {
         rail.material = leafMat;
         break;
       }
+      /* ---------- stage 2: אִי הַזְּרִיחָה — warm golds / rose / coral ---------- */
+      case 'dawn-lighthouse': {
+        /* the sunrise isle's hero: a rose-striped tower with a warm
+           lantern room, ~15u — the tallest thing on the east coast */
+        const base = mesh(`landmark-${l.id}-b`, MeshBuilder.CreateCylinder(`landmark-${l.id}-b`, { diameterBottom: 4.6, diameterTop: 3.2, height: 2.2, tessellation: 12 }, scene));
+        base.position.set(l.x, 1.1 + gy, l.z);
+        base.material = stoneMat;
+        for (let i = 0; i < 4; i++) {
+          const band = mesh(`landmark-${l.id}-t${i}`, MeshBuilder.CreateCylinder(`landmark-${l.id}-t${i}`, { diameterBottom: 3.0 - i * 0.42, diameterTop: 2.7 - i * 0.42, height: 2.9, tessellation: 12 }, scene));
+          band.position.set(l.x, 3.55 + i * 2.85 + gy, l.z);
+          band.material = i % 2 === 0 ? roseMat : sandMat;
+        }
+        const gallery = mesh(`landmark-${l.id}-g`, MeshBuilder.CreateCylinder(`landmark-${l.id}-g`, { diameter: 2.1, height: 0.24, tessellation: 12 }, scene));
+        gallery.position.set(l.x, 15.1 + gy, l.z);
+        gallery.material = barkMat;
+        const lamp = mesh(`landmark-${l.id}-l`, MeshBuilder.CreateCylinder(`landmark-${l.id}-l`, { diameter: 1.5, height: 1.5, tessellation: 10 }, scene));
+        lamp.position.set(l.x, 15.95 + gy, l.z);
+        lamp.material = goldMat;
+        const cap = mesh(`landmark-${l.id}-c`, MeshBuilder.CreateCylinder(`landmark-${l.id}-c`, { diameterTop: 0, diameterBottom: 1.9, height: 1.1, tessellation: 10 }, scene));
+        cap.position.set(l.x, 17.2 + gy, l.z);
+        cap.material = redMat;
+        break;
+      }
+      case 'rose-shore': {
+        /* a pink-pebble beach: soft rose stones scattered by the tide */
+        for (let i = 0; i < 9; i++) {
+          const ang = (i / 9) * Math.PI * 2;
+          const rr = 1.3 + (i % 3) * 0.9;
+          const pebble = mesh(`landmark-${l.id}-p${i}`, MeshBuilder.CreateSphere(`landmark-${l.id}-p${i}`, { diameter: 0.6 + (i % 4) * 0.22, segments: 6 }, scene));
+          pebble.scaling.y = 0.5;
+          pebble.position.set(l.x + Math.cos(ang) * rr, 0.14 + gy, l.z + Math.sin(ang) * rr);
+          pebble.material = i % 3 === 0 ? roseMat : sandMat;
+        }
+        for (let i = 0; i < 3; i++) {
+          const shell = mesh(`landmark-${l.id}-s${i}`, MeshBuilder.CreateSphere(`landmark-${l.id}-s${i}`, { diameter: 0.34, segments: 5 }, scene));
+          shell.scaling.y = 0.55;
+          shell.position.set(l.x + (i - 1) * 1.7, 0.12 + gy, l.z + 2.2 - (i % 2) * 0.7);
+          shell.material = whiteShellMat;
+        }
+        break;
+      }
+      case 'sun-gate': {
+        /* a coral arch that faces the sunrise, ~7u */
+        for (const sx of [-2.4, 2.4]) {
+          const leg = mesh(`landmark-${l.id}-l${sx > 0 ? 'r' : 'l'}`, MeshBuilder.CreateCylinder(`landmark-${l.id}-l${sx > 0 ? 'r' : 'l'}`, { diameterBottom: 1.5, diameterTop: 1.2, height: 5.4, tessellation: 9 }, scene));
+          leg.position.set(l.x + sx, 2.7 + gy, l.z);
+          leg.material = redMat;
+        }
+        const crown = mesh(`landmark-${l.id}-c`, MeshBuilder.CreateTorus(`landmark-${l.id}-c`, { diameter: 5.6, thickness: 0.9, tessellation: 14 }, scene));
+        crown.position.set(l.x, 5.4 + gy, l.z);
+        crown.scaling.y = 0.62;
+        crown.material = coralMat;
+        break;
+      }
+      case 'morning-pool': {
+        /* a pool that mirrors the dawn — a rose-gold mirror in a stone rim */
+        const rim = mesh(`landmark-${l.id}-r`, MeshBuilder.CreateTorus(`landmark-${l.id}-r`, { diameter: 4.6, thickness: 0.38, tessellation: 14 }, scene));
+        rim.position.set(l.x, 0.12 + gy, l.z);
+        rim.scaling.y = 0.42;
+        rim.material = stoneMat;
+        const water = mesh(`landmark-${l.id}-w`, MeshBuilder.CreateDisc(`landmark-${l.id}-w`, { radius: 2.1, tessellation: 18 }, scene));
+        water.position.set(l.x, 0.08 + gy, l.z);
+        water.rotation.x = Math.PI / 2;
+        water.material = roseMat;
+        const drop = mesh(`landmark-${l.id}-d`, MeshBuilder.CreateSphere(`landmark-${l.id}-d`, { diameter: 0.3, segments: 6 }, scene));
+        drop.position.set(l.x, 0.3 + gy, l.z + 1.2);
+        drop.material = goldMat;
+        break;
+      }
+      case 'gold-meadow': {
+        /* a glade of golden grass — warm quills that read as sunlight */
+        for (let i = 0; i < 8; i++) {
+          const ang = (i / 8) * Math.PI * 2 + 0.25;
+          const rr = 1.0 + (i % 3) * 0.85;
+          const quill = mesh(`landmark-${l.id}-q${i}`, MeshBuilder.CreateCylinder(`landmark-${l.id}-q${i}`, { diameterTop: 0.03, diameterBottom: 0.14, height: 0.9 + (i % 3) * 0.35, tessellation: 5 }, scene));
+          quill.position.set(l.x + Math.cos(ang) * rr, 0.45 + gy, l.z + Math.sin(ang) * rr);
+          quill.rotation.z = (i % 2 === 0 ? 1 : -1) * 0.1;
+          quill.material = goldMat;
+        }
+        const tuft = mesh(`landmark-${l.id}-t`, MeshBuilder.CreateSphere(`landmark-${l.id}-t`, { diameter: 1.4, segments: 6 }, scene));
+        tuft.scaling.y = 0.4;
+        tuft.position.set(l.x, 0.2 + gy, l.z);
+        tuft.material = goldMat;
+        break;
+      }
+      case 'shell-chimes': {
+        /* shells on strings from a driftwood frame — the wind's morning song */
+        for (const sx of [-1.1, 1.1]) {
+          const leg = mesh(`landmark-${l.id}-l${sx > 0 ? 'r' : 'l'}`, MeshBuilder.CreateCylinder(`landmark-${l.id}-l${sx > 0 ? 'r' : 'l'}`, { diameter: 0.16, height: 2.6, tessellation: 6 }, scene));
+          leg.position.set(l.x + sx, 1.3 + gy, l.z);
+          leg.material = barkMat;
+        }
+        const bar = mesh(`landmark-${l.id}-bar`, MeshBuilder.CreateBox(`landmark-${l.id}-bar`, { width: 2.8, height: 0.16, depth: 0.2 }, scene));
+        bar.position.set(l.x, 2.6 + gy, l.z);
+        bar.material = barkMat;
+        for (let i = 0; i < 4; i++) {
+          const hx = l.x - 1.05 + i * 0.7;
+          const string = mesh(`landmark-${l.id}-s${i}`, MeshBuilder.CreateCylinder(`landmark-${l.id}-s${i}`, { diameter: 0.02, height: 0.5 + (i % 2) * 0.35, tessellation: 4 }, scene));
+          string.position.set(hx, 2.25 - (i % 2) * 0.17 + gy, l.z);
+          string.material = barkMat;
+          const shell = mesh(`landmark-${l.id}-c${i}`, MeshBuilder.CreateSphere(`landmark-${l.id}-c${i}`, { diameter: 0.3, segments: 5 }, scene));
+          shell.scaling.y = 0.6;
+          shell.position.set(hx, 1.85 - (i % 2) * 0.35 + gy, l.z);
+          shell.material = whiteShellMat;
+        }
+        break;
+      }
+      case 'coral-stones': {
+        /* a small circle of warm coral stones (someone arranged them) */
+        for (let i = 0; i < 7; i++) {
+          const ang = (i / 7) * Math.PI * 2;
+          const stone = mesh(`landmark-${l.id}-s${i}`, MeshBuilder.CreateIcoSphere(`landmark-${l.id}-s${i}`, { radius: 0.44 - (i % 2) * 0.1, subdivisions: 1 }, scene));
+          stone.scaling.y = 0.7;
+          stone.position.set(l.x + Math.cos(ang) * 1.7, 0.24 + gy, l.z + Math.sin(ang) * 1.7);
+          stone.material = coralMat;
+        }
+        const heart = mesh(`landmark-${l.id}-h`, MeshBuilder.CreateIcoSphere(`landmark-${l.id}-h`, { radius: 0.34, subdivisions: 1 }, scene));
+        heart.position.set(l.x, 0.2 + gy, l.z);
+        heart.material = goldMat;
+        break;
+      }
     }
 
     /* merge the place's static parts into ONE mesh (multi-material keeps
@@ -1751,6 +1882,7 @@ export function buildLandmarks(scene: Scene): LandmarksHandle {
     'buried-ship', 'ruined-gate', 'crystal-cluster', 'stone-circle',
     'honey-tree', 'snow-friend', 'star-stone',
     'lantern-tree', 'crystal-peak', 'rainbow-tower', 'tide-pools',
+    'dawn-lighthouse',
   ]);
   for (const l of LANDMARKS) {
     const bgy = terrainHeight(l.x, l.z);

@@ -109,6 +109,19 @@ export const ZONE_EVIDENCE: readonly ZoneEvidence[] = [
     sentence: 'כָּאן מִתְאַמְּנִים לִנְשֹׁם נְשִׁימָה אֲרֻכָּה וּלְהִרְגַּע בְּעַצְמִנוּ — בְּלִי מָהִירוּת וּבְלִי לַחַץ.',
     sources: 'Flook 2015',
   },
+  {
+    /* stage 2 — the numbers square. Honest practice wording only: the
+       child PRACTICES finding numbers on a line, naming neighbors and
+       joining small quantities. No outcome claims. The anchor is the
+       linear number-board-game line of research (Ramani & Siegler 2008,
+       Child Development) — near-transfer-adjacent numerical practice,
+       which is exactly what the register here may say. */
+    zone: 'numbers-square',
+    skills: ['קַו הַמִּסְפָּרִים', 'שְׁכָנִים וְחִיבּוּר קָטָן'],
+    ef: [],
+    sentence: 'כָּאן מִתְאַמְּנִים לְמָצֹא מִסְפָּרִים עַל קַו הַמִּסְפָּרִים, לְזַהוֹת שְׁכָנִים וּלְחַבֵּר כַּמּוּיוֹת קְטַנּוֹת — בְּלִי מָהִירוּת וּבְלִי לַחַץ.',
+    sources: 'Ramani & Siegler 2008',
+  },
 ];
 
 /** Warm Hebrew labels for the EF badges (parent-facing, niqqud). */

@@ -16,9 +16,21 @@ import { freshGarden, LocalProgressStore, isUnlocked, consumeNewZones, type Gard
 import { GARDEN_TEXT, QUEST_TEXT, getZone, type ZoneId } from '../data/garden';
 import { FRIENDS, LANDMARKS, WORLD_ISLANDS, zoneHint, type LandmarkDef } from './WorldLayout';
 import { ALL_STATIONS, stationId } from './WorldStations';
-import { REGIONS, type RegionDef } from './WorldRegions';
+import { REGIONS, type RegionDef, type RegionId } from './WorldRegions';
 import { WorldDaily } from './worldDaily';
+import {
+  chainComplete,
+  gladeForStep,
+  loadZoneMissions,
+  nextStep,
+  REGION_CHAINS,
+  ZoneMissions,
+  type MissionStep,
+} from './zoneMissions';
 import { isWorldOnboarded, markWorldOnboarded } from './worldMode';
+// seasons (stage 2): the festival of the week (copy lives in seasonJourney)
+import { FESTIVAL_DIARY_ZONE, FESTIVAL_TEXT, festivalGreeting } from '../content/seasonJourney';
+import { WorldFestival } from './worldFestival';
 import { loadFound, markFound } from './worldFound';
 import { loadSparkles, markSparkle } from './worldCollect';
 import { loadAcorns, loadWallet, markAcorn, spendAcorns } from './worldAcorns';
@@ -81,6 +93,16 @@ const diary = new WorldDiary();
 const quests = new WorldQuests();
 /* stage 12: the journey of the day — three places, every day anew */
 const daily = new WorldDaily();
+// seasons (stage 2): the festival of the week — its own honest local
+// note (the worldDiary pattern); a missed week leaves NO trace at all
+const festivalLedger = new WorldFestival();
+let festivalWeekNow = '';
+let festivalPlaceNow = '';
+let festivalVisitedNow = false;
+let festivalQuietUntil = 0; /* the festival's quiet moment (no quest offers) */
+/* stage 2: the region mission chains — one short journey per region,
+   waiting quietly whether or not today's hint names them */
+const missions = new ZoneMissions();
 let foundIds: string[] = loadFound();
 /* stage 14: the acorn ledger + the well's wardrobe (local, honest) */
 let acornLedger: string[] = loadAcorns();
@@ -92,6 +114,13 @@ let wardrobe: WardrobeState = loadWardrobe();
 const DAILY_TEXT = {
   chip: 'הַדֶּרֶךְ שֶׁל הַיּוֹם',
   done: 'הַמַּסַע הַיּוֹמִי הֻשְׁלַם! וָאו!',
+};
+
+/* stage 2: the region chains' voice — offered, never forced: nothing
+   counts down, nothing expires, and ignoring a chain is free forever. */
+const MISSION_TEXT = {
+  stepDone: 'שָׁלֵב יָפֶה הֻשְׁלַם!',
+  chainDone: 'כָּל שַׁלְבֵי הַמְּסִלָּה הֻשְׁלְמוּ! וָאו!',
 };
 
 const MEADOW_FIND_LINES: Record<string, string> = {
@@ -117,6 +146,8 @@ declare global {
       errand(): { x: number; z: number } | null;
       /** true while the balloon vista ride is airborne. */
       riding(): boolean;
+      /** The camera's ground basis (the legs' own vectors — e2e). */
+      camBasis(): { fx: number; fz: number; rx: number; rz: number };
       nearZone(): string | null;
       zones(): Array<{ id: string; unlocked: boolean; bloom: number }>;
       fps(): number;
@@ -133,6 +164,21 @@ declare global {
       regions(): Array<{ id: string; name: string; x: number; z: number; found: boolean }>;
       /** The journey of the day (stage 12). */
       daily(): { targets: string[]; done: string[] };
+      /** seasons (stage 2): the season the world is dressed in (e2e). */
+      season(): string | null;
+      /** The blended sky's top color — the season/hour proof (e2e). */
+      skyTint(): string | null;
+      /** The festival of the week: its key, its place, its visit note. */
+      festival(): { week: string; place: string; visited: boolean } | null;
+      /** The region mission chains (stage 2): today's hinted chain + done steps. */
+      missions(): {
+        region: string | null;
+        stepId: string | null;
+        stepKind: string | null;
+        stepTitle: string | null;
+        glade: string | null;
+        done: string[];
+      };
       foundCount(): number;
       /** Sparkles gathered from the endless meadow (ledger length). */
       sparkles(): number;
@@ -233,6 +279,19 @@ export function createWorldScreen(callbacks: WorldScreenCallbacks): WorldScreenH
   const compassArrow = h('span', { class: 'zone-compass-arrow', 'aria-hidden': 'true' }, '➤');
   const compass = h('div', { class: 'zone-compass hidden', id: 'zone-compass' }, compassArrow, compassText);
 
+  /* stage 2: the region-mission signpost — one quiet compass line under
+     the top bar naming today's hinted chain's next step. It never
+     counts, never hurries, and vanishes the moment the chain rests
+     (no beacon in a chain region today, or the chain is complete). */
+  const missionStar = h('span', { class: 'world-mission-star', 'aria-hidden': 'true' }, '✦');
+  const missionText = h('span', { class: 'world-mission-text' }, '');
+  const missionLine = h(
+    'div',
+    { class: 'world-mission hidden', id: 'world-mission-line' },
+    missionStar,
+    missionText,
+  );
+
   /* Lenny's arrival bubble — she speaks the zone's own mission line,
      never new content (data/garden.ts is the only voice). */
   const bubble = h(
@@ -243,12 +302,14 @@ export function createWorldScreen(callbacks: WorldScreenCallbacks): WorldScreenH
   let bubbleTimer: number | null = null;
   let bubblePinner: number | null = null;
 
-  function showBubble(line: string): void {
+  function showBubble(line: string, opts?: { force?: boolean }): void {
     if (!line) return;
     /* stage 18 — one message lane at a time: while the quest toast
        is on screen the bubble keeps quiet. Two overlapping messages
-       in one lane is exactly the pile-up the owner banned. */
-    if (!questPanel.classList.contains('hidden')) return;
+       in one lane is exactly the pile-up the owner banned.
+       (stage 2: the festival greeting is the one voice that may
+       interrupt — the week's celebration outranks an errand line.) */
+    if (!opts?.force && !questPanel.classList.contains('hidden')) return;
     bubble.querySelector('.lenny-bubble-text')!.textContent = line;
     bubble.classList.remove('hidden');
     if (bubbleTimer !== null) window.clearTimeout(bubbleTimer);
@@ -514,6 +575,7 @@ export function createWorldScreen(callbacks: WorldScreenCallbacks): WorldScreenH
     questPanel,
     wellPanel,
     compass,
+    missionLine,
     loading,
     buildTouchControls(),
     headEl,
@@ -828,6 +890,13 @@ export function createWorldScreen(callbacks: WorldScreenCallbacks): WorldScreenH
       scheduleQuestOffer(5000);
       return;
     }
+    // seasons (stage 2): the festival owns its moment — while the child
+    // stands in this week's festival place, an offer waits politely
+    // outside; the greeting is the last word, the errand can stroll on
+    if (Date.now() < festivalQuietUntil) {
+      scheduleQuestOffer(4000);
+      return;
+    }
     startQuest(quests.offerNext());
   }
 
@@ -905,7 +974,11 @@ export function createWorldScreen(callbacks: WorldScreenCallbacks): WorldScreenH
   function completeQuest(): void {
     if (!currentQuest) return;
     quests.complete(currentQuest.family, questTrials, questCorrections);
-    showBubble(QUEST_TEXT.done);
+    /* the festival owns its moment (stage 2): when the arrival that
+       completed this quest IS the festival arrival, the chime and the
+       sparkles carry the celebration and the bubble steps aside —
+       the greeting, then the always-returns promise, stay the story */
+    if (Date.now() >= festivalQuietUntil) showBubble(QUEST_TEXT.done);
     speak(QUEST_TEXT.done);
     sparkleBurst();
     app?.setQuestProps(null);
@@ -974,6 +1047,91 @@ export function createWorldScreen(callbacks: WorldScreenCallbacks): WorldScreenH
     dailyDoneNow = t.done;
     dailyCount.textContent = `${dailyDoneNow.length}/${t.targets.length}`;
     app?.setDailyTargets(t.targets.filter((id) => !dailyDoneNow.includes(id)));
+    refreshMissionHint();
+  }
+
+  /* ---------- stage 2: the region mission chains ---------- */
+
+  /** Today's hinted chain + its next step (null when the chip rests). */
+  interface MissionHintState {
+    regionId: RegionId;
+    step: MissionStep | null;
+    gladeKey: string | null;
+  }
+  let missionHintNow: MissionHintState | null = null;
+
+  /** Re-read the hint after boot / a completed step. Pure DOM, no timers. */
+  function refreshMissionHint(): void {
+    const hint = missions.hintFor(dailyTargetsNow);
+    missionHintNow = hint
+      ? { regionId: hint.regionId, step: hint.step, gladeKey: hint.glade ? stationId(hint.glade) : null }
+      : null;
+    if (missionHintNow?.step) {
+      const regionName = REGIONS.find((r) => r.id === missionHintNow!.regionId)?.name ?? '';
+      missionText.textContent = `${regionName} · ${missionHintNow.step.title}`;
+      missionLine.classList.remove('hidden');
+    } else {
+      /* the chain rests — completed, or no beacon points at a chain today */
+      missionLine.classList.add('hidden');
+    }
+  }
+
+  /** Arriving at a step's place completes it — today's hint or not.
+      The chains wait quietly; visiting is always the child's own idea. */
+  function completeMissionStepsForLandmark(landmarkId: string): void {
+    let doneNow = missions.done();
+    let advanced = false;
+    let finished = false;
+    for (const chain of REGION_CHAINS) {
+      const step = nextStep(chain.regionId, doneNow);
+      if (step && step.kind !== 'glade' && step.landmarkId === landmarkId) {
+        doneNow = missions.markStepDone(step.id);
+        diary.noteMission();
+        advanced = true;
+        if (chainComplete(chain.regionId, doneNow)) finished = true;
+      }
+    }
+    if (advanced) {
+      audio.play('chime');
+      showBubble(finished ? MISSION_TEXT.chainDone : MISSION_TEXT.stepDone);
+      if (finished) sparkleBurst();
+      refreshMissionHint();
+    }
+  }
+
+  /** Tapping a chain's glade pad completes its last step — the games
+      offer themselves through the very shelf the pad opens. */
+  function completeMissionStepForGlade(stationKey: string): void {
+    let doneNow = missions.done();
+    let advanced = false;
+    let finished = false;
+    for (const chain of REGION_CHAINS) {
+      const step = nextStep(chain.regionId, doneNow);
+      if (step && step.kind === 'glade') {
+        const glade = gladeForStep(step);
+        if (glade && stationId(glade) === stationKey) {
+          doneNow = missions.markStepDone(step.id);
+          diary.noteMission();
+          advanced = true;
+          if (chainComplete(chain.regionId, doneNow)) finished = true;
+        }
+      }
+    }
+    if (advanced) {
+      audio.play('chime');
+      showBubble(finished ? MISSION_TEXT.chainDone : MISSION_TEXT.stepDone);
+      if (finished) sparkleBurst();
+      refreshMissionHint();
+    }
+  }
+
+  // seasons (stage 2): the festival of the week — read (and roll over)
+  // beside the daily journey; the world's dressing was built at boot
+  function refreshFestival(): void {
+    const f = festivalLedger.current();
+    festivalWeekNow = f.week;
+    festivalPlaceNow = f.place;
+    festivalVisitedNow = f.visited;
   }
 
   /** A landmark came close: discover it, or finish a wayfinding quest. */
@@ -1005,6 +1163,33 @@ export function createWorldScreen(callbacks: WorldScreenCallbacks): WorldScreenH
         sparkleBurst();
       }
     }
+    // seasons (stage 2): the festival of the week — a warm hello when
+    // the child arrives, and the always-returns promise nearby. No
+    // countdown, no task, no reward chain: the festival IS the visit.
+    if (landmark.id === festivalPlaceNow) {
+      const wasVisited = festivalVisitedNow;
+      festivalVisitedNow = festivalLedger.markVisited().visited;
+      /* the FIRST hello of the week gets one diary line (the existing
+         worldDiary API — the parent's lens sees the festival too; a
+         missed week writes nothing, there is nothing to remember) */
+      if (!wasVisited) diary.noteArrival(FESTIVAL_DIARY_ZONE);
+      festivalQuietUntil = Date.now() + 12_000; /* the hello speaks unhurried */
+      const line = festivalGreeting(wasVisited, landmark.name);
+      showBubble(line, { force: true });
+      speak(line);
+      audio.play('chime');
+      /* the no-FOMO promise, said out loud — the festival always
+         returns, and missing one is never named, never shamed */
+      window.setTimeout(() => {
+        if (phase !== 'closed') {
+          showBubble(FESTIVAL_TEXT.returns, { force: true });
+          speak(FESTIVAL_TEXT.returns);
+        }
+      }, 2800);
+    }
+    /* stage 2: the region chains — a visit or a light completes a step,
+       whether or not today's hint names this chain */
+    completeMissionStepsForLandmark(landmark.id);
     if (currentQuest && currentQuest.family === 'wayfinding' && wayfindingTargetId) {
       if (landmark.id === wayfindingTargetId) {
         completeQuest();
@@ -1192,6 +1377,7 @@ export function createWorldScreen(callbacks: WorldScreenCallbacks): WorldScreenH
     presencePos: () => app?.presencePos() ?? null,
     errand: () => app?.errand() ?? null,
     riding: () => app?.riding() ?? false,
+    camBasis: () => app?.camBasis() ?? { fx: 0, fz: 1, rx: 1, rz: 0 },
     nearZone: () => app?.nearZone() ?? null,
     zones: () => app?.zones() ?? [],
     fps: () => app?.fps() ?? 0,
@@ -1206,6 +1392,20 @@ export function createWorldScreen(callbacks: WorldScreenCallbacks): WorldScreenH
     regions: () =>
       REGIONS.map((r) => ({ id: r.id, name: r.name, x: r.x, z: r.z, found: foundIds.includes(`region:${r.id}`) })),
     daily: () => ({ targets: dailyTargetsNow, done: dailyDoneNow }),
+    season: () => app?.season() ?? null,
+    skyTint: () => app?.skyTint() ?? null,
+    festival: () =>
+      festivalWeekNow
+        ? { week: festivalWeekNow, place: festivalPlaceNow, visited: festivalVisitedNow }
+        : null,
+    missions: () => ({
+      region: missionHintNow?.regionId ?? null,
+      stepId: missionHintNow?.step?.id ?? null,
+      stepKind: missionHintNow?.step?.kind ?? null,
+      stepTitle: missionHintNow?.step?.title ?? null,
+      glade: missionHintNow?.gladeKey ?? null,
+      done: loadZoneMissions(),
+    }),
     foundCount: () => foundIds.length,
     sparkles: () => loadSparkles().length,
     acorns: () => acornWallet,
@@ -1255,6 +1455,7 @@ export function createWorldScreen(callbacks: WorldScreenCallbacks): WorldScreenH
     const sawOnboarding = isWorldOnboarded();
     const firstVisit = !sawOnboarding && !reducedMotion;
     if (!sawOnboarding && reducedMotion) markWorldOnboarded();
+    refreshFestival(); /* seasons (stage 2): this week's place, before the world dresses it */
     app = await createWorldApp(
       canvas,
       {
@@ -1327,6 +1528,9 @@ export function createWorldScreen(callbacks: WorldScreenCallbacks): WorldScreenH
         },
         onStationTap: (station) => {
           try {
+            /* stage 2: the chain whose glade this pad is completes its
+               last step — the pad is the door, the shelf the offer */
+            completeMissionStepForGlade(station.key ?? `${station.zone}:${station.band}`);
             openStationShelf(station.zone, station.band);
           } catch {
             /* a clearing door never crashes the garden */
@@ -1414,11 +1618,15 @@ export function createWorldScreen(callbacks: WorldScreenCallbacks): WorldScreenH
         sparkles: sparkleLedger,
         acorns: acornLedger,
         scarf: wardrobe.wearing ? scarfById(wardrobe.wearing)?.color ?? null : null,
+        // seasons (stage 2): this week's festival place — the world
+        // dresses it with lanterns and pennants from the first frame
+        festival: { place: festivalPlaceNow },
       },
     );
     phase = firstVisit ? 'onboarding' : 'exploring';
     startPlates();
     refreshDaily();
+    refreshFestival(); /* seasons (stage 2): roll this week's festival */
     /* the quest offer waits until the child is exploring (or resumes) */
     if (phase === 'exploring') {
       const active = quests.current();
@@ -1460,6 +1668,7 @@ export function createWorldScreen(callbacks: WorldScreenCallbacks): WorldScreenH
       app.setFoundLandmarks(foundIds);
       app.setScarf(wardrobe.wearing ? scarfById(wardrobe.wearing)?.color ?? null : null);
       refreshDaily();
+      refreshFestival(); /* seasons (stage 2): the week may have turned */
       /* V7: celebrate REAL gate openings — the unlock queue is drained
          by whichever garden the child is actually in (world or classic),
          so the wording is always true */

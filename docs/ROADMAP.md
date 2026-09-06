@@ -60,6 +60,38 @@ Round E remainder (honest): the numbers category (stage 2.4, +16
 specs toward 219), a new far region with mission chains (stage 2.1),
 and seasons (stage 2.2) — the master plan's next wave.
 
+## Delivered since (stage 2 — the worlds wave, 2026-09)
+
+- **2.2 DELIVERED — the seasons live.** `seasons.ts` (pure, the
+  dayCycle pattern + an e2e override) dresses world AND garden in
+  four full palettes through the existing dayBlend (no new tick);
+  `seasonJourney.ts` lands one deterministic weekly festival with
+  the always-returns promise said out loud (no FOMO — a missed
+  week is never named). The festival owns its moment: offers wait,
+  the greeting outranks the errand lane. e2e: per-season override
+  in world + garden, festival determinism, greeting + promise +
+  diary line.
+- **2.1+2.3 DELIVERED — the sunrise isle and the thirteen chains.**
+  Region 13 joins the far ring (east coast, lighthouse, seven new
+  places, three glades); EVERY region now carries a three-step
+  mission chain ending at a game glade (`zoneMissions.ts`, pure +
+  pinned), offered never forced, driven from the day journey,
+  reported by the diary and the parent lens. The e2e scout walks
+  the isle's chain and returns home. The e2e also surfaced and
+  fixed a real product bug: far pads sat slightly buried in rolling
+  terrain, eating tap rays — pads now clear their own disc.
+- **2.4 DELIVERED — the numbers square.** Category 10 opens as an
+  eleventh garden zone at the end of the journey chain: a number-line
+  engine (pure `numberLine.ts` + a Pixi scene, tiers 1-3: placing
+  numbers on 1-10, compositions like 3+4 on 1-20, neighbor puzzles on
+  a partly dark line) plus six NEW count-tap seeds — sixteen new seed
+  names, +16 specs, one new mechanic variant (`compositions`, t2+;
+  tier 0 stays variant-free). The ledger moved honestly:
+  specs=229 registry=84 kinds=17 scenes=23 variants=103. DDA hooks
+  wired like every sibling; no timers, no wrong-answer punishment.
+
+The master plan's stage-2 wave (§12.5) is closed on this branch.
+
 ## Delivered since (round D — the meaning wave, 2026-09)
 
 The owner's brief: "something serious, like who you are." The wave

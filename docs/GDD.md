@@ -14,7 +14,49 @@ A calm, beautiful play-space for children aged 4-7. It invites a gentle, focused
 
 ## Metrics (CI-verified)
 
-<!-- metrics: specs=213 registry=68 derived=144 legacy=1 kinds=16 scenes=22 variants=97 -->
+<!-- metrics: specs=229 registry=84 derived=144 legacy=1 kinds=17 scenes=23 variants=103 -->
+
+
+## Stage 2 — העונות חיות (2026-09)
+
+**עונות (§12.5 2.2).** העולם והגן נושמים עם השנה: `seasons.ts`
+(טהור, כמו dayCycle — תאריך → עונה, override `lenny-season-override`
+ל-e2e) מגדיר ארבע פלטות מלאות (שמיים יום/לילה, עצים, אחו, יצורים,
+ערפל, ומשתני-CSS למפת הגן). העונה משנה אור בלבד — לעולם לא אתגר
+(ETHICS). המעבר נפרש על ה-dayBlend הקיים (הרמוניה איטית ומונוטונית,
+באותו טיק של 160ms — רשום בהיתר ה-allowlist של שער הנצנוץ).
+
+**פסטיבל השבוע.** `seasonJourney.ts` (טהור): שבוע-מפתח דטרמיניסטי,
+מקום-פסטיבל אחד בשבוע מתוך ציוני-הדרך האמיתיים, ביקור נרשם ביומן
+(שורה אחת, שבוע אחד — בלי ספירות, בלי רצף). ההבטחה נאמרת בקול:
+הפסטיבל תמיד חוזר — פספוס אינו נזכר, אין ספירה לאחור, אין לחץ.
+כשהילד עומד במקום הפסטיבל, הצעות-המשימה ממתינות בחוץ וברכת
+הפסטיבל היא הקול היחיד (הקול שיכול לקטוע שורת משלוח).
+
+e2e: override לכל עונה מאמת את צבע-השמיים המדויק בעולם ואת משתני
+ה-CSS בגן; תאריך קבוע מאמת את מקום הפסטיבל; ההגעה מאמתת את
+הברכה, את ההבטחה, ואת שורת היומן.
+## Stage 2 — אי הזריחה ומשימות-האזורים (2026-09)
+
+**אי הזריחה (אזור 13, §12.5 2.1).** היבשת גדלה באזור רחוק שלושה-עשר
+בחוף המזרחי: מגדלור, חוף ורוד, שער שמש, בריכת בוקר, אחו זהב, צדפות
+ואלמונים — פלטת זהרורית-זריחה בלבד (זהב/ורוד/אלמוג; פין יחידה: אדום
+מעל ירוק מעל כחול, אין אינדיגו). השער על דרך אמיתית, שבע נקודות
+ציון חדשות בפנקס המקומות (129 → 136), שלוש קרחות משחק נטועות באי.
+
+**משימות-האזורים (§12.5 2.3).** לכל שלושה-עשר האזורים שרשרת
+נרטיבית של שלושה צעדים — ביקור, הדלקה, וקרחת משחק בסוף (`zoneMissions.ts`,
+מודול טהור עם פיני-שלמות: כל צעד מחובר למקום אמיתי באזור שלו, וכל
+קרחת נפתרת בטווח הליכה). השרשראות מוצעות — לעולם לא כפויות: צעד
+שהושלם נשאר, אין טיימרים, אין נזיפה, התעלמות חופשית. המנוע היומי
+מצביע (בדטרמיניזם) על השרשרת של היום, היומן סופר צעדים, ועדשת
+ההורים מדווחת בשפת-תרגול בלבד. e2e: הסייר מגיע לאי, משלים את
+השרשרת, וחוזר הביתה ברגל.
+
+**תיקון מוצר ש-e2e חשף.** פדים של קרחות רחוקות על שטח מגולגל
+נבלעו בשיפוע (העיגול שקוע בצד הרחוק — ההקשה נקראה דשא). הפד
+מורם כעת מעל הנקודה הגבוהה ביותר של העיגול עצמו, בכל מקום.
+
 
 One line, machine-parsed by `src/__tests__/Ledger.test.ts`: every
 number above is RECOMPUTED from the code on every unit run
@@ -23,16 +65,16 @@ SpecValidator.KIND_LIST, SCENE_REGISTRY, and the specs carrying a
 mechanic variant) and compared to this line. A drift fails CI.
 
 - `specs` — every live spec a child can play today:
-  registry + derived + legacy (68 + 144 + 1).
+  registry + derived + legacy (84 + 144 + 1).
 - `kinds` — the hand-built GameKind union (11 catalog templates +
   5 registry-only kinds from the stage-16 games flood and round E's
-  literacy ladder).
+  literacy ladder + stage 2's number-line).
 - `scenes` — real scene modules in the scene registry, minus the
   coming-soon guard.
 - `variants` — specs whose `params.extra.variant` is set: 92 of the
-  144 derived + 5 hand-written syllable-build specs. Tier-0 never
-  carries one (the e2e ground stays byte-still; pinned in the
-  Ledger test).
+  144 derived + 11 hand-written (5 syllable-build + 6 number-line).
+  Tier-0 never carries one (the e2e ground stays byte-still; pinned
+  in the Ledger test).
 
 README.md and docs/GARDEN.md quote these numbers; this line is the
 source.
@@ -55,9 +97,9 @@ source.
 
 The honest count (claims-vs-reality; the CI-verified metrics block
 above is the ledger now): the 144 names derive into 144 specs that
-ride the hand-built game kinds — 16 of them today (the 11 catalog
+ride the hand-built game kinds — 17 of them today (the 11 catalog
 templates + 5 that arrived with the stage-16 games flood and round
-E's literacy ladder). Within a kind, a spec differs by difficulty
+E's literacy ladder + stage 2's number-line). Within a kind, a spec differs by difficulty
 knobs (counts, paces, rounds), narrative and skill tags — and, since
 round C, the MECHANIC itself changes at higher tiers (five engines
 joined in round C):
@@ -75,8 +117,8 @@ joined in round C):
 
 Round D completed the ledger — the remaining six engines joined, so
 EVERY catalog kind changes the mechanic at higher tiers (92 of the
-144 derived specs carry a variant; round E's hand-written syllable
-specs add five more — 97 of the 213 live specs in all):
+144 derived specs carry a variant; the hand-written specs add eleven
+more — 5 syllable + 6 numbers — 103 of the 229 live specs in all):
 
 - attention, tier 2+: `dives` — targets lose their glow crown and
   every fish dives on its own rhythm; the child tracks objects
@@ -136,7 +178,6 @@ identifiers, a 30-day rolling window, and it never leaves the device.
   eased, in every template that can miss.
 
 ## The literacy ladder (round E)
-
 The language chain — letter -> sound -> syllable -> word — now has
 two playable rungs. `letter-find`'s first-sound variant (round C)
 heard a word and picked its initial letter. Round E added the

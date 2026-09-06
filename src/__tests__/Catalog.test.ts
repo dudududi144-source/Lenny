@@ -53,7 +53,7 @@ describe('catalog — the merged zone list', () => {
   });
 
   it('the 144 derived specs are the only additions (no zone loses a seed spec)', () => {
-    const seedCount = GAME_REGISTRY.length; /* 23 hand-written specs stay */
+    const seedCount = GAME_REGISTRY.length; /* 84 hand-written specs stay (stage 2 included) */
     expect(seedCount).toBeGreaterThanOrEqual(20);
     for (const spec of GAME_REGISTRY) {
       expect(zoneCatalog(spec.zone).includes(spec), spec.id).toBe(true);
@@ -138,6 +138,23 @@ describe('tier locking — opens one rung at a time', () => {
     for (let i = 0; i < 3; i++) recordGameFinish('attention-find-target-04'); /* tier 1 */
     expect(tierUnlocked('attention', 2)).toBe(true);
     expect(tierUnlocked('attention', 3)).toBe(false);
+  });
+
+  it('stage 2: the registry-only numbers ladder unlocks through its own seeds', () => {
+    /* 'numbers' has NO derived specs — the seed spine IS the category's
+       whole ladder, so the tier gate must read registry finishes too */
+    expect(tierUnlocked('numbers', 0)).toBe(true);
+    expect(tierUnlocked('numbers', 1)).toBe(false);
+    expect(tierMissing('numbers', 1)).toBe(TIER_UNLOCK_AFTER);
+
+    for (let i = 0; i < 3; i++) recordGameFinish('number-line-1'); /* tier 0 seed ×3 */
+    expect(tierUnlocked('numbers', 1)).toBe(true);
+    expect(tierMissing('numbers', 1)).toBe(0);
+    expect(tierUnlocked('numbers', 2)).toBe(false);
+
+    for (let i = 0; i < 3; i++) recordGameFinish('number-line-3'); /* tier 1 seed ×3 */
+    expect(tierUnlocked('numbers', 2)).toBe(true);
+    expect(tierUnlocked('numbers', 3)).toBe(false);
   });
 
   it('counts persist across reads and round-trip through storage', () => {

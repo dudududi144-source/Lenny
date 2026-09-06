@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /* Stage 14 — the living continent:
- *   - thirty game clearings (3 bands × 10 zones), fog-honest in the bridge
+ *   - thirty game clearings (3 bands × 11 zones (stage 2)), fog-honest in the bridge
  *   - stepping onto a pad shows the ENTRY CARD; its big button opens
  *     the shelf narrowed to that band (the owner: entry must be clear)
  *   - a far pad tap is a walk errand, never a teleport
@@ -138,10 +138,12 @@ test('the bridge reports the full station ledger; the hub is open, the far map i
   await openWorld(page);
   const stations = await page.evaluate(() => window.__lennyWorld?.stations());
   /* stage 17 planted the mid-ring outposts (10) beside the base
-     thirty and the far ring — the bridge reports the WHOLE ledger */
-  expect(stations!.length).toBe(52);
+     thirty and the far ring — the bridge reports the WHOLE ledger.
+     Stage 2: +7 chain glades (sunrise ×3, shore, rainbow, rocky,
+     night) AND the numbers square, the eleventh zone (+3 clearings). */
+  expect(stations!.length).toBe(62);
   const ids = new Set(stations!.map((s) => s.id));
-  expect(ids.size).toBe(52);
+  expect(ids.size).toBe(62);
   /* only the 'open' zones start unlocked — their clearings are open,
      every fogged zone's clearings are fogged with it */
   for (const s of stations!) {
