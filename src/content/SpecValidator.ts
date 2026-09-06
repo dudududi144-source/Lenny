@@ -12,10 +12,14 @@
 
 import { CATEGORIES } from '../data/games';
 import { ZONES } from '../data/garden';
-import type { GameSpec } from '../games/builder/GameSpec';
+import type { GameKind, GameSpec } from '../games/builder/GameSpec';
 import { ZONE_FOR_CATEGORY } from './SpecGenerator';
 
-const KINDS = new Set([
+/* The GameKind union, at runtime. One list, two consumers: the KINDS
+   membership set below and the Ledger test (src/__tests__/Ledger.test.ts),
+   which counts it against the CI-verified metrics line in docs/GDD.md —
+   adding a kind without updating the docs fails the unit gate. */
+export const KIND_LIST: readonly GameKind[] = [
   'memory-pairs',
   'find-target',
   'sort-order',
@@ -34,7 +38,9 @@ const KINDS = new Set([
   'rhyme-pick',
   /* round E (WO-05) — the literacy ladder's second rung */
   'syllable-build',
-] as const);
+];
+
+const KINDS: ReadonlySet<GameKind> = new Set(KIND_LIST);
 
 const ZONE_IDS = new Set(ZONES.map((z) => z.id as string));
 
@@ -89,7 +95,7 @@ export function validateSpec(spec: GameSpec): string | null {
   else if (/\s/.test(spec.id)) problems.push(`id has whitespace: "${spec.id}"`);
 
   /* template + placement */
-  if (!KINDS.has(spec.kind as never)) problems.push(`unknown kind: ${String(spec.kind)}`);
+  if (!KINDS.has(spec.kind)) problems.push(`unknown kind: ${String(spec.kind)}`);
   if (!ZONE_IDS.has(spec.zone)) problems.push(`unknown zone: ${String(spec.zone)}`);
   if (!(spec.category in CATEGORIES)) problems.push(`unknown category: ${String(spec.category)}`);
   /* category->zone coherence applies to derived specs only; a legacy

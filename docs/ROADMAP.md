@@ -3,6 +3,9 @@
 > Source: the four hostile audits of 2026-09 (claims-vs-reality 9-a,
 > UX 9-b, engineering 9-c, pedagogy 9-d). Fixed-in-this-wave items are
 > NOT listed here — only the honest remainder, with its evidence.
+> NOTE: the sections below are DATED HISTORY — counts in them record
+> what was true at that wave. The current truth is the CI-verified
+> metrics line in docs/GDD.md (pinned by src/__tests__/Ledger.test.ts).
 
 ## Delivered since (round D — the meaning wave, 2026-09)
 

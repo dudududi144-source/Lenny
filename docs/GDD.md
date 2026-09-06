@@ -12,6 +12,31 @@ A calm, beautiful play-space for children aged 4-7. It invites a gentle, focused
 - It is NOT a medical device, therapy, or a scientifically-proven learning tool.
 - It makes NO claims about brainwave entrainment, IQ, or developmental outcomes.
 
+## Metrics (CI-verified)
+
+<!-- metrics: specs=213 registry=68 derived=144 legacy=1 kinds=16 scenes=22 variants=97 -->
+
+One line, machine-parsed by `src/__tests__/Ledger.test.ts`: every
+number above is RECOMPUTED from the code on every unit run
+(GAME_REGISTRY, SPEC_CATALOG, LEGACY_SPECS, the kind union in
+SpecValidator.KIND_LIST, SCENE_REGISTRY, and the specs carrying a
+mechanic variant) and compared to this line. A drift fails CI.
+
+- `specs` — every live spec a child can play today:
+  registry + derived + legacy (68 + 144 + 1).
+- `kinds` — the hand-built GameKind union (11 catalog templates +
+  5 registry-only kinds from the stage-16 games flood and round E's
+  literacy ladder).
+- `scenes` — real scene modules in the scene registry, minus the
+  coming-soon guard.
+- `variants` — specs whose `params.extra.variant` is set: 92 of the
+  144 derived + 5 hand-written syllable-build specs. Tier-0 never
+  carries one (the e2e ground stays byte-still; pinned in the
+  Ledger test).
+
+README.md and docs/GARDEN.md quote these numbers; this line is the
+source.
+
 ## The 144-Game Matrix — and what "144" honestly means
 
 9 categories x 16 games (4 levels x 4 games each).
@@ -28,12 +53,14 @@ A calm, beautiful play-space for children aged 4-7. It invites a gentle, focused
 | rhythm | timing, movement, music |
 | breath | slow breathing, calming |
 
-The honest count (claims-vs-reality, round C): the 144 names derive
-into 144 specs that play on **12 hand-built game engines** (11 builder
-kinds + the legacy path scene). Within an engine, a spec differs by
-difficulty knobs (counts, paces, rounds), narrative and skill tags —
-and, since round C, **50 of the 144 change the MECHANIC itself at
-higher tiers**:
+The honest count (claims-vs-reality; the CI-verified metrics block
+above is the ledger now): the 144 names derive into 144 specs that
+ride the hand-built game kinds — 16 of them today (the 11 catalog
+templates + 5 that arrived with the stage-16 games flood and round
+E's literacy ladder). Within a kind, a spec differs by difficulty
+knobs (counts, paces, rounds), narrative and skill tags — and, since
+round C, the MECHANIC itself changes at higher tiers (five engines
+joined in round C):
 
 - memory, tier 1+: `wind` — after a miss the wind swaps two face-down
   cards; the child re-encodes positions, not just recalls them
@@ -47,8 +74,9 @@ higher tiers**:
   then the true face is revealed (empathy practice, not face reading)
 
 Round D completed the ledger — the remaining six engines joined, so
-EVERY engine changes the mechanic at higher tiers (92 of the 144
-derived specs carry a variant):
+EVERY catalog kind changes the mechanic at higher tiers (92 of the
+144 derived specs carry a variant; round E's hand-written syllable
+specs add five more — 97 of the 213 live specs in all):
 
 - attention, tier 2+: `dives` — targets lose their glow crown and
   every fish dives on its own rhythm; the child tracks objects
@@ -76,9 +104,9 @@ Levels: seed, sprout, tree, blossom (roughly ages 3-7).
 
 ## Honesty about progress
 
-All 144 specs are playable today: every spec resolves to one of 11 real
-game kinds (12 hand-built scenes + a coming-soon guard), seeded per zone
-with tier unlocks (×3 per tier). The 3D world (stage 7) is the garden's default for real
+All 213 live specs are playable today: every spec resolves to one of
+16 real game kinds (22 hand-built scenes + a coming-soon guard),
+seeded per zone with tier unlocks (×3 per tier). The 3D world (stage 7) is the garden's default for real
 visitors; the classic 2D map remains a complete fallback — one chip
 away, and the automatic fallback whenever the world cannot run.
 
