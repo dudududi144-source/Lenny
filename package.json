@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
+    "gate:ethics": "node scripts/ethics-gate.mjs",
     "preview": "vite preview --port 4173 --strictPort",
     "test:e2e": "playwright test",
     "lint": "eslint .",

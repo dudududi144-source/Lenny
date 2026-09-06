@@ -416,13 +416,13 @@ export abstract class GameScene {
       this.fx.shake(this.root, 0, 0, 4, 240);
       audio.play('fanfare');
     }
-    /* the auto-advance is armed by armCeremony so the self-healing
+    /* the auto-advance is armed by armCeremony so the self-repairing
        watchdog can re-arm it if the entrance ever needs forcing */
     this.anim.after(700, () => this.armCeremony(ceremony, stats, opts));
   }
 
   /** Show the ceremony + watch the stars, then the garden takes over.
-   *  Also the self-healing re-entry point: a swallowed tween hiccup
+   *  Also the self-repair re-entry point: a swallowed tween hiccup
    *  must NEVER strand a child on a finished game (watchdog at 1.6s). */
   private armCeremony(ceremony: ResultsCeremony, stats: SessionStats, opts: { title?: string; quiet?: boolean }): void {
     if (this.tornDown) return;
@@ -443,7 +443,7 @@ export abstract class GameScene {
        try once more; if show is impossible, walk home */
     this.anim.after(1600, () => {
       if (this.tornDown || this.ceremony?.isOpen()) return;
-      console.error('[ceremony] missed its entrance — self-healing');
+      console.error('[ceremony] missed its entrance — self-repair');
       this.armCeremony(ceremony, stats, opts);
     });
   }
