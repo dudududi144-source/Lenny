@@ -238,9 +238,9 @@ function statChip(id: string, iconSvg: string, aria: string): HTMLElement {
 }
 
 const ZONES_ICON =
-  '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3l2.2 4.9 5.3.6-3.9 3.6 1 5.2L12 14.8 7.4 17.3l1-5.2L4.5 8.5l5.3-.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+  '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 5.5 9.5 4l5 1.5L20 4v13.5L14.5 19l-5-1.5L4 19Z M9.5 4v13.5 M14.5 5.5V19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 const STARS_ICON =
-  '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M8 10.5V8a4 4 0 1 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="5.5" y="10.5" width="13" height="9" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
+  '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3.2l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.8 5.4-.7Z" fill="currentColor" stroke="none"/></svg>';
 
 function lockChip(): HTMLElement {
   const icon = svg(

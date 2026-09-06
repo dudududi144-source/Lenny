@@ -194,7 +194,7 @@ export class ResultsCeremony {
       },
     });
     titleT.anchor.set(0.5);
-    titleT.y = -panelH / 2 + 62 * u;
+    titleT.y = -panelH / 2 + 72 * u;
     titleT.resolution = 2;
     content.addChild(titleT);
 
@@ -209,7 +209,7 @@ export class ResultsCeremony {
       },
     });
     zoneT.anchor.set(0.5);
-    zoneT.y = -panelH / 2 + 94 * u;
+    zoneT.y = -panelH / 2 + 112 * u;
     zoneT.resolution = 2;
     content.addChild(zoneT);
 
@@ -221,10 +221,10 @@ export class ResultsCeremony {
     ray.blendMode = 'add';
     ray.width = 250 * u;
     ray.height = 250 * u;
-    ray.y = -panelH / 2 + 160 * u;
+    ray.y = -panelH / 2 + 176 * u;
     content.addChild(ray);
 
-    const starRow = -panelH / 2 + 160 * u;
+    const starRow = -panelH / 2 + 176 * u;
     const starGap = 90 * u;
     for (let i = 0; i < 3; i++) {
       const earned = i < stats.stars;
@@ -264,7 +264,7 @@ export class ResultsCeremony {
       ['קוֹמְבּוֹ שִׁיא', `x${Math.max(1, Math.floor(stats.bestCombo / 3) + 1) || 1} · ${stats.bestCombo}`, COLORS.cream],
     ];
     const rowH = 48 * u;
-    const rowsY0 = -panelH / 2 + 224 * u;
+    const rowsY0 = -panelH / 2 + 240 * u;
     lines.forEach(([k, v, tint], i) => {
       const y = rowsY0 + i * rowH;
       if (i > 0) {
@@ -376,7 +376,7 @@ export class ResultsCeremony {
     titleT.alpha = 0;
     titleT.y -= 14 * u;
     this.anim.after(200, () => {
-      this.anim.to(titleT, { alpha: 1, y: -panelH / 2 + 62 * u }, { durationMs: 320, ease: ease.outCubic });
+      this.anim.to(titleT, { alpha: 1, y: -panelH / 2 + 72 * u }, { durationMs: 320, ease: ease.outCubic });
     });
     zoneT.alpha = 0;
     this.anim.after(320, () => {

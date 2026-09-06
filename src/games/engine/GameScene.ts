@@ -398,6 +398,10 @@ export abstract class GameScene {
     /* Round D: a starred session marks the game's skills as acquired —
        the SkillGraph frontier is now driven by REAL outcomes */
     if (this.ctx.spec && stats.stars >= 2) acquireSpecSkills(this.ctx.spec, true);
+    /* stage 21: the mission chip is DOM — it would float OVER the
+       canvas ceremony and collide with its title. The mission's job
+       is done the moment the session finishes. */
+    this.ctx.hud.mission?.(null);
     /* the ceremony gets its own mood (crossfades in ~2s) */
     music.setMood('celebrating');
 
