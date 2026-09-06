@@ -135,6 +135,22 @@ identifiers, a 30-day rolling window, and it never leaves the device.
   round-granular (the e2e ledger pins them), and the next round comes
   eased, in every template that can miss.
 
+## The literacy ladder (round E)
+
+The language chain — letter -> sound -> syllable -> word — now has
+two playable rungs. `letter-find`'s first-sound variant (round C)
+heard a word and picked its initial letter. Round E added the
+`syllable-build` engine: the child hears a syllable, taps its
+letter-stones IN ORDER (consonant, then the vowel stone — a bare א
+carrying its niqqud, which is already a syllable), and the stones
+glide to a merge shelf and speak. Tier 1+ swaps the vowel under the
+same consonant (בָּ -> בִּ, the ear's game); tier 3 builds TWO
+syllables and merges them into the first read words (אַבָּא, אִמָּא).
+The SkillGraph ladder gained `language.syllables` and
+`language.words`, so a starred session on a syllable game steers the
+next choice along the chain. Honest scope: this is phonological
+practice — near transfer only, no reading-outcomes claims.
+
 ## Safety & Privacy
 
 - No audio by default (silent visual experience).

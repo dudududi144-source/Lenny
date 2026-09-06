@@ -32,6 +32,14 @@ game of every zone is the one whose skills sit on the child's personal
 **frontier** (ZPD as UI), and an **ethics-contract test suite** turns
 docs/ETHICS.md §10 from a promise into a CI gate.
 
+Since round E the garden teaches READING: a syllable-build engine
+(hear a syllable, build it from letter-stones in order, watch them
+merge and speak — tier 3 assembles the first read words, אַבָּא and
+אִמָּא) extends the literacy ladder, the graph navigates to it, and
+the whole garden is keyboard-walkable. A mechanical ethics gate
+(`gate:ethics`) and a CI-verified metrics line now guard the charter
+and the truth in every commit.
+
 <!-- metrics: specs=213 registry=68 derived=144 legacy=1 kinds=16 scenes=22 variants=97 -->
 
 **What the numbers honestly are** (claims-vs-reality, CI-verified —

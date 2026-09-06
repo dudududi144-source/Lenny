@@ -7,6 +7,59 @@
 > what was true at that wave. The current truth is the CI-verified
 > metrics line in docs/GDD.md (pinned by src/__tests__/Ledger.test.ts).
 
+## Delivered since (round E — the reading wave + the guarding wave, 2026-09)
+
+The execution plan's remaining work orders (WO-05..WO-10), after round
+D closed WO-01..04. Two waves in one: a new engine for the literacy
+ladder, and the mechanical guarding of truth, ethics and access.
+
+- **WO-05 DELIVERED — the literacy ladder's second rung plays.**
+  New kind `syllable-build` (registry-only, the stage-16-b pattern)
+  with its own scene: HEAR a syllable, tap its letter-stones in order,
+  the stones glide to a merge shelf and the syllable speaks itself.
+  Ten hand-written specs joined words-valley (registry 58 -> **68**),
+  tiers 0..3. The tier mechanics: `sound-swap` (t1+ — same consonant,
+  the vowel flips; the ear hears the change) and `word-merge` (t3 —
+  two builds assemble the first read words, אַבָּא and אִמָּא). The
+  graph ladder grew `language.syllables` and `language.words` — for
+  the first time the SkillGraph navigates to content built for it.
+  The e2e plays all three tiers end-to-end; 19 unit tests pin the
+  pure logic, the floors, and the no-duplicate-stones board rule.
+- **WO-07 DELIVERED — the truth ledger.** One machine-parsed
+  metrics line in docs/GDD.md (`specs=213 registry=68 derived=144
+  legacy=1 kinds=16 scenes=22 variants=97`), recomputed from the code
+  by `Ledger.test.ts` on every unit run; README and GARDEN quote it
+  verbatim and the test pins the quoters too. Documentation drift now
+  fails CI instead of waiting for the next hostile audit.
+- **WO-06 DELIVERED — the ethics gate is mechanical.**
+  `scripts/ethics-gate.mjs` (+ `gate:ethics`, wired into CI after
+  typecheck): five scans — network APIs (the one same-origin
+  versionWatch fetch whitelisted), the 25 documented storage keys,
+  dark-pattern vocabulary (with the honest AdaptiveDifficulty
+  'streak' allowance justified in the config), sub-334ms flicker
+  (WCAG 2.3.1), and banned-claim phrases (Hebrew + English) across
+  src AND docs. Two real findings were FIXED, not whitelisted: a
+  dead per-category band-frequency field (words the charter bans,
+  sitting in data nothing ever read) and a dev-facing string whose
+  wording over-promised. `EthicsContract.test.ts` (round D) + the gate
+  (round E) = the charter as code.
+- **WO-08 DELIVERED — the garden walks by keyboard.** Roving-focus
+  arrow navigation over the zone grid (RTL-aware, computed-column
+  aware, locked gates stay in the walk so screen readers announce
+  them), pinned by a zero-mouse e2e tour: hero -> garden -> zone ->
+  shelf -> game -> Esc -> back, keyboard only.
+- **WO-10 DELIVERED — the evidence shelf.** `zoneEvidence.ts` (pure
+  data) maps all ten zones to the skills they practice, the Diamond
+  (2013) executive-function mapping WHERE the research honestly
+  maps, one near-transfer sentence per zone, and named sources —
+  shown in a read-only Parent Lens card behind the gate and as one
+  line on every shelf card (one source of truth). The unit test
+  doubles as a permanent ETHICS §4 language gate for the module.
+
+Round E remainder (honest): the numbers category (stage 2.4, +16
+specs toward 219), a new far region with mission chains (stage 2.1),
+and seasons (stage 2.2) — the master plan's next wave.
+
 ## Delivered since (round D — the meaning wave, 2026-09)
 
 The owner's brief: "something serious, like who you are." The wave
