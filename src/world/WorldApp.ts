@@ -100,11 +100,12 @@ import {
   walkStepToward,
   type LandmarkDef,
   WORLD_ISLANDS,
+  WORLD_WALK_RADIUS,
 } from './WorldLayout';
 import { buildRegions, regionAt, terrainHeight, type RegionDef, type RegionsHandle } from './WorldRegions';
 import { buildClearings, type ClearingsHandle } from './WorldClearings';
 import { buildFlora, type FloraHandle } from './WorldFlora';
-import { ALL_STATIONS, nearestStation, STATION_NEAR_RADIUS, type StationBand } from './WorldStations';
+import { ALL_STATIONS, nearestStation, STATION_NEAR_RADIUS, stationId, type StationBand } from './WorldStations';
 import { attachWorldInput } from './WorldInput';
 import { createWorldOnboard } from './WorldOnboard';
 import type { ZoneId } from '../data/garden';
@@ -170,8 +171,11 @@ export interface WorldAppEvents {
   onMeadowFind?(kind: Exclude<MeadowFindKind, 'none'>): void;
   /** The child stepped onto (or off) a game clearing's pad (stage 14). */
   onStationNear?(station: { zone: ZoneId; band: StationBand } | null): void;
-  /** A clearing pad was tapped — the games of that band are offered. */
-  onStationTap?(station: { zone: ZoneId; band: StationBand }): void;
+  /** A clearing pad was tapped — the games of that band are offered.
+   *  stage 2: `key` carries the pad's own stable id (stationId) so
+   *  mission glades (far pads sharing a theme zone's shelf) can be
+   *  told apart; zone-level consumers keep reading zone+band. */
+  onStationTap?(station: { zone: ZoneId; band: StationBand; key?: string }): void;
   /** A path acorn was gathered (stage 14): id + total this session. */
   onAcorn?(id: string, sessionTotal: number): void;
 }
@@ -673,8 +677,29 @@ export async function createWorldApp(
 
   /* ---------- first-visit flyover (WorldOnboard owns the tour) ---------- */
 
+  /* stage 2 — the e2e scout seed (the lenny-world-hold pattern):
+     `lenny-world-scout` = "x,z" moves the WALK SPAWN for the scout
+     specs, whose journeys cross a continent the stroll bound must
+     keep a child's random tap from crossing. A child never sets
+     this; nothing after boot reads or writes it, and the world
+     behaves byte-for-byte as usual from the seeded spot on. */
+  const scoutSeed = (() => {
+    try {
+      const m = /^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/.exec(
+        (localStorage.getItem('lenny-world-scout') ?? '').trim(),
+      );
+      if (!m) return null;
+      const x = Number(m[1]);
+      const z = Number(m[2]);
+      if (!Number.isFinite(x) || !Number.isFinite(z)) return null;
+      if (Math.hypot(x, z) > WORLD_WALK_RADIUS) return null;
+      return { x, z };
+    } catch {
+      return null;
+    }
+  })();
   /* the journey starts at the first island — that is where the eye rests */
-  const home = islandCenter('light-path');
+  const home = scoutSeed ?? islandCenter('light-path');
   const playPose: CameraPose = {
     alpha: CHILD_CAMERA_START.startAlpha,
     beta: CHILD_CAMERA_START.startBeta,
@@ -1474,7 +1499,11 @@ export async function createWorldApp(
         try {
           /* far pads forward their THEME zone (the shelf borrows that
              zone's catalog; 'cloud'/'star' never reach the shell) */
-          events.onStationTap?.({ zone: spot.zone as ZoneId, band: band as StationBand });
+          events.onStationTap?.({
+            zone: spot.zone as ZoneId,
+            band: band as StationBand,
+            key: stationId(spot),
+          });
         } catch {
           /* a clearing tap never crashes the garden */
         }

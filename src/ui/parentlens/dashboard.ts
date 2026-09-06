@@ -180,6 +180,10 @@ function worldCard(data: LensData): HTMLElement {
     /* stage 15-C: the honest ledgers — gathers, the well, the snow's crystals */
     if (w.gathers7d > 0) {
       lines.push(h('p', { class: 'parent-line' }, `הַשְּׁבוּעַ נֶאֱסְפוּ בַּדֶּרֶךְ ${w.gathers7d} אוֹצָרוֹת קְטַנִּים (נְצָנִים, בְּלוּטִים וּקְרִיסְטַלִּים).`));
+    /* stage 2: the region chains — honest counters, practice language */
+    if (w.missions7d > 0) {
+      lines.push(h('p', { class: 'parent-line' }, `הַשְּׁבוּעַ הֻשְׁלַמוּ ${w.missions7d} ${w.missions7d === 1 ? 'מְשִׂימָה' : 'מְשִׂימוֹת'} בְּמִסְעוֹת הָאֲזוֹרִים.`));
+    }
     }
     if (w.well7d > 0) {
       lines.push(h('p', { class: 'parent-line' }, `הַשָּׁבוּעַ נִקְנָה מַשֶּׁהוּ בְּאֵר הַגַּן — ${w.well7d} ${w.well7d === 1 ? 'בִּקּוּר' : 'בִּקּוּרִים'}.`));

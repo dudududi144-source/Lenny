@@ -19,6 +19,7 @@
  *                 sparkles, acorns, crystals (one call per gather;
  *                 the writer is the gather site in the shell)
  *   - well        (stage 15-C) purchases at the garden well
+ *   - missions    (stage 2) region mission steps completed today
  *
  * Privacy contract (mirrors ETHICS.md):
  *   - localStorage only, key `lenny-world-diary-v1`
@@ -48,6 +49,8 @@ export interface WorldDayStat {
   gathers: number;
   /** purchases at the garden well today */
   well: number;
+  /** region mission steps completed today (stage 2) */
+  missions: number;
 }
 
 export interface WorldDiaryData {
@@ -66,7 +69,7 @@ export function dayKeyFor(ms: number): string {
 }
 
 function emptyStat(): WorldDayStat {
-  return { ms: 0, opens: 0, arrivals: 0, shelfOpens: 0, picks: 0, zones: {}, gathers: 0, well: 0 };
+  return { ms: 0, opens: 0, arrivals: 0, shelfOpens: 0, picks: 0, zones: {}, gathers: 0, well: 0, missions: 0 };
 }
 
 /* ---------- defensive reads: storage is the child's device, treat it kindly ---------- */
@@ -83,6 +86,7 @@ function coerceStat(raw: unknown): WorldDayStat {
   out.picks = num(r.picks);
   out.gathers = num(r.gathers);
   out.well = num(r.well);
+  out.missions = num(r.missions);
   if (typeof r.zones === 'object' && r.zones !== null) {
     for (const [zone, count] of Object.entries(r.zones as Record<string, unknown>)) {
       /* zone ids are short internal keys — anything longer is not ours */
@@ -202,6 +206,13 @@ export class WorldDiary {
     });
   }
 
+  /** One region mission step was completed (stage 2). */
+  noteMission(): void {
+    this.write((today) => {
+      today.missions += 1;
+    });
+  }
+
   /** Read-only view, pruned to the retention window. */
   snapshot(): WorldDiaryData {
     return this.read();
@@ -218,7 +229,8 @@ export class WorldDiary {
         stat.shelfOpens > 0 ||
         stat.picks > 0 ||
         stat.gathers > 0 ||
-        stat.well > 0
+        stat.well > 0 ||
+        stat.missions > 0
       )
         return false;
     }

@@ -185,7 +185,22 @@ export function buildClearings(scene: Scene): ClearingsHandle {
       scene,
     );
     pad.rotation.x = Math.PI / 2;
-    pad.position.y = 0.045;
+    /* stage 2 fix (surfaced by the world-scout e2e): far clearings sit
+       on ROLLING terrain — a disc lifted a fixed 0.045 above the CENTER
+       height buries its far rim on any slope, and a buried rim both
+       clips visually and eats the pick ray (the tap reads as grass).
+       The pad now clears the highest terrain point across its own
+       disc, so every pad stays fully above its ground everywhere. */
+    const rimR = STATION_PAD_RADIUS;
+    const lift =
+      Math.max(
+        terrainHeight(spot.x, spot.z),
+        terrainHeight(spot.x + rimR, spot.z),
+        terrainHeight(spot.x - rimR, spot.z),
+        terrainHeight(spot.x, spot.z + rimR),
+        terrainHeight(spot.x, spot.z - rimR),
+      ) - terrainHeight(spot.x, spot.z);
+    pad.position.y = Math.max(0.045, lift + 0.06);
     pad.material = padMat;
     pad.parent = sRoot;
     pad.isPickable = true;

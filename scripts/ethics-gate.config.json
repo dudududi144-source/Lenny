@@ -1,14 +1,22 @@
 {
   "$comment": "ethics-gate findings file (round E WO-06). Every allowlist entry is a CLAIM that a human must be able to defend against docs/ETHICS.md. Banned phrases are regex sources (JSON-escaped). Editing this file changes what CI enforces — treat it like the charter itself.",
-
   "scan": {
-    "srcDirs": ["src"],
-    "srcExtensions": [".ts", ".tsx"],
-    "excludes": ["src/__tests__"],
-    "docs": ["docs", "README.md"],
+    "srcDirs": [
+      "src"
+    ],
+    "srcExtensions": [
+      ".ts",
+      ".tsx"
+    ],
+    "excludes": [
+      "src/__tests__"
+    ],
+    "docs": [
+      "docs",
+      "README.md"
+    ],
     "whyExcludeTests": "src/__tests__ never ships in the bundle a child runs; the production tree is fully scanned, and the gate's own fixtures test runs against a temp dir. The EthicsContract unit suite scans the same production scope."
   },
-
   "network": {
     "allowedFiles": [
       {
@@ -23,35 +31,117 @@
       }
     ]
   },
-
   "storage": {
     "requireKeyPrefix": "lenny",
     "allowedKeys": [
-      { "key": "lenny-garden", "justification": "classic garden save file: lights, zone state — progress stays on-device (ETHICS §8)." },
-      { "key": "lenny-new-zones", "justification": "'new' markers so a returning child sees what changed since her last visit." },
-      { "key": "lenny_best", "justification": "legacy PlayPath star best (the underscore-era key, exactly as old saves wrote it); renaming would orphan a returning child's record, so the historical spelling stays." },
-      { "key": "lenny-dda-v1", "justification": "AdaptiveDifficulty per-zone skill estimates — the DDA keeps its ease on-device." },
-      { "key": "lenny-skillgraph-v1", "justification": "acquired skills ledger (GardenSkills, stars >= 2 acquisition)." },
-      { "key": "lenny-player-v1", "justification": "PlayerModel per-zone cognitive profile, local only." },
-      { "key": "lenny-signals-v1", "justification": "LearningSignals event buffer (errors/hints/mastery) for the parent's lens." },
-      { "key": "lenny-muted", "justification": "the explicit sound choice; the key ABSENT means muted (ETHICS §9 — silent by default)." },
-      { "key": "lenny-reload-for", "justification": "versionWatch sessionStorage loop guard: at most one reload per build stamp." },
-      { "key": "lenny-name", "justification": "the child's chosen display name; removed on clear. No identifiers beyond what she typed for herself." },
-      { "key": "lenny-world-hold", "justification": "QA/e2e-only distress-hold flag (never set by the app for a child) so CI's software-GL walks are not mistaken for a distressed device." },
-      { "key": "lenny-game-finishes-v1", "justification": "per-spec finish counts driving the x3 tier unlocks — honest local progress." },
-      { "key": "lenny-hour-override", "justification": "dev/QA hour override for the day/night sky; children get the real clock." },
-      { "key": "lenny-last-greet-day", "justification": "greeting dedup: one welcome per local day. It suppresses repeats — it never rewards returning (no streak)." },
-      { "key": "lenny-world-daily-v1", "justification": "journey-of-the-day ledger: three named places per local day, deterministic and ignorable for free — no punishment for missing days." },
-      { "key": "lenny-world-quests-v1", "justification": "discovery quest progress, 30-day rolling window, no lights inflation." },
-      { "key": "lenny-world-sparkles-v1", "justification": "sparkle celebration ledger (capped) — the collected light of walks." },
-      { "key": "lenny-world-crystals-v1", "justification": "crystal collection ledger (capped) — world treasures, local only." },
-      { "key": "lenny-world-acorns-v1", "justification": "the acorn wallet for the garden well — local currency for scarves, no purchases." },
-      { "key": "lenny-world-diary-v1", "justification": "ParentLens world diary: minutes, visits, island arrivals — 30-day window, identifier-free, never leaves the device." },
-      { "key": "lenny-garden-mode", "justification": "the explicit classic-2D / 3D-world choice." },
-      { "key": "lenny-world-fallback-toast", "justification": "one-time fallback toast guard — the world explains its fallback exactly once." },
-      { "key": "lenny-world-onboarded", "justification": "world onboarding completion flag — a fresh garden never re-teaches." },
-      { "key": "lenny-world-found-v1", "justification": "discovered landmarks list (environmental print the child already met)." },
-      { "key": "lenny-world-wardrobe-v1", "justification": "the fox scarf wardrobe { owned, wearing } — earned with acorns, local only." }
+      {
+        "key": "lenny-garden",
+        "justification": "classic garden save file: lights, zone state — progress stays on-device (ETHICS §8)."
+      },
+      {
+        "key": "lenny-new-zones",
+        "justification": "'new' markers so a returning child sees what changed since her last visit."
+      },
+      {
+        "key": "lenny_best",
+        "justification": "legacy PlayPath star best (the underscore-era key, exactly as old saves wrote it); renaming would orphan a returning child's record, so the historical spelling stays."
+      },
+      {
+        "key": "lenny-dda-v1",
+        "justification": "AdaptiveDifficulty per-zone skill estimates — the DDA keeps its ease on-device."
+      },
+      {
+        "key": "lenny-skillgraph-v1",
+        "justification": "acquired skills ledger (GardenSkills, stars >= 2 acquisition)."
+      },
+      {
+        "key": "lenny-player-v1",
+        "justification": "PlayerModel per-zone cognitive profile, local only."
+      },
+      {
+        "key": "lenny-signals-v1",
+        "justification": "LearningSignals event buffer (errors/hints/mastery) for the parent's lens."
+      },
+      {
+        "key": "lenny-muted",
+        "justification": "the explicit sound choice; the key ABSENT means muted (ETHICS §9 — silent by default)."
+      },
+      {
+        "key": "lenny-reload-for",
+        "justification": "versionWatch sessionStorage loop guard: at most one reload per build stamp."
+      },
+      {
+        "key": "lenny-name",
+        "justification": "the child's chosen display name; removed on clear. No identifiers beyond what she typed for herself."
+      },
+      {
+        "key": "lenny-world-hold",
+        "justification": "QA/e2e-only distress-hold flag (never set by the app for a child) so CI's software-GL walks are not mistaken for a distressed device."
+      },
+      {
+        "key": "lenny-game-finishes-v1",
+        "justification": "per-spec finish counts driving the x3 tier unlocks — honest local progress."
+      },
+      {
+        "key": "lenny-hour-override",
+        "justification": "dev/QA hour override for the day/night sky; children get the real clock."
+      },
+      {
+        "key": "lenny-last-greet-day",
+        "justification": "greeting dedup: one welcome per local day. It suppresses repeats — it never rewards returning (no streak)."
+      },
+      {
+        "key": "lenny-world-daily-v1",
+        "justification": "journey-of-the-day ledger: three named places per local day, deterministic and ignorable for free — no punishment for missing days."
+      },
+      {
+        "key": "lenny-world-quests-v1",
+        "justification": "discovery quest progress, 30-day rolling window, no lights inflation."
+      },
+      {
+        "key": "lenny-world-sparkles-v1",
+        "justification": "sparkle celebration ledger (capped) — the collected light of walks."
+      },
+      {
+        "key": "lenny-world-crystals-v1",
+        "justification": "crystal collection ledger (capped) — world treasures, local only."
+      },
+      {
+        "key": "lenny-world-acorns-v1",
+        "justification": "the acorn wallet for the garden well — local currency for scarves, no purchases."
+      },
+      {
+        "key": "lenny-world-diary-v1",
+        "justification": "ParentLens world diary: minutes, visits, island arrivals — 30-day window, identifier-free, never leaves the device."
+      },
+      {
+        "key": "lenny-garden-mode",
+        "justification": "the explicit classic-2D / 3D-world choice."
+      },
+      {
+        "key": "lenny-world-fallback-toast",
+        "justification": "one-time fallback toast guard — the world explains its fallback exactly once."
+      },
+      {
+        "key": "lenny-world-onboarded",
+        "justification": "world onboarding completion flag — a fresh garden never re-teaches."
+      },
+      {
+        "key": "lenny-world-found-v1",
+        "justification": "discovered landmarks list (environmental print the child already met)."
+      },
+      {
+        "key": "lenny-world-wardrobe-v1",
+        "justification": "the fox scarf wardrobe { owned, wearing } — earned with acorns, local only."
+      },
+      {
+        "key": "lenny-zone-missions-v1",
+        "justification": "stage 2 zone-mission chains: completed step ids per region, counters only, on-device (ETHICS §8); ids validated against WorldLayout.LANDMARKS."
+      },
+      {
+        "key": "lenny-world-scout",
+        "justification": "e2e/debug-only walker spawn override ('x,z'), read once at world boot; absent in real play — the scout journey spec needs a deterministic spawn."
+      }
     ],
     "allowedPrefixes": [
       {
@@ -60,17 +150,48 @@
       }
     ]
   },
-
   "darkPatterns": {
     "bannedPatterns": [
-      { "name": "streak", "pattern": "\\bstreak", "why": "streak vocabulary is the grammar of retention mechanics (ETHICS §2#6 bans day-streaks); every legitimate use must earn an allowlist entry here." },
-      { "name": "daily-streak-combo", "pattern": "(daily|day)[-_ ]?streak|streak[-_ ]?(daily|day)", "why": "a streak measured in days is retention engineering (ETHICS §2#6)." },
-      { "name": "hebrew-day-streak", "pattern": "רצף\\s*יומי|רצף\\s+ימים|רצף[-_]ימים", "why": "'רצף ימים' is the exact mechanic ETHICS §2#6 names and bans." },
-      { "name": "urgency", "pattern": "\\blimited[-_ ]time\\b|\\bact[-_ ]now\\b|\\blast[-_ ]chance\\b|\\bdon'?t[-_ ]miss\\b|\\bhurry\\b|\\btime\\s+is\\s+running\\b", "why": "urgency/pressure vocabulary (ETHICS §2#5: no pressure mechanisms)." },
-      { "name": "hebrew-urgency", "pattern": "הזדמנות\\s*אחרונה|לחצו\\s*עכשיו|רק\\s*היום", "why": "Hebrew urgency/pressure phrases (ETHICS §2#5)." },
-      { "name": "loot", "pattern": "\\bloot\\b|lootbox|loot[ -]box|\\bgacha\\b|\\bjackpot\\b|\\broulette\\b|\\blottery\\b|mystery[ -]box|prize[ -]wheel", "why": "loot/randomized-reward mechanics are banned for children (ETHICS §2#5/#6)." },
-      { "name": "leaderboard", "pattern": "leaderboard|scoreboard|high[-_ ]?scores?|\\brank(ed|ings?|ing)\\b|\\bversus\\b|\\bpvp\\b|\\bcompete\\b", "why": "children are never ranked against children (ETHICS §2#5; the charter's child is a guest, not a competitor)." },
-      { "name": "hebrew-leaderboard", "pattern": "תחרות\\s*בין\\s*ילדים|מול\\s*ילדים\\s*אחרים|טבלת\\s*שיאים", "why": "Hebrew leaderboard/competition-between-children vocabulary." }
+      {
+        "name": "streak",
+        "pattern": "\\bstreak",
+        "why": "streak vocabulary is the grammar of retention mechanics (ETHICS §2#6 bans day-streaks); every legitimate use must earn an allowlist entry here."
+      },
+      {
+        "name": "daily-streak-combo",
+        "pattern": "(daily|day)[-_ ]?streak|streak[-_ ]?(daily|day)",
+        "why": "a streak measured in days is retention engineering (ETHICS §2#6)."
+      },
+      {
+        "name": "hebrew-day-streak",
+        "pattern": "רצף\\s*יומי|רצף\\s+ימים|רצף[-_]ימים",
+        "why": "'רצף ימים' is the exact mechanic ETHICS §2#6 names and bans."
+      },
+      {
+        "name": "urgency",
+        "pattern": "\\blimited[-_ ]time\\b|\\bact[-_ ]now\\b|\\blast[-_ ]chance\\b|\\bdon'?t[-_ ]miss\\b|\\bhurry\\b|\\btime\\s+is\\s+running\\b",
+        "why": "urgency/pressure vocabulary (ETHICS §2#5: no pressure mechanisms)."
+      },
+      {
+        "name": "hebrew-urgency",
+        "pattern": "הזדמנות\\s*אחרונה|לחצו\\s*עכשיו|רק\\s*היום",
+        "why": "Hebrew urgency/pressure phrases (ETHICS §2#5)."
+      },
+      {
+        "name": "loot",
+        "pattern": "\\bloot\\b|lootbox|loot[ -]box|\\bgacha\\b|\\bjackpot\\b|\\broulette\\b|\\blottery\\b|mystery[ -]box|prize[ -]wheel",
+        "why": "loot/randomized-reward mechanics are banned for children (ETHICS §2#5/#6)."
+      },
+      {
+        "name": "leaderboard",
+        "pattern": "leaderboard|scoreboard|high[-_ ]?scores?|\\brank(ed|ings?|ing)\\b|\\bversus\\b|\\bpvp\\b|\\bcompete\\b",
+        "why": "children are never ranked against children (ETHICS §2#5; the charter's child is a guest, not a competitor)."
+      },
+      {
+        "name": "hebrew-leaderboard",
+        "pattern": "תחרות\\s*בין\\s*ילדים|מול\\s*ילדים\\s*אחרים|טבלת\\s*שיאים",
+        "why": "Hebrew leaderboard/competition-between-children vocabulary."
+      }
     ],
     "allowed": [
       {
@@ -90,7 +211,6 @@
       }
     ]
   },
-
   "flicker": {
     "minPulsePeriodMs": 400,
     "minIntervalPeriodMs": 334,
@@ -107,7 +227,6 @@
       }
     ]
   },
-
   "bannedClaims": {
     "en": [
       "\\bbrain[\\s-]*training\\b",

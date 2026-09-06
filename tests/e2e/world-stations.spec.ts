@@ -139,9 +139,9 @@ test('the bridge reports the full station ledger; the hub is open, the far map i
   const stations = await page.evaluate(() => window.__lennyWorld?.stations());
   /* stage 17 planted the mid-ring outposts (10) beside the base
      thirty and the far ring — the bridge reports the WHOLE ledger */
-  expect(stations!.length).toBe(52);
+  expect(stations!.length).toBe(59); /* stage 2: +7 chain glades (sunrise ×3, shore, rainbow, rocky, night) */
   const ids = new Set(stations!.map((s) => s.id));
-  expect(ids.size).toBe(52);
+  expect(ids.size).toBe(59);
   /* only the 'open' zones start unlocked — their clearings are open,
      every fogged zone's clearings are fogged with it */
   for (const s of stations!) {
