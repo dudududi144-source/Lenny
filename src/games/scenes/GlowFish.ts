@@ -180,6 +180,7 @@ export class GlowFishScene extends GameScene {
     this.buildNightVeil();
     this.wishLabel = this.buildWishBubble();
     fishArtHook.ready = () => this.buildDecor();
+    this.buildDecor(); /* the data-URI art usually beat us here — draw it now */
     audio.startMusic();
     this.build();
   }
