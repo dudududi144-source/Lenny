@@ -53,12 +53,16 @@ function fishTextureFor(url: string): Texture | null {
 }
 /** The live scene re-lays its decor once the art lands (set on mount). */
 const fishArtHook: { ready: (() => void) | null } = { ready: null };
+const DECOR_URLS = [seaweedAUrl, seaweedCUrl, seaweedEUrl, seaweedGUrl, rockAUrl, rockBUrl, bubbleAUrl, bubbleBUrl, bubbleCUrl];
 void (async () => {
   try {
     for (const [color, def] of Object.entries(FISH_TEX_DEF) as [FishColor, { url: string; tint?: number }][]) {
       const tex = await Assets.load<Texture>(def.url);
       fishTextures.set(color, tex);
       if (!texByUrl.has(def.url)) texByUrl.set(def.url, tex);
+    }
+    for (const url of DECOR_URLS) {
+      if (!texByUrl.has(url)) texByUrl.set(url, await Assets.load<Texture>(url));
     }
     fishArtHook.ready?.();
   } catch {
