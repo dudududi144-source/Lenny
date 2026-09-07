@@ -79,7 +79,7 @@ export class ShapeShadowScene extends GameScene {
 
     /* the shadow row */
     const n = this.challenge.options.length;
-    const span = Math.min(this.w * 0.86, n * 110);
+    const span = Math.min(this.w * 0.86, n * 150);
     this.challenge.options.forEach((kind, i) => {
       const root = new Container();
       const g = new Graphics();

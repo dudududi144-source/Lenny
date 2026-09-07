@@ -5,11 +5,17 @@ import type { AnimationSystem } from './AnimationSystem';
 import type { SessionStats } from './ScoreDirector';
 import { softGlowTexture, sparkTexture } from './textures';
 import { COLORS } from './theme';
-import { zoneName } from '../core/ProgressStore';
+import { finishedCount, LocalProgressStore, zoneName } from '../core/ProgressStore';
+import { gamesInZone } from '../../games/builder/GameRegistry';
 
 export interface CeremonyActions {
   onReplay(): void;
   onExit(): void;
+}
+
+export interface CeremonyExtra {
+  /** the next-goal line (tier system) — null hides the row */
+  nextGoal?: string | null;
 }
 
 interface CeremonyState {
@@ -70,6 +76,13 @@ export class ResultsCeremony {
   private state: CeremonyState = { visible: false, stars: 0, replayHit: null, exitHit: null };
   private newRecord = false;
   private killAmbient: (() => void) | null = null;
+  /* v3: the show() payload is kept so a mid-ceremony resize can
+     rebuild the panel at the new world size (v2 froze its geometry
+     and landed half off-screen on rotate). */
+  private lastZone = '';
+  private lastStats: SessionStats | null = null;
+  private lastTitle: string | null = null;
+  private lastExtra: CeremonyExtra | null = null;
 
   constructor(anim: AnimationSystem, w: number, h: number, actions: CeremonyActions) {
     this.anim = anim;
@@ -97,10 +110,14 @@ export class ResultsCeremony {
   }
 
   /** Show the ceremony. Returns the (possibly new) record flag. */
-  show(zone: string, stats: SessionStats, title = 'כָּל הַכָּבוֹד!'): void {
+  show(zone: string, stats: SessionStats, title = 'כָּל הַכָּבוֹד!', extra: CeremonyExtra = {}): void {
     if (this.state.visible) return;
     this.state.visible = true;
     this.state.stars = stats.stars;
+    this.lastZone = zone;
+    this.lastStats = stats;
+    this.lastTitle = title;
+    this.lastExtra = extra;
 
     const prevBest = loadBest(zone);
     this.newRecord = stats.score > prevBest && stats.score > 0;
@@ -118,6 +135,29 @@ export class ResultsCeremony {
       /* an announcement never crashes the ceremony */
     }
 
+    this.buildPanel(zone, stats, title, extra, true);
+  }
+
+  /** v3: rebuild at a new world size (mid-ceremony resize / rotate).
+   *  v2 froze its geometry in show() and landed half off-screen when
+   *  the viewport changed under an open ceremony. Silent rebuild. */
+  relayout(w: number, h: number): void {
+    if (!this.state.visible || !this.lastStats) return;
+    if (Math.abs(w - this.w) < 0.5 && Math.abs(h - this.h) < 0.5) return;
+    this.w = w;
+    this.h = h;
+    this.buildPanel(this.lastZone, this.lastStats, this.lastTitle ?? 'כָּל הַכָּבוֹד!', this.lastExtra ?? {}, false);
+  }
+
+  /* ============================================================
+   * buildPanel — v3's fuller card. The owner's roast: the v2 panel
+   * held three stat rows and then a VOID — no journey context, no
+   * next goal, no lights. v3 adds the journey bar (done/total of
+   * the zone's seed spine — the SAME numbers the garden rings
+   * show), a lights line, and the tier system's next-goal line,
+   * then re-balances the vertical rhythm so every band breathes.
+   * ============================================================ */
+  private buildPanel(zone: string, stats: SessionStats, title = 'כָּל הַכָּבוֹד!', extra: CeremonyExtra = {}, sound = true): void {
     const W = this.w;
     const H = this.h;
     this.stopAmbient();
@@ -299,6 +339,93 @@ export class ResultsCeremony {
       });
     });
 
+    /* ---------- the journey: the zone's seed-spine progress bar ----------
+       The SAME numbers the garden's rings show (registry spine), so the
+       ceremony connects THIS win to the map the child walks. */
+    const spineTotal = gamesInZone(zone).length;
+    let journeyDone = 0;
+    try {
+      const garden = new LocalProgressStore().load();
+      journeyDone = Math.min(finishedCount(garden, zone), spineTotal);
+    } catch {
+      journeyDone = 0;
+    }
+    const hasJourney = spineTotal > 0;
+    if (hasJourney) {
+      const jY = -panelH / 2 + 388 * u;
+      const jLabel = new Text({
+        text: 'הַמְּסָע בְּ' + zoneName(zone),
+        style: { fontFamily: 'Heebo, sans-serif', fontSize: 15 * u, fontWeight: '700', fill: 0x9aa3c7, align: 'right' },
+      });
+      jLabel.anchor.set(1, 0.5);
+      jLabel.x = panelW / 2 - 38 * u;
+      jLabel.y = jY;
+      jLabel.resolution = 2;
+      const jCount = new Text({
+        text: `${journeyDone}/${spineTotal}`,
+        style: { fontFamily: 'Heebo, sans-serif', fontSize: 16 * u, fontWeight: '800', fill: COLORS.glow, align: 'left' },
+      });
+      jCount.anchor.set(0, 0.5);
+      jCount.x = -panelW / 2 + 38 * u;
+      jCount.y = jY;
+      jCount.resolution = 2;
+      const barW = panelW - 76 * u;
+      const barY = jY + 24 * u;
+      const bar = new Graphics()
+        .roundRect(-barW / 2, -4.5 * u, barW, 9 * u, 4.5 * u)
+        .fill({ color: 0x1c2450 })
+        .stroke({ width: 1, color: 0x46519a, alpha: 0.8 });
+      bar.x = 0;
+      bar.y = barY;
+      const fillWrap = new Container();
+      /* RTL: the fill anchors at the bar's RIGHT edge and grows
+         leftward — the reading direction the child lives in */
+      fillWrap.x = barW / 2 - 2 * u;
+      fillWrap.y = barY;
+      const fillW = barW - 4 * u;
+      const fillG = new Graphics().roundRect(-fillW, -3 * u, fillW, 6 * u, 3 * u).fill({ color: COLORS.glow });
+      fillWrap.addChild(fillG);
+      fillWrap.scale.x = 0.001;
+      content.addChild(jLabel, jCount, bar, fillWrap);
+      jLabel.alpha = 0;
+      jCount.alpha = 0;
+      bar.alpha = 0;
+      this.anim.after(1240, () => {
+        this.anim.to(jLabel, { alpha: 1 }, { durationMs: 220 });
+        this.anim.to(jCount, { alpha: 1 }, { durationMs: 220 });
+        this.anim.to(bar, { alpha: 1 }, { durationMs: 220 });
+        this.anim.to(fillWrap, { width: Math.max(1, fillW * Math.min(1, journeyDone / spineTotal)) }, { durationMs: 620, ease: ease.outCubic });
+      });
+    }
+
+    /* ---------- the meta line: lights in the garden + the next goal ---------- */
+    let lightsNow = 0;
+    try {
+      lightsNow = new LocalProgressStore().load().lights ?? 0;
+    } catch {
+      lightsNow = 0;
+    }
+    const metaY = -panelH / 2 + (hasJourney ? 440 : 400) * u;
+    const meta = new Container();
+    const metaStar = new Text({
+      text: '✦',
+      style: { fontFamily: 'Heebo, sans-serif', fontSize: 16 * u, fontWeight: '800', fill: COLORS.glow, align: 'center' },
+    });
+    metaStar.anchor.set(0.5);
+    const metaText = new Text({
+      text: `${lightsNow} אוֹרוֹת בַּגַּן${extra.nextGoal ? '  ·  ' + extra.nextGoal : ''}`,
+      style: { fontFamily: 'Heebo, sans-serif', fontSize: 15 * u, fontWeight: '600', fill: 0xb9c2e8, align: 'center' },
+    });
+    metaText.anchor.set(0.5);
+    metaStar.x = -(metaText.width / 2) - 12 * u;
+    meta.addChild(metaStar, metaText);
+    meta.y = metaY;
+    meta.alpha = 0;
+    content.addChild(meta);
+    this.anim.after(1420, () => {
+      this.anim.to(meta, { alpha: 1 }, { durationMs: 260 });
+    });
+
     /* ---------- pill buttons with drawn icons ---------- */
     const mkButton = (
       label: string,
@@ -366,10 +493,10 @@ export class ResultsCeremony {
     this.state.replayHit = replayBtn.hit;
 
     for (const b of [exitBtn.box, replayBtn.box]) b.alpha = 0;
-    this.anim.after(1400, () => {
+    this.anim.after(sound ? 1400 : 60, () => {
       this.anim.to(exitBtn.box, { alpha: 1 }, { durationMs: 240 });
       this.anim.to(replayBtn.box, { alpha: 1 }, { durationMs: 240 });
-      audio.play('fanfare');
+      if (sound) audio.play('fanfare');
     });
 
     /* entrance: title drops in with the panel pop */
@@ -406,7 +533,7 @@ export class ResultsCeremony {
 
     this.root.addChild(panel);
     this.root.visible = true;
-    audio.play('chime', 2);
+    if (sound) audio.play('chime', 2);
     this.anim.to(panel, { alpha: 1, scale: 1 }, { durationMs: 420, ease: ease.outBack });
   }
 

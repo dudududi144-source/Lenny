@@ -71,10 +71,12 @@
   justify-content: space-between;
   gap: var(--space-3);
   margin-block-end: var(--space-3);
+  padding-block-end: var(--space-3);
+  border-block-end: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .shelf-title {
-  font-size: 1.18rem;
+  font-size: 1.22rem;
   font-weight: 900;
   margin: 0;
   background: linear-gradient(120deg, #fff6ec 30%, #ffd76a 85%);
@@ -83,6 +85,21 @@
   color: transparent;
 }
 
+.shelf-close {
+  border-radius: 999px;
+  border: 1px solid rgba(255, 246, 236, 0.28);
+  background: rgba(255, 246, 236, 0.08);
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.shelf-close:hover {
+  background: rgba(255, 246, 236, 0.16);
+  transform: rotate(90deg);
+}
+
+/* v3: a scrollable row must LOOK scrollable — a soft fade at the
+   bottom edge + a persistent slim scrollbar (the old cut-off row
+   gave no cue that more games lived below). */
 .shelf-row {
   display: flex;
   gap: var(--space-3);
@@ -91,6 +108,14 @@
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 215, 106, 0.45) transparent;
+}
+
+@media (min-width: 900px) {
+  .shelf-row {
+    mask-image: linear-gradient(180deg, #000 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, #000 88%, transparent 100%);
+    padding-block-end: 18px;
+  }
 }
 
 .shelf-row::-webkit-scrollbar {
@@ -248,10 +273,13 @@
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--sc) 65%, transparent), 0 6px 18px color-mix(in srgb, var(--sc) 30%, transparent);
 }
 
+/* v3 roast fix: the badge was absolutely positioned at top:-9px and
+   the card's overflow:hidden CLIPPED it ("מֻמְלָ…"). It now lives in
+   the card's flow — a proper chip above the glyph, never cut. */
 .shelf-rec {
-  position: absolute;
-  top: -9px;
-  inset-inline-start: 10px;
+  position: static;
+  order: -1;
+  flex: 0 0 auto;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -262,6 +290,7 @@
   padding: 2px 9px;
   box-shadow: 0 2px 8px rgba(30, 18, 4, 0.35);
   pointer-events: none;
+  margin-block-start: -4px;
 }
 
 /* ============================================================

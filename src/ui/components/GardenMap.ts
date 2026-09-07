@@ -413,10 +413,15 @@ export function createGardenMap(callbacks: GardenMapCallbacks): GardenMapHandle 
   root.prepend(terrainSvg());
 
   /* Stage 6: the hour's atmosphere (tint veil + moon/stars/butterflies),
-     refreshed with the garden and every half minute (5s crossfades) */
+     refreshed with the garden and every half minute (5s crossfades).
+     stage 22: a hidden tab skips the work (the timers still tick —
+     the paint just waits for the garden to be seen again). */
   const daylight = createDaylight(root);
   daylight.apply();
-  window.setInterval(() => daylight.apply(), 30_000);
+  window.setInterval(() => {
+    if (document.hidden || root.classList.contains('hidden')) return;
+    daylight.apply();
+  }, 30_000);
 
   /* seasons (stage 2): the map wears the season — one soft veil behind
      the cards, one small header line with the season's name (niqqud,
@@ -441,7 +446,10 @@ export function createGardenMap(callbacks: GardenMapCallbacks): GardenMapHandle 
     seasonName.textContent = seasonLine(s);
   };
   applySeason();
-  window.setInterval(applySeason, 30_000);
+  window.setInterval(() => {
+    if (document.hidden || root.classList.contains('hidden')) return;
+    applySeason();
+  }, 30_000);
 
   let list: HTMLElement | null = null;
   /* round E a11y (WO-08): roving tabindex over the zone cards — one

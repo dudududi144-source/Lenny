@@ -73,7 +73,16 @@ describe('legacy mapping — unique scenes stay reachable (commit 3)', () => {
     expect(validateSpec(play)).toBeNull(); /* legacy exemption via extra.scene */
     expect(sceneKeyForSpec(play)).toBe('play');
     expect(play.kind).toBe('open-create');
-    expect(zoneCatalog('light-path').map((s) => s.id)).toEqual(['light-path-play-1']);
+    expect(zoneCatalog('light-path').map((s) => s.id)).toEqual([
+      'light-path-play-1',
+      /* stage 22 — the light-path content wave: the first zone holds a
+         real shelf now (traces + lantern breaths), tiers 0-2 */
+      'light-trail-1',
+      'light-trail-2',
+      'light-trail-3',
+      'light-breath-1',
+      'light-breath-2',
+    ]);
     /* the garden ring contract (garden.spec 0/1) reads the SEED registry:
        light-path keeps zero seed specs there */
     expect(GAME_REGISTRY.filter((s) => s.zone === 'light-path')).toHaveLength(0);

@@ -74,8 +74,13 @@ export function createGameHUD(callbacks: GameHUDCallbacks): GameHUDHandle {
     h('span', { class: 'combo-flame', 'aria-hidden': 'true' }, '🔥'),
     h('span', { class: 'combo-mult', id: 'hud-combo-mult' }, 'x2'),
   );
-  /* mission chip */
+  /* mission chip — a compact gold-glass banner under the top row */
   const missionChip = h('span', { class: 'hud-mission is-off', id: 'hud-mission', role: 'status' });
+  missionChip.append(
+    h('span', { class: 'hud-mission-star', 'aria-hidden': 'true' }, '✦'),
+    h('span', { class: 'hud-mission-text' }),
+  );
+  const ringEl = h('span', { class: 'hud-ring is-off', id: 'hud-ring' }, ring.el);
 
   /* mute */
   let muted = audio.isMuted();
@@ -134,15 +139,37 @@ export function createGameHUD(callbacks: GameHUDCallbacks): GameHUDHandle {
     callbacks.onPauseToggle?.(value);
   };
 
+  /* pause v3 — ONE panel: title, line and actions live inside the
+     same glass card (the v2 orphan buttons floating under a tiny
+     header read as a debug overlay; the owner's roast was fair). */
   const overlay = h(
     'div',
     { class: 'hud-pause-overlay is-off', id: 'hud-pause-overlay', role: 'dialog', 'aria-label': 'תפריט השהיה' },
-    h('div', { class: 'pause-panel' }, h('h3', {}, 'הַפְסָקָה'), h('p', {}, 'נוּחִים קָטָן? לְאָן נֵלֵךְ עַכְשָׁיו?')),
     h(
       'div',
-      { class: 'pause-actions' },
-      h('button', { class: 'ui-btn ui-btn--ghost', id: 'pause-resume', type: 'button', onClick: () => setPaused(false) }, '← נַמְשִׁיךְ לִשְׂחָק'),
-      h('button', { class: 'ui-btn ui-btn--ghost', id: 'pause-exit', type: 'button', onClick: () => { setPaused(false); callbacks.onBack(); } }, 'הַגַּן'),
+      { class: 'pause-panel' },
+      h('span', { class: 'pause-glyph', 'aria-hidden': 'true' }, '❋'),
+      h('h3', {}, 'הַפְסָקָה'),
+      h('p', {}, 'נוּחִים קָטָן? לְאָן נֵלֵךְ עַכְשָׁיו?'),
+      h(
+        'div',
+        { class: 'pause-actions' },
+        h('button', { class: 'ui-btn ui-btn--primary', id: 'pause-resume', type: 'button', onClick: () => setPaused(false) }, '← נַמְשִׁיךְ לִשְׂחָק'),
+        h(
+          'button',
+          {
+            class: 'ui-btn ui-btn--ghost',
+            id: 'pause-shelf',
+            type: 'button',
+            onClick: () => {
+              setPaused(false);
+              callbacks.onShelf?.();
+            },
+          },
+          'מִדְף הַמִּשְׂחָקִים',
+        ),
+        h('button', { class: 'ui-btn ui-btn--ghost', id: 'pause-exit', type: 'button', onClick: () => { setPaused(false); callbacks.onBack(); } }, '→ חֲזָרָה לַגַּן'),
+      ),
     ),
   );
 
@@ -156,7 +183,7 @@ export function createGameHUD(callbacks: GameHUDCallbacks): GameHUDHandle {
       h('span', { class: 'hud-zone', id: 'hud-zone' }),
       scoreChip,
       comboChip,
-      h('span', { class: 'hud-ring', id: 'hud-ring' }, ring.el),
+      ringEl,
       shelfBtn,
       muteBtn,
       pauseBtn,
@@ -178,10 +205,14 @@ export function createGameHUD(callbacks: GameHUDCallbacks): GameHUDHandle {
       },
       ringCounts(done, total) {
         ring.setCounts(done, total);
+        /* the empty ring (0/0) read as a broken spinner — the ring
+           exists only while a scene actually counts something */
+        ringEl.classList.toggle('is-off', !(total > 0));
       },
       ringReset() {
         ring.set(0);
         ring.setCounts(0, 0);
+        ringEl.classList.add('is-off');
       },
       score(points) {
         scoreChip.textContent = String(points);
@@ -202,7 +233,7 @@ export function createGameHUD(callbacks: GameHUDCallbacks): GameHUDHandle {
         }
       },
       mission(text) {
-        missionChip.textContent = text ?? '';
+        missionChip.querySelector('.hud-mission-text')!.textContent = text ?? '';
         missionChip.classList.toggle('is-off', !text);
       },
       pauseEnabled(on) {
@@ -218,10 +249,11 @@ export function createGameHUD(callbacks: GameHUDCallbacks): GameHUDHandle {
       dialogue.clear();
       ring.set(0);
       ring.setCounts(0, 0);
+      ringEl.classList.add('is-off');
       scoreChip.textContent = '0';
       scoreChip.classList.add('is-off');
       comboChip.classList.add('is-off');
-      missionChip.textContent = '';
+      missionChip.querySelector('.hud-mission-text')!.textContent = '';
       missionChip.classList.add('is-off');
       setPaused(false);
     },

@@ -124,7 +124,7 @@ export class PlayPathScene extends GameScene {
     window.addEventListener('keyup', up);
     this.keyHandlers = [['keydown', down], ['keyup', up]];
 
-    this.say(['קְפִיצַת הַכּוֹכָבִים!', 'הַחֲזִיקִי וּגְרְרִי כְּדֵי לְהַגִּישׁ. אַסְפִּי כּוֹכָבִים!']);
+    this.say(['קְפִיצַת הַכּוֹכָבִים!', 'לְהַחֲזִיק וּלִגְרֹר כְּדֵי לְהַגִּישׁ. בּוֹא נַאְסֹף כּוֹכָבִים!']);
   }
 
   private spawnPlatform(y: number): void {
@@ -277,7 +277,7 @@ export class PlayPathScene extends GameScene {
       this.finishWithCeremony({ title: 'הַשְּׁבִיל נִדְלַק!' });
     } else {
       /* the original records garden progress only with at least one star */
-      this.say([`נִקּוּד: ${this.points}`, 'אַסְפִּי לְפָחוֹת כּוֹכָב אֶחָד כְּדֵי לְהַדְלִיק אֶת הַשְּׁבִיל!']);
+      this.say([`נִקּוּד: ${this.points}`, 'בּוֹא נַאְסֹף לְפָחוֹת כּוֹכָב אֶחָד — וְהַשְּׁבִיל יִדְלַק!']);
       this.exitSoon(1400);
     }
   }

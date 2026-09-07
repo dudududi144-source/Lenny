@@ -140,10 +140,12 @@ test('the bridge reports the full station ledger; the hub is open, the far map i
   /* stage 17 planted the mid-ring outposts (10) beside the base
      thirty and the far ring — the bridge reports the WHOLE ledger.
      Stage 2: +7 chain glades (sunrise ×3, shore, rainbow, rocky,
-     night) AND the numbers square, the eleventh zone (+3 clearings). */
-  expect(stations!.length).toBe(62);
+     night) AND the numbers square, the eleventh zone (+3 clearings).
+     Stage 21 (the commercial wave): +12 crossring clearings and
+     +4 deep outposts closed the desert bands — 78 stations. */
+  expect(stations!.length).toBe(78);
   const ids = new Set(stations!.map((s) => s.id));
-  expect(ids.size).toBe(62);
+  expect(ids.size).toBe(78);
   /* only the 'open' zones start unlocked — their clearings are open,
      every fogged zone's clearings are fogged with it */
   for (const s of stations!) {

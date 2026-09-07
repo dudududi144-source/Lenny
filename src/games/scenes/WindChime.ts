@@ -62,14 +62,14 @@ export class WindChimeScene extends GameScene {
 
   private buildBar(): void {
     const bar = new Graphics();
-    const w = Math.min(this.w * 0.86, 380);
+    const w = Math.min(this.w * 0.86, 560);
     bar.roundRect(this.w / 2 - w / 2, this.h * 0.3 - 14, w, 18, 9).fill({ color: WOOD });
     bar.roundRect(this.w / 2 - w / 2, this.h * 0.3 - 14, w, 18, 9).stroke({ color: 0x6d4f33, width: 2 });
     this.board.addChild(bar);
   }
 
   private buildChimes(): void {
-    const w = Math.min(this.w * 0.86, 380);
+    const w = Math.min(this.w * 0.86, 560);
     const gap = w / (CHIME_COUNT + 1);
     for (let i = 0; i < CHIME_COUNT; i++) {
       const root = new Container();

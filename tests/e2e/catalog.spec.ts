@@ -285,11 +285,21 @@ test('legacy unique scenes stay reachable through the catalog', async ({ page })
     localStorage.setItem('lenny-garden', JSON.stringify(state));
   }, allOpen);
 
-  /* light-path: PlayPath via its own spec pin — scene key unchanged */
+  /* light-path: PlayPath via its own spec pin — scene key unchanged.
+     stage 22: the guided journey now walks the lane's FULL catalog
+     (6 games), so a finished:1 seed lands on the first trace — the
+     legacy pin is picked explicitly from the shelf, exactly like the
+     derived cards below (the claim under test: it stays REACHABLE
+     and still routes to 'play'). */
   await page.goto('/');
   await page.getByRole('button', { name: /נַתְחִיל/ }).click();
   await page.locator('.zone-card[data-zone="light-path"]').click();
   await expect(page.locator('#game-screen canvas')).toBeVisible();
+  await page.locator('#hud-shelf').click();
+  await expect(page.locator('#game-shelf')).toBeVisible();
+  await expect(page.locator('.shelf-card')).toHaveCount(6); /* the whole wave */
+  await page.locator('.shelf-card[data-spec="light-path-play-1"]').click();
+  await expect(page.locator('#game-shelf')).toBeHidden();
   expect(await page.evaluate(() => window.__lenny?.scene())).toBe('play');
   expect(await page.evaluate(() => window.__lenny?.spec())).toBe('light-path-play-1');
   await page.locator('#game-back').click();

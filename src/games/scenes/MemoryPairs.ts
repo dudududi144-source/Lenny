@@ -19,8 +19,11 @@ const MATCH_LOCK_MS = 620;
 const MISS_LOCK_MS = 1050;
 const LOCK_PAD_MS = 60;
 const AURA_MS = 3600;
-const GAP = 14;
-const AREA = { x: 0.06, y: 0.26, w: 0.88, h: 0.56 };
+const GAP = 18;
+/* v2 roast fix: the old 0.26/0.56 band + 96px card caps left the
+   arena's bottom half a void. The board now owns the space between
+   the HUD band and the dialogue: higher cards, wider field. */
+const AREA = { x: 0.06, y: 0.24, w: 0.88, h: 0.62 };
 
 const BACK_HEX = 0x232a4d;
 const BACK_EDGE_HEX = 0x4a5578;
@@ -121,8 +124,12 @@ export class MemoryPairsScene extends GameScene {
     const areaY = this.h * AREA.y;
     const areaW = this.w * AREA.w;
     const areaH = this.h * AREA.h;
-    const slotW = Math.min((areaW - GAP * (cols - 1)) / cols, 96);
-    const slotH = Math.min((areaH - GAP * (rows - 1)) / rows, 108);
+    /* the card caps scale WITH the arena (v2's flat 96/108 caps kept
+       postage stamps floating in the void on any wide screen) */
+    const capW = Math.max(96, Math.min(170, this.h * 0.22));
+    const capH = capW * 1.12;
+    const slotW = Math.min((areaW - GAP * (cols - 1)) / cols, capW);
+    const slotH = Math.min((areaH - GAP * (rows - 1)) / rows, capH);
 
     deck.forEach((kind, index) => {
       const col = index % cols;
@@ -139,8 +146,8 @@ export class MemoryPairsScene extends GameScene {
     this.say(this.windMode ? [...intro, 'הָרוּחַ בַּגַּן מְזִיזָה כַּרְטִיסִים בְּכָל טָעוּת — עֵינַיִם פְּקוּחוֹת!'] : intro);
     this.ctx.hud.mission?.(
       this.windMode
-        ? `מְצְאִי אֶת כָּל ${this.totalPairs} הַזּוּגוֹת — הָרוּחַ מְזִיזָה!`
-        : `מְצְאִי אֶת כָּל ${this.totalPairs} הַזּוּגוֹת`,
+        ? `לִמְצֹא אֶת כָּל ${this.totalPairs} הַזּוּגוֹת — הָרוּחַ מְזִיזָה!`
+        : `לִמְצֹא אֶת כָּל ${this.totalPairs} הַזּוּגוֹת`,
     );
     this.ctx.hud.ringCounts(this.pairsFound, this.totalPairs);
 
@@ -272,7 +279,7 @@ export class MemoryPairsScene extends GameScene {
 
     const idx = this.pairsFound - 1;
     const count = this.totalPairs;
-    const spacing = Math.min(64, (this.w - 80) / Math.max(1, count));
+    const spacing = Math.min(76, (this.w - 80) / Math.max(1, count));
     const startX = this.w / 2 - ((count - 1) * spacing) / 2;
     const cx = startX + idx * spacing;
     const cy = this.h * 0.215;

@@ -4,6 +4,7 @@ import { LearningSignals } from '../core/LearningSignals';
 import { recordZoneFinish } from '../core/ProgressStore';
 import { acquireSpecSkills } from '../core/GardenSkills';
 import { recordGameFinish } from '../../content/gameFinishes';
+import { tierMissing } from '../../content/catalog';
 import { music, MOOD_FOR_ZONE } from '../../audio/MusicEngine';
 import type { HudBridge } from '../../ui/components/GameHUD';
 import { Application, Container, Sprite, Text } from 'pixi.js';
@@ -202,6 +203,9 @@ export abstract class GameScene {
     this.backdrop.resize(this.worldW, this.worldH);
     this.rebuildVignette();
     this.layout();
+    /* an open ceremony must follow the new world size — v2 froze its
+       geometry and landed off-screen on rotate (the owner's roast) */
+    this.ceremony?.relayout(this.worldW, this.worldH);
   }
 
   /** Scene-wide subjective vignette, rebuilt with the world size. */
@@ -384,6 +388,18 @@ export abstract class GameScene {
 
   /* ---------- finish flows ---------- */
 
+  /** The tier system's honest next goal for THIS spec's ladder — the
+   *  ceremony's "what's next" line. Null = nothing to chase (open). */
+  private nextGoalLine(): string | null {
+    const spec = this.ctx.spec;
+    if (!spec || spec.baseTier >= 3) return null;
+    const missing = tierMissing(spec.category, spec.baseTier + 1);
+    if (missing <= 0) return null;
+    return missing === 1
+      ? 'עוֹד הַשְׁלָמָה אַחַת — וְהַדְּרָגָה הַבָּאָה נִפְתָּחַת'
+      : `עוֹד ${missing} הַשְׁלָמוֹת — וְהַדְּרָגָה הַבָּאָה נִפְתָּחַת`;
+  }
+
   /** Win flow with the full Arena ceremony: stats, stars, record,
       replay/exit. Scenes opt in; progress is recorded immediately. */
   protected finishWithCeremony(opts: { title?: string; quiet?: boolean } = {}): void {
@@ -433,7 +449,7 @@ export abstract class GameScene {
   private armCeremony(ceremony: ResultsCeremony, stats: SessionStats, opts: { title?: string; quiet?: boolean }): void {
     if (this.tornDown) return;
     try {
-      if (!ceremony.isOpen()) ceremony.show(this.ctx.zone, stats, opts.title);
+      if (!ceremony.isOpen()) ceremony.show(this.ctx.zone, stats, opts.title, { nextGoal: this.nextGoalLine() });
     } catch (err) {
       console.error('[ceremony] show failed — returning to the garden', err);
       this.ctx.onExit();

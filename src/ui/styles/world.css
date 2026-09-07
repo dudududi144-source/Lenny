@@ -199,9 +199,19 @@
    must be elegant and commercial). No pointers: it's a signature,
    not a button. A flex child of .world-head (see above): on phones
    it wraps onto its own centered row, on wider screens it centers
-   between the instrument groups. */
+   between the instrument groups. stage 22: the PILL visual lives on
+   the inner .brand-pill and hugs its text — the wrapper flexes
+   transparently so the centering never paints a giant empty bar. */
 .world-brand {
   justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  z-index: var(--wz-z-hud);
+  pointer-events: none;
+  user-select: none;
+}
+
+.world-brand .brand-pill {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -211,10 +221,7 @@
   border: 1px solid rgba(202, 165, 61, 0.55);
   box-shadow: 0 6px 18px rgba(20, 40, 30, 0.18);
   backdrop-filter: var(--wz-panel-blur);
-  z-index: var(--wz-z-hud);
-  pointer-events: none;
   white-space: nowrap;
-  user-select: none;
 }
 
 .world-brand .brand-star {

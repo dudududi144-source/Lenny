@@ -202,12 +202,12 @@
 
 ## מבנה טכני (מה נבנה בקוד)
 
-<!-- metrics: specs=229 registry=84 derived=144 legacy=1 kinds=17 scenes=23 variants=103 -->
+<!-- metrics: specs=234 registry=84 derived=144 legacy=6 kinds=17 scenes=23 variants=103 -->
 
 (שורת ה-metrics מצוטטת מ-docs/GDD.md — פנקס האמת שנמדד ב-CI על ידי src/__tests__/Ledger.test.ts. המספרים בכל המסמכים חייבים להיות בדיוק המספרים של השורה הזאת.)
 
 - src/data/garden.ts — אזורי הגן, שבילים, משימות, טקסטים
-- src/data/games.ts — 144 השמות (9 קטגוריות × 16) שמהם נגזר קטלוג הספקים; בפועל: 213 ספקים חיים (68 כתובי-יד + 144 נגזרים + 1 מורשת) על 16 סוגי משחק, ו-97 מהם משנים מכניקה בדרגות הגבוהות — המספרים נמדדים ב-CI מול שורת ה-metrics ב-docs/GDD.md
+- src/data/games.ts — 144 השמות (9 קטגוריות × 16) שמהם נגזר קטלוג הספקים; בפועל: 234 ספקים חיים (84 כתובי-יד + 144 נגזרים + 6 מורשת) על 16 סוגי משחק, ו-97 מהם משנים מכניקה בדרגות הגבוהות — המספרים נמדדים ב-CI מול שורת ה-metrics ב-docs/GDD.md
 - src/world/WorldLayout.ts — הגיאומטריה הטהורה: איים, שביל, מקומות
 - src/world/WorldLandmarks.ts — המקומות שמעבר לשביל (תלת-ממד)
 - src/world/WorldLanterns.ts — הפנסים לאורך השביל

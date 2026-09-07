@@ -14,7 +14,7 @@ A calm, beautiful play-space for children aged 4-7. It invites a gentle, focused
 
 ## Metrics (CI-verified)
 
-<!-- metrics: specs=229 registry=84 derived=144 legacy=1 kinds=17 scenes=23 variants=103 -->
+<!-- metrics: specs=234 registry=84 derived=144 legacy=6 kinds=17 scenes=23 variants=103 -->
 
 
 ## Stage 2 — העונות חיות (2026-09)
@@ -118,7 +118,7 @@ joined in round C):
 Round D completed the ledger — the remaining six engines joined, so
 EVERY catalog kind changes the mechanic at higher tiers (92 of the
 144 derived specs carry a variant; the hand-written specs add eleven
-more — 5 syllable + 6 numbers — 103 of the 229 live specs in all):
+more — 5 syllable + 6 numbers — 103 of the 234 live specs in all; stage 22 added six variant-free legacy specs in light-path):
 
 - attention, tier 2+: `dives` — targets lose their glow crown and
   every fish dives on its own rhythm; the child tracks objects

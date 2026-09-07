@@ -1,7 +1,7 @@
 # Lenny — Garden of Lights
 
 A cognitive garden for children ages 4-7, in Hebrew (full niqqud).
-Ten zones of real games on a living continent — a 3D world you walk
+Eleven zones of real games on a living continent — a 3D world you walk
 through (six far regions, thirty game clearings, a balloon vista, a
 garden well), or the classic 2D map. Local-only data, no ads, no
 purchases, no third-party requests.
@@ -11,7 +11,7 @@ docs/GARDEN.md + docs/GDD.md.
 
 ---
 
-## The Garden (all 10 zones alive)
+## The Garden (all 11 zones alive)
 
 | Zone | Game | Cognitive focus |
 |------|------|-----------------|
@@ -40,15 +40,16 @@ the whole garden is keyboard-walkable. A mechanical ethics gate
 (`gate:ethics`) and a CI-verified metrics line now guard the charter
 and the truth in every commit.
 
-<!-- metrics: specs=229 registry=84 derived=144 legacy=1 kinds=17 scenes=23 variants=103 -->
+<!-- metrics: specs=234 registry=84 derived=144 legacy=6 kinds=17 scenes=23 variants=103 -->
 
 **What the numbers honestly are** (claims-vs-reality, CI-verified —
 the metric line above is quoted from docs/GDD.md, where the Ledger
-test recomputes it from the code): the garden holds **213 playable
-specs — 68 hand-written registry games + the 144-name derived matrix
-+ 1 legacy path scene — riding on 16 hand-built game kinds**. **97 of
-the 213 change the MECHANIC itself at tier 1+** (92 of the 144
-derived + 5 hand-written syllable specs) — every catalog kind now
+test recomputes it from the code): the garden holds **234 playable
+specs — 84 hand-written registry games + the 144-name derived matrix
++ 6 legacy scene specs (the light-path lane's own wave included) —
+riding on 17 hand-built game kinds**. **103 of the 234 change the
+MECHANIC itself at tier 1+** (92 of the 144
+derived + 11 hand-written variant specs) — every catalog kind now
 owns one tier mechanic (wind-shuffled memory, first-sound letter
 hunting, rotated neutral shadows, descending sorts, situation-inferred
 emotions, diving fish under transient occlusion, a silent-tail drum

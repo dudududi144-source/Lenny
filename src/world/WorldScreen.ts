@@ -496,11 +496,15 @@ export function createWorldScreen(callbacks: WorldScreenCallbacks): WorldScreenH
      scarf wardrobe, sound, back) fold into one dropdown panel. On
      desks (≥900px) the classic three-cluster row stays as it was. */
   const statusEl = h('div', { class: 'world-status' }, acornChip, dailyChip);
+  /* stage 22 roast fix: the signature pill itself must stay COMPACT —
+     the v2 brand flexed its painted pill across the whole middle and
+     read as an empty search bar. The flex-1 centering now lives on
+     the (transparent) brand wrapper; the pill visual sits on the
+     inner .brand-pill and hugs its text. */
   const brandEl = h(
     'div',
     { class: 'world-brand', 'aria-hidden': 'true' },
-    starIcon(),
-    h('span', { class: 'brand-name' }, 'לני'),
+    h('span', { class: 'brand-pill' }, starIcon(), h('span', { class: 'brand-name' }, 'לני')),
   );
   const menuEl = h(
     'div',

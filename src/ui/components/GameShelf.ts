@@ -6,6 +6,7 @@ import { zoneName } from '../../games/core/ProgressStore';
 import { frontierOverlap } from '../../games/core/GardenSkills';
 import { specsForBand, BAND_NAMES, BAND_COUNT, type StationBand } from '../../world/WorldStations';
 import { ZONE_ICONS } from './zoneIcons';
+import { kindIcon } from './kindIcons';
 import { h } from './common/el';
 
 export interface GameShelfCallbacks {
@@ -127,7 +128,11 @@ export function createGameShelf(callbacks: GameShelfCallbacks, options: GameShel
     const current = spec.id === activeSpecId;
 
     const iconHolder = h('span', { class: 'shelf-icon', 'aria-hidden': 'true' });
-    iconHolder.innerHTML = ZONE_ICONS[zoneId] ?? '';
+    /* v3 roast fix: the card wears its GAME's glyph (its kind), not
+       the zone's art — one icon per zone made the shelf a wall of
+       identical clones. The zone art stays on the zone cards where
+       it belongs. */
+    iconHolder.innerHTML = kindIcon(spec.kind) || ZONE_ICONS[zoneId] || '';
 
     /* round E (WO-10): the zone's honest evidence line — the SAME
        module the Parent Lens reads (one source of truth). One small
