@@ -1,4 +1,4 @@
-import { Container, Graphics, Sprite, Text } from 'pixi.js';
+import { Assets, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import {
   FISH_COLOR_HEX,
   TARGET_GLOW_HEX,
@@ -17,6 +17,54 @@ import { bursts } from '../engine/ParticleSystem';
 import { COLORS } from '../engine/theme';
 import { audio } from '../engine/AudioEngine';
 import { music } from '../../audio/MusicEngine';
+
+/* ---------------- Kenney fish art (CC0, restyled into Lenny) ----------------
+   The recordings of the sea: five public-domain fish + pond decorations,
+   loaded in the background. Until a texture lands (or if it never does)
+   the original vector fish answers — the game NEVER waits on art. */
+import fishBlueUrl from '../../assets/vendor/kenney/fish/fish-blue.png?inline';
+import fishPinkUrl from '../../assets/vendor/kenney/fish/fish-pink.png?inline';
+import fishOrangeUrl from '../../assets/vendor/kenney/fish/fish-orange.png?inline';
+import fishGreenUrl from '../../assets/vendor/kenney/fish/fish-green.png?inline';
+import fishRedUrl from '../../assets/vendor/kenney/fish/fish-red.png?inline';
+import seaweedAUrl from '../../assets/vendor/kenney/fish/decor-seaweed-a.png?inline';
+import seaweedCUrl from '../../assets/vendor/kenney/fish/decor-seaweed-c.png?inline';
+import seaweedEUrl from '../../assets/vendor/kenney/fish/decor-seaweed-e.png?inline';
+import seaweedGUrl from '../../assets/vendor/kenney/fish/decor-seaweed-g.png?inline';
+import rockAUrl from '../../assets/vendor/kenney/fish/decor-rock-a.png?inline';
+import rockBUrl from '../../assets/vendor/kenney/fish/decor-rock-b.png?inline';
+import bubbleAUrl from '../../assets/vendor/kenney/fish/decor-bubble-a.png?inline';
+import bubbleBUrl from '../../assets/vendor/kenney/fish/decor-bubble-b.png?inline';
+import bubbleCUrl from '../../assets/vendor/kenney/fish/decor-bubble-c.png?inline';
+
+const FISH_TEX_DEF: Record<FishColor, { url: string; tint?: number }> = {
+  blue: { url: fishBlueUrl },
+  pink: { url: fishPinkUrl },
+  mint: { url: fishGreenUrl },
+  gold: { url: fishOrangeUrl },
+  coral: { url: fishRedUrl },
+  violet: { url: fishPinkUrl, tint: 0xc9a2ff },
+};
+const fishTextures = new Map<FishColor, Texture>();
+const texByUrl = new Map<string, Texture>();
+/** Synchronous lookup for already-loaded decor art (null while pending). */
+function fishTextureFor(url: string): Texture | null {
+  return texByUrl.get(url) ?? null;
+}
+/** The live scene re-lays its decor once the art lands (set on mount). */
+const fishArtHook: { ready: (() => void) | null } = { ready: null };
+void (async () => {
+  try {
+    for (const [color, def] of Object.entries(FISH_TEX_DEF) as [FishColor, { url: string; tint?: number }][]) {
+      const tex = await Assets.load<Texture>(def.url);
+      fishTextures.set(color, tex);
+      if (!texByUrl.has(def.url)) texByUrl.set(def.url, tex);
+    }
+    fishArtHook.ready?.();
+  } catch {
+    /* vector fish keep swimming — the promise is never art-waiting */
+  }
+})();
 
 const SESSION_ROUNDS = 3; /* DDA rounds — the golden finale comes after */
 const INTRA_ROUND_RAMP = 0.06;
@@ -111,6 +159,7 @@ export class GlowFishScene extends GameScene {
   private golden: Golden | null = null;
   private goldenAt = 0;
   private pond = new Container();
+  private decorLayer = new Container();
   private wishBubble: Container | null = null;
   private wishLabel: Text | null = null;
   private nightVeil = new Container();
@@ -127,10 +176,66 @@ export class GlowFishScene extends GameScene {
     super(ctx);
     this.dives = ctx.spec?.params.extra?.variant === 'dives';
     this.root.addChild(this.pond);
+    this.pond.addChildAt(this.decorLayer, 0);
     this.buildNightVeil();
     this.wishLabel = this.buildWishBubble();
+    fishArtHook.ready = () => this.buildDecor();
     audio.startMusic();
     this.build();
+  }
+
+  /* ---------------- pond decoration (Kenney CC0, restyled) ---------------- */
+
+  private buildDecor(): void {
+    if (!this.decorLayer || this.decorLayer.destroyed) return;
+    this.decorLayer.removeChildren().forEach((c) => c.destroy());
+    const w = this.w;
+    const h = this.h;
+    if (!w || !h) return;
+    const weeds = [seaweedAUrl, seaweedCUrl, seaweedEUrl, seaweedGUrl].map((u) => fishTextureFor(u)).filter((t): t is Texture => !!t);
+    const rocks = [rockAUrl, rockBUrl].map((u) => fishTextureFor(u)).filter((t): t is Texture => !!t);
+    const bubbles = [bubbleAUrl, bubbleBUrl, bubbleCUrl].map((u) => fishTextureFor(u)).filter((t): t is Texture => !!t);
+    if (weeds.length > 0) {
+      const count = Math.max(5, Math.round(w / 150));
+      for (let i = 0; i < count; i++) {
+        const tex = weeds[i % weeds.length];
+        const s = new Sprite(tex);
+        s.anchor.set(0.5, 1);
+        s.x = ((i + 0.5) / count) * w;
+        s.y = h + 4;
+        const sway = 0.85 + 0.35 * Math.sin(i * 2.4);
+        s.width = 34 * sway;
+        s.height = (52 + (i % 3) * 14) * sway;
+        s.alpha = 0.42;
+        this.decorLayer.addChild(s);
+      }
+    }
+    if (rocks.length > 0) {
+      const spots = [0.09, 0.5, 0.91];
+      for (let i = 0; i < spots.length; i++) {
+        const s = new Sprite(rocks[i % rocks.length]);
+        s.anchor.set(0.5, 1);
+        s.x = spots[i] * w;
+        s.y = h + 2;
+        s.width = 56 + (i % 2) * 18;
+        s.height = 30 + (i % 2) * 8;
+        s.alpha = 0.5;
+        this.decorLayer.addChild(s);
+      }
+    }
+    if (bubbles.length > 0) {
+      for (let i = 0; i < 6; i++) {
+        const s = new Sprite(bubbles[i % bubbles.length]);
+        s.anchor.set(0.5);
+        s.x = w * (0.08 + 0.84 * ((i * 0.37) % 1));
+        s.y = h * (0.16 + 0.6 * ((i * 0.53) % 1));
+        const size = 12 + (i % 3) * 7;
+        s.width = size;
+        s.height = size;
+        s.alpha = 0.22;
+        this.decorLayer.addChild(s);
+      }
+    }
   }
 
   protected build(): void {
@@ -186,6 +291,7 @@ export class GlowFishScene extends GameScene {
   protected override layout(): void {
     /* may fire from the base constructor before derived fields exist */
     this.repositionWish();
+    if (this.decorLayer) this.buildDecor();
   }
 
   /* ---------------- level -> pond plan (DDA mapping preserved) ---------------- */
@@ -288,27 +394,48 @@ export class GlowFishScene extends GameScene {
     aura.height = isTarget && !this.dives ? 66 : 46;
     body.addChild(aura);
 
-    const g = new Graphics();
-    switch (kind.shape) {
-      case 'round': g.ellipse(0, 0, 22, 17); break;
-      case 'long': g.ellipse(0, 0, 28, 12); break;
-      case 'flat': g.ellipse(0, 0, 20, 15); break;
-      case 'angular': g.roundRect(-20, -13, 40, 26, 6); break;
+    const tex = fishTextures.get(kind.color);
+    const texDef = FISH_TEX_DEF[kind.color];
+    let tail: Graphics;
+    if (tex) {
+      /* the Kenney silhouette — same color/shape cues, recorded art */
+      const spr = new Sprite(tex);
+      spr.anchor.set(0.5);
+      if (texDef.tint) spr.tint = texDef.tint;
+      switch (kind.shape) {
+        case 'round': spr.width = 72; spr.height = 50; break;
+        case 'long': spr.width = 88; spr.height = 42; break;
+        case 'flat': spr.width = 78; spr.height = 56; break;
+        case 'angular': spr.width = 70; spr.height = 54; spr.rotation = -0.05; break;
+      }
+      body.addChild(spr);
+      /* the field survives for the wag beat; the sprite has its own tail */
+      tail = new Graphics();
+      tail.visible = false;
+      body.addChild(tail);
+    } else {
+      const g = new Graphics();
+      switch (kind.shape) {
+        case 'round': g.ellipse(0, 0, 22, 17); break;
+        case 'long': g.ellipse(0, 0, 28, 12); break;
+        case 'flat': g.ellipse(0, 0, 20, 15); break;
+        case 'angular': g.roundRect(-20, -13, 40, 26, 6); break;
+      }
+      g.fill({ color: hex, alpha: isTarget ? 0.95 : 0.8 });
+      g.stroke({ color: shade(hex, 1.35), width: 1.5, alpha: 0.9 });
+      g.ellipse(-2, 5, 14, 6).fill({ color: 0xffffff, alpha: 0.22 });
+      body.addChild(g);
+
+      tail = new Graphics();
+      tail.moveTo(14, 0).lineTo(30, -9).lineTo(30, 9).closePath();
+      tail.fill({ color: shade(hex, 0.8), alpha: 0.95 });
+      body.addChild(tail);
+
+      const eye = new Graphics();
+      eye.circle(-10, -4, 3.4).fill({ color: 0x0b0726 });
+      eye.circle(-9, -5, 1.1).fill({ color: 0xffffff });
+      body.addChild(eye);
     }
-    g.fill({ color: hex, alpha: isTarget ? 0.95 : 0.8 });
-    g.stroke({ color: shade(hex, 1.35), width: 1.5, alpha: 0.9 });
-    g.ellipse(-2, 5, 14, 6).fill({ color: 0xffffff, alpha: 0.22 });
-    body.addChild(g);
-
-    const tail = new Graphics();
-    tail.moveTo(14, 0).lineTo(30, -9).lineTo(30, 9).closePath();
-    tail.fill({ color: shade(hex, 0.8), alpha: 0.95 });
-    body.addChild(tail);
-
-    const eye = new Graphics();
-    eye.circle(-10, -4, 3.4).fill({ color: 0x0b0726 });
-    eye.circle(-9, -5, 1.1).fill({ color: 0xffffff });
-    body.addChild(eye);
 
     if (isTarget && !this.dives) {
       const crown = new Sprite(sparkTexture());
@@ -317,7 +444,7 @@ export class GlowFishScene extends GameScene {
       crown.alpha = 0.9;
       crown.width = 14;
       crown.height = 14;
-      crown.y = -20;
+      crown.y = tex ? -36 : -20;
       body.addChild(crown);
     }
 

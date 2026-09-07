@@ -1,9 +1,14 @@
 /* ============================================================
-   AudioEngine — fully procedural WebAudio. Zero assets.
+   AudioEngine — synth-first WebAudio with an optional sample layer.
    Every sound is synthesized (oscillators + noise + envelopes):
-   safe, tiny, instant. Ambience = the MusicEngine soundtrack
-   (three synthesized layers, five moods). Buses: master limiter,
-   music bus, sfx bus. Mute persists at `lenny-muted` (additive).
+   safe, tiny, instant — and it ALWAYS works, even offline/first-tap.
+   On top of that lives a zero-promise CC0 sample layer (Kenney public-
+   domain recordings, restyled into Lenny): when its buffers have
+   decoded, play() routes through them; until then (or on any failure)
+   the synthesizer keeps voicing the exact same cues. Same buses, same
+   mute law, same cues. Ambience = the MusicEngine soundtrack (three
+   synthesized layers, five moods). Buses: master limiter, music bus,
+   sfx bus. Mute persists at `lenny-muted` (additive).
    ============================================================ */
 
 type SfxName =
@@ -22,7 +27,56 @@ type SfxName =
 
 import { music } from '../../audio/MusicEngine';
 
+/* ---------------- CC0 sample manifest (Kenney, restyled) ----------------
+   The recordings travel INSIDE the bundle: Vite's ?inline turns each
+   one into a base64 data-URI at build time. Zero network requests —
+   the privacy charter stays intact and the samples work fully offline.
+   Variant arrays keep the play(name, variant) contract: the variant
+   picks the recording. */
+import drop001 from '../../assets/vendor/kenney/sfx/drop_001.ogg?inline';
+import drop002 from '../../assets/vendor/kenney/sfx/drop_002.ogg?inline';
+import drop003 from '../../assets/vendor/kenney/sfx/drop_003.ogg?inline';
+import drop004 from '../../assets/vendor/kenney/sfx/drop_004.ogg?inline';
+import conf001 from '../../assets/vendor/kenney/sfx/confirmation_001.ogg?inline';
+import conf002 from '../../assets/vendor/kenney/sfx/confirmation_002.ogg?inline';
+import conf003 from '../../assets/vendor/kenney/sfx/confirmation_003.ogg?inline';
+import conf004 from '../../assets/vendor/kenney/sfx/confirmation_004.ogg?inline';
+import click004 from '../../assets/vendor/kenney/sfx/click_004.ogg?inline';
+import click005 from '../../assets/vendor/kenney/sfx/click_005.ogg?inline';
+import pluck001 from '../../assets/vendor/kenney/sfx/pluck_001.ogg?inline';
+import glass001 from '../../assets/vendor/kenney/sfx/glass_001.ogg?inline';
+import glass002 from '../../assets/vendor/kenney/sfx/glass_002.ogg?inline';
+import glass003 from '../../assets/vendor/kenney/sfx/glass_003.ogg?inline';
+import bong001 from '../../assets/vendor/kenney/sfx/bong_001.ogg?inline';
+import select001 from '../../assets/vendor/kenney/sfx/select_001.ogg?inline';
+import select002 from '../../assets/vendor/kenney/sfx/select_002.ogg?inline';
+import select003 from '../../assets/vendor/kenney/sfx/select_003.ogg?inline';
+import error004 from '../../assets/vendor/kenney/sfx/error_004.ogg?inline';
+import error006 from '../../assets/vendor/kenney/sfx/error_006.ogg?inline';
+import winA from '../../assets/vendor/kenney/jingles/win-a.ogg?inline';
+import winB from '../../assets/vendor/kenney/jingles/win-b.ogg?inline';
+
+const SAMPLE_URIS: Partial<Record<SfxName, string[]>> = {
+  pop: [drop001, drop002, drop003, drop004],
+  chime: [conf001, conf002, conf003, conf004],
+  softError: [error004, error006],
+  combo: [bong001, select001, select002, select003],
+  tick: [click004, click005],
+  unlock: [glass001, glass002, glass003],
+  star: [pluck001],
+  fanfare: [winA, winB],
+};
+
 const PENTATONIC = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
+
+/** base64 data-URI -> ArrayBuffer, synchronously, with zero network. */
+function dataUriToArrayBuffer(uri: string): ArrayBuffer {
+  const b64 = uri.slice(uri.indexOf(',') + 1);
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
 
 export class AudioEngine {
   private ctx: AudioContext | null = null;
@@ -33,6 +87,8 @@ export class AudioEngine {
   private musicTimer: number | null = null;
   private musicStep = 0;
   private muted = false;
+  private samples = new Map<SfxName, AudioBuffer[]>();
+  private samplesLoading = false;
 
   constructor() {
     try {
@@ -81,9 +137,46 @@ export class AudioEngine {
       this.musicLayer.gain.value = 0.16;
       this.musicLayer.connect(this.musicGain);
       music.bindContext(this.ctx, this.musicLayer);
+      this.loadSamples(); /* fire-and-forget: synth answers every call meanwhile */
     } catch {
       this.ctx = null;
     }
+  }
+
+  /** Decode the in-bundle CC0 recordings in the background — never blocks a cue. */
+  private loadSamples(): void {
+    if (this.samplesLoading || !this.ctx) return;
+    this.samplesLoading = true;
+    const ctx = this.ctx;
+    void (async () => {
+      for (const [name, uris] of Object.entries(SAMPLE_URIS) as [SfxName, string[]][]) {
+        const buffers: AudioBuffer[] = [];
+        for (const uri of uris) {
+          try {
+            buffers.push(await ctx.decodeAudioData(dataUriToArrayBuffer(uri)));
+          } catch {
+            /* one recording failing keeps the rest — synth covers all */
+          }
+        }
+        if (buffers.length > 0) this.samples.set(name, buffers);
+      }
+    })();
+  }
+
+  /** Sample layer: returns true when a recording voiced the cue. */
+  private playSample(name: SfxName, variant: number): boolean {
+    if (!this.ctx || !this.sfxGain || this.muted) return false;
+    const buffers = this.samples.get(name);
+    if (!buffers || buffers.length === 0) return false;
+    const buffer = buffers[variant % buffers.length] ?? buffers[0];
+    if (!buffer) return false;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    const gain = this.ctx.createGain();
+    gain.gain.value = name === 'fanfare' ? 0.45 : 0.72;
+    src.connect(gain).connect(this.sfxGain);
+    src.start();
+    return true;
   }
 
   setMuted(muted: boolean): void {
@@ -150,7 +243,8 @@ export class AudioEngine {
 
   play(name: SfxName, variant = 0): void {
     if (!this.ctx) return;
-    switch (name) {
+    if (this.playSample(name, variant)) return; /* recorded voice */
+    switch (name) { /* synthesized voice — the always-there fallback */
       case 'pop':
         this.tone(420 + variant * 70, 90, { type: 'triangle', vol: 0.3, slideTo: 720 + variant * 90 });
         this.noise(50, { vol: 0.1, freq: 1600 });
